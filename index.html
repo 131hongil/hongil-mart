@@ -189,6 +189,28 @@ body{font-family:'Malgun Gothic',sans-serif;background:#eef2f7;font-size:13px;co
 #resultBody tr{cursor:pointer}
 #resultBody tr:hover td{background:#eef4fc}
 .rd-tbl{width:100%;border-collapse:collapse;font-size:14px}
+/* 결산서 수익률 — * 지금 원가DB 값으로 계산 · ⚠ 원가 없는 품목 있음 · 중복 결산서 */
+.sum-box.pf{border-left-color:#217a3c;background:#eef8f1}
+.sum-box.pf .val{color:#217a3c}
+.sum-box.pf .sub{font-size:10.5px;color:#6b7b6f;margin-top:1px}
+.pf-note{font-size:11.5px;color:#666;margin:-4px 0 8px;line-height:1.6}
+.pf-note:empty{display:none}
+.pf-cur{color:#a0522d;font-size:11px;font-weight:700;margin-left:1px;cursor:help}
+.pf-miss{color:#b9770e;cursor:help}
+.pf-dup{display:inline-block;background:#fdecea;color:#c0392b;border-radius:3px;font-size:10.5px;font-weight:700;padding:0 4px;margin-right:4px;cursor:help}
+.pf-neg{color:#c0392b}
+.pf-pct{font-weight:700;color:#1b3a5c}
+#rdProfit{margin-top:14px}
+#rdProfit .pf-h{font-weight:700;color:#1b3a5c;font-size:14px;margin-bottom:2px}
+#rdProfit .pf-s{font-size:11.5px;color:#777;margin-bottom:6px;line-height:1.5}
+#rdProfit .pf-wrap{overflow-x:auto;border:1px solid #e3e9ef;border-radius:6px}
+#rdProfit table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:470px}
+#rdProfit th{background:#f3f7fc;color:#45627f;font-weight:700;padding:6px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #e3e9ef}
+#rdProfit td{padding:5px 7px;text-align:right;border-bottom:1px solid #f0f2f5;white-space:nowrap}
+#rdProfit th:first-child,#rdProfit td:first-child{text-align:left;white-space:normal}
+#rdProfit tr.pf-tot td{font-weight:700;background:#f7f9fc;border-top:1px solid #d8e1ec}
+#rdProfit .pf-foot{font-size:11.5px;margin-top:6px;line-height:1.6}
+#rdProfit .pf-none{font-size:12.5px;color:#888;padding:8px 2px}
 .rd-tbl th{width:96px;text-align:left;background:#f3f7fc;color:#45627f;font-weight:700;padding:9px 10px;border-bottom:1px solid #e3e9ef;font-size:13px}
 .rd-tbl td{padding:9px 10px;border-bottom:1px solid #e3e9ef;color:#22323f}
 .cb-tiles{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -630,9 +652,11 @@ body.login #mobileNav{display:none!important}
   #resultTbl th:nth-child(1),#resultTbl td:nth-child(1),
   #resultTbl th:nth-child(2),#resultTbl td:nth-child(2),
   #resultTbl th:nth-child(3),#resultTbl td:nth-child(3),
+  #resultTbl th:nth-child(6),#resultTbl td:nth-child(6),
   #resultTbl th:nth-child(7),#resultTbl td:nth-child(7),
-  #resultTbl th:nth-child(8),#resultTbl td:nth-child(8),
-  #resultTbl th:nth-child(9),#resultTbl td:nth-child(9){display:none}
+  #resultTbl th:nth-child(10),#resultTbl td:nth-child(10),
+  #resultTbl th:nth-child(11),#resultTbl td:nth-child(11),
+  #resultTbl th:nth-child(12),#resultTbl td:nth-child(12){display:none}
   #resultTbl td{padding:11px 8px;font-size:14px}
   .cb-tbl .pay{display:none}
   .mm-list{max-height:50vh}
@@ -1234,9 +1258,10 @@ body.login #mobileNav{display:none!important}
 </div>
 
 <div class="overlay" id="resultModal">
-  <div class="modal" style="max-width:460px;width:96%">
+  <div class="modal" style="max-width:640px;width:96%">
     <h3 id="rdTitle">결산서</h3>
     <table class="rd-tbl"><tbody id="rdBody"></tbody></table>
+    <div id="rdProfit"></div>
     <div class="btn-group" style="justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
       <button class="btn btn-danger" id="rdDel">삭제</button>
       <button class="btn btn-info" id="rdJung">📄 정산서 보기</button>
@@ -1848,10 +1873,12 @@ body.login #mobileNav{display:none!important}
       <div class="fg"><label>월 필터</label><input type="month" id="filterMonth" onchange="renderResults()"></div>
       <button class="btn btn-primary btn-sm" onclick="document.getElementById('filterMonth').value='';renderResults()">전체보기</button>
       <button class="btn btn-info btn-sm" onclick="exportCSV()">📥 CSV</button>
+      <button class="btn btn-success btn-sm" id="pfFixBtn" onclick="fixCostsListed()" style="display:none" title="지금 원가DB 값으로 계산하고 있는 품목의 원가를 정산서에 저장합니다">📌 원가 확정</button>
     </div>
+    <div class="pf-note" id="pfNote"></div>
     <div class="tbl-wrap" style="max-height:calc(100vh - 370px)">
       <table class="dtbl" id="resultTbl">
-        <thead><tr><th>NO</th><th>분향실</th><th>고인</th><th>발인일</th><th>정산액</th><th>결제</th><th>인원수</th><th>비고</th><th>삭제</th></tr></thead>
+        <thead><tr><th>NO</th><th>분향실</th><th>고인</th><th>발인일</th><th>정산액</th><th>원가</th><th>이익</th><th>수익률</th><th>결제</th><th>인원수</th><th>비고</th><th>삭제</th></tr></thead>
         <tbody id="resultBody"></tbody>
       </table>
     </div>
@@ -2646,6 +2673,7 @@ function startRealtimeSync(){
     else if(editingId) markEditBase();      // 고치지 않은 채 열어 둔 정산서는 받은 내용을 기준으로 삼습니다
     renderJungList();
     stockRefreshForJungs();                 // 정산서 출고가 바뀌었으면 재고표의 일별 내역 표시도 맞춥니다
+    if(document.getElementById('page-결산')?.classList.contains('on')) renderResults();   // 결산서의 수익은 정산서 품목으로 계산합니다
   });
   onSync('results',snap=>{
     const data=snap.exists()?snap.val():null;
@@ -4406,6 +4434,7 @@ async function saveEditing(){
   j.수정자id=currentUser?.id||'';
   j.수정일=nowISO();
   const doneNote=j.상태==='완료'?syncDoneJung(j,before,srvPost):'';   // 완료한 정산서면 재고 출고·결산서도 함께 맞춥니다
+  if(j.상태==='완료'&&j.원가기록){ const cs=jungCostSnapshot(j,true); if(cs) j.원가기록=cs; }   // 새로 넣은 품목의 원가만 채웁니다
   markEditBase();
 
   // 저장을 먼저 시작하고 화면을 갱신합니다
@@ -6330,6 +6359,8 @@ async function confirmPay(){
   const {map:stockMap,months}=postingApply(null,post);
   j.재고반영=postingSave(post);              // 재고에 무엇을 반영했는지 적어 둡니다 (고치거나 취소할 때 씁니다)
   j.결산id=newResult.id;                     // 이 정산서의 결산서
+  const cs=jungCostSnapshot(j,false,'정산완료');   // 완료하는 순간의 원가 (수익률 계산용 — 나중에 원가DB를 고쳐도 그대로)
+  if(cs) j.원가기록=cs; else delete j.원가기록;
 
   // 2. 서버 저장을 먼저 시작합니다 (화면 그리기에서 문제가 생겨도 저장은 반드시 되도록)
   const saveErr=e=>{ console.error('정산완료 저장 오류:',e); alert('⚠️ 정산완료 저장 중 오류가 생겼습니다: '+e.message+'\n새로고침 후 정산서 상태를 확인하십시오.'); };
@@ -6375,7 +6406,7 @@ async function 정산취소(){
 
   // 3. 정산서 상태 → 진행중
   j.상태='진행중';j.결제='';j.완료일='';
-  delete j.재고반영; delete j.결산id;
+  delete j.재고반영; delete j.결산id; delete j.원가기록;
 
   // 4. 서버 저장을 먼저 시작합니다
   pauseSync();
@@ -7183,29 +7214,196 @@ function exportAlba(){
   dl(csv,'알바근무_'+(month||'전체')+(person?'_'+person:'')+'.csv','text/csv');
 }
 
+// ══ 정산서 수익률 ══
+// 정산을 완료할 때 그때의 원가DB 원가를 정산서에 적어 둡니다 → 나중에 원가DB를 고쳐도 지난 정산서의 수익률은 그대로입니다.
+//   j.원가기록 = {시각, 목록:[{품명, 원가}]}   (원가가 있는 품목만 — 품명에 / . 이 있어도 되게 배열로 둡니다)
+// 원가기록이 없는 품목(이 기능 전에 완료한 정산서, 완료 때 원가DB에 원가가 없던 품목)은 지금 원가DB 값으로 계산하고 * 로 표시합니다.
+// 판매 금액은 원가DB 판매가가 아니라 정산서에 적힌 단가로 계산합니다 (결산서 정산액과 같습니다).
+function priceCostMap(){
+  const m=new Map();
+  (priceDB||[]).forEach(p=>{ if(p&&p.품명&&(+p.원가||0)>0){ const k=stockCanon(p.품명); if(!m.has(k)) m.set(k,+p.원가); } });
+  return m;
+}
+function costListOf(j){
+  const v=j&&j.원가기록&&j.원가기록.목록;
+  return (Array.isArray(v)?v:Object.values(v||{})).filter(x=>x&&x.품명&&(+x.원가||0)>0);
+}
+// keep=true: 이미 적어 둔 원가는 그대로 두고 빠진 품목만 지금 원가로 채웁니다
+// keep=false: 지금 원가DB에 있는 품목은 지금 원가로 바꿉니다 (원가DB에 없는 품목은 적어 둔 원가를 둡니다)
+function jungCostSnapshot(j,keep,label){
+  const cur=priceCostMap(), old=new Map(costListOf(j).map(x=>[stockCanon(x.품명),+x.원가]));
+  const out=new Map();
+  (j.items||[]).forEach(it=>{
+    if(!it||!it.품명) return;
+    const k=stockCanon(it.품명); if(out.has(k)) return;
+    const c=keep?(old.get(k)||cur.get(k)):(cur.get(k)||old.get(k));
+    if(c>0) out.set(k,{품명:String(it.품명),원가:c});
+  });
+  if(!out.size) return null;
+  const o=keep&&j.원가기록&&j.원가기록.시각?j.원가기록:null;   // 빠진 품목만 채울 때는 처음 저장한 때·방식을 그대로 둡니다
+  return {시각:o?o.시각:nowISO(), 구분:o?(o.구분||'정산완료'):(label||'정산완료'), 목록:[...out.values()]};
+}
+// 정산서 한 건의 수익 — 품목(이름·단가가 같으면 한 줄)별 판매 금액·원가·이익과 합계
+function jungProfit(j,cur){
+  cur=cur||priceCostMap();
+  const snap=new Map(costListOf(j).map(x=>[stockCanon(x.품명),+x.원가]));
+  const g=new Map();
+  (j.items||[]).forEach(it=>{
+    if(!it) return;
+    const q=(+it.주문량||0)+(+it.추가||0)-(+it.반품||0), 단가=+it.단가||0;
+    if(!q) return;
+    const nm=String(it.품명||'').trim()||'(품명 없음)', k=stockCanon(nm)+'|'+단가;
+    if(!g.has(k)) g.set(k,{품명:nm,단가,수량:0});
+    g.get(k).수량+=q;
+  });
+  let 매출=0,원가=0,기준매출=0,없음=0,없음액=0,현재=0;
+  const rows=[...g.values()].map(x=>{
+    const amt=x.수량*x.단가, k=stockCanon(x.품명);
+    매출+=amt;
+    let c=snap.get(k), src='완료';
+    if(!(c>0)){ c=cur.get(k); src='현재'; }
+    if(!(c>0)){ 없음++; 없음액+=amt; return {...x,금액:amt,원가:null,이익:null,src:''}; }
+    if(src==='현재') 현재++;
+    원가+=x.수량*c; 기준매출+=amt;
+    return {...x,금액:amt,원가:c,이익:amt-x.수량*c,src};
+  });
+  const 이익=기준매출-원가;
+  return {rows,매출,원가,기준매출,이익,수익률:기준매출>0?이익/기준매출*100:null,없음,없음액,현재,저장:snap.size>0,
+    시각:(j.원가기록&&j.원가기록.시각)||'',구분:(j.원가기록&&j.원가기록.구분)||'정산완료'};
+}
+// 결산서와 연결된 정산서 (정산완료 때 연결, 예전 것은 완료한 정산서 중 고인·발인일이 같은 것)
+function jungOfResult(r){
+  if(!r) return null;
+  return jungs.find(x=>x&&x.결산id&&String(x.결산id)===String(r.id))
+    ||jungs.find(x=>x&&x.상태==='완료'&&x.고인===r.고인&&x.날짜===r.날짜)||null;
+}
+// 결산서마다 수익 — 같은 정산서에 결산서가 둘 이상이면 dup (예전에 [정산완료]가 두 번 눌려 생긴 것)
+function resultProfitMap(){
+  const cur=priceCostMap(), m=new Map(), cnt=new Map(), pfj=new Map();
+  results.forEach(r=>{
+    const j=jungOfResult(r);
+    if(j&&!pfj.has(j.id)) pfj.set(j.id,jungProfit(j,cur));
+    m.set(String(r.id),{j,pf:j?pfj.get(j.id):null});
+    if(j) cnt.set(j.id,(cnt.get(j.id)||0)+1);
+  });
+  m.forEach(x=>{ x.dup=x.j?cnt.get(x.j.id):0; });
+  return m;
+}
+const pfPct=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1)+'%';
 function renderResults(){
   const fm=document.getElementById('filterMonth')?.value||'';
-  let list=fm?results.filter(r=>r.날짜.startsWith(fm)):results;
+  const inM=(r,ym)=>String(r.날짜||'').startsWith(ym);
+  let list=fm?results.filter(r=>inM(r,fm)):results;
   const total=results.reduce((s,r)=>s+(r.금액||0),0);
   const tm=todayStr().slice(0,7);
-  const mc=results.filter(r=>r.날짜.startsWith(tm)).length;
-  const mt=results.filter(r=>r.날짜.startsWith(tm)).reduce((s,r)=>s+(r.금액||0),0);
+  const mc=results.filter(r=>inM(r,tm)).length;
+  const mt=results.filter(r=>inM(r,tm)).reduce((s,r)=>s+(r.금액||0),0);
+  // 수익 — 고른 달(고르지 않았으면 이번 달)
+  const PM=resultProfitMap(), pm=fm||tm, pl=fm?`${+fm.slice(5,7)}월`:'이번달';
+  const ps=results.filter(r=>inM(r,pm)).reduce((a,r)=>{ const x=PM.get(String(r.id)); if(x&&x.pf){ a.이익+=x.pf.이익; a.기준+=x.pf.기준매출; } return a; },{이익:0,기준:0});
   document.getElementById('sumGrid').innerHTML=`
     <div class="sum-box"><div class="lbl">전체 건수</div><div class="val">${results.length}건</div></div>
     <div class="sum-box"><div class="lbl">전체 정산액</div><div class="val">${fmt(total)}원</div></div>
     <div class="sum-box"><div class="lbl">이번달 건수</div><div class="val">${mc}건</div></div>
-    <div class="sum-box"><div class="lbl">이번달 정산액</div><div class="val">${fmt(mt)}원</div></div>`;
+    <div class="sum-box"><div class="lbl">이번달 정산액</div><div class="val">${fmt(mt)}원</div></div>
+    <div class="sum-box pf"><div class="lbl">${pl} 이익</div><div class="val${ps.이익<0?' pf-neg':''}">${ps.기준>0?fmt(Math.round(ps.이익))+'원':'–'}</div></div>
+    <div class="sum-box pf"><div class="lbl">${pl} 수익률</div><div class="val">${ps.기준>0?pfPct(ps.이익/ps.기준*100):'–'}</div></div>`;
   const body=document.getElementById('resultBody');body.innerHTML='';
+  let nCur=0,nMiss=0,nDup=0,nNone=0;
   list.slice().reverse().forEach((r,i)=>{
     const idx=results.indexOf(r);const tr=document.createElement('tr');
     tr.onclick=()=>openResultDetail(r.id);   // 실시간 갱신으로 순서가 바뀌어도 같은 건을 열도록 id로 찾습니다
-    tr.innerHTML=`<td>${results.length-idx}</td><td>${esc(r.분향실||'')}</td><td class="left">${esc(r.고인||'')}</td><td>${esc(r.날짜)}</td>
-      <td style="text-align:right">${fmt(r.금액||0)}</td>
+    const x=PM.get(String(r.id))||{}, pf=x.pf;
+    let c원가='–',c이익='–',c률='<span class="pf-miss" title="연결된 정산서가 없어 계산할 수 없습니다">–</span>';
+    if(pf){
+      if(pf.기준매출>0){
+        c원가=fmt(Math.round(pf.원가));
+        c이익=`<span class="${pf.이익<0?'pf-neg':''}">${fmt(Math.round(pf.이익))}</span>`;
+        c률=`<span class="pf-pct${pf.이익<0?' pf-neg':''}">${pfPct(pf.수익률)}</span>`;
+      } else c률='<span class="pf-miss" title="이 정산서 품목에 원가가 없습니다. 원가DB에 원가를 넣으십시오">원가 없음</span>';
+      if(pf.현재&&pf.기준매출>0){ c률+=`<span class="pf-cur" title="지금 원가DB 값으로 계산한 품목 ${pf.현재}개">*</span>`; nCur++; }
+      if(pf.없음&&pf.기준매출>0){ c률+=` <span class="pf-miss" title="원가 없는 품목 ${pf.없음}개(${fmt(pf.없음액)}원)는 빼고 계산했습니다">⚠</span>`; nMiss++; }
+    } else nNone++;
+    const dup=x.dup>1?`<span class="pf-dup" title="같은 정산서와 연결된 결산서가 ${x.dup}건입니다. 하나를 지우십시오">중복</span>`:'';
+    if(dup) nDup++;
+    tr.innerHTML=`<td>${results.length-idx}</td><td>${esc(r.분향실||'')}</td><td class="left">${esc(r.고인||'')}</td><td>${esc(r.날짜||'')}</td>
+      <td style="text-align:right">${dup}${fmt(r.금액||0)}</td>
+      <td style="text-align:right">${c원가}</td><td style="text-align:right">${c이익}</td><td style="text-align:right">${c률}</td>
       <td><span class="badge badge-${r.결제==='카드결제'?'card':r.결제==='현금결제'?'cash':'rcpt'}">${esc(r.결제||'')}</span></td>
       <td>${esc(r.인원수||'')}명</td><td>${esc(r.비고||'')}</td>
       <td>${isAdmin()?`<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();delResult(${jsq(r.id)})">삭제</button>`:'-'}</td>`;
     body.appendChild(tr);
   });
+  // 표시 안내와 [원가 확정] 버튼 — 보이는 결산서 중 지금 원가로 계산하는 것이 있을 때만
+  const note=[nCur?'<span class="pf-cur">*</span> 지금 원가DB 값으로 계산 (원가를 다 넣은 뒤 [📌 원가 확정]을 누르면 그 값으로 고정됩니다)':'',
+    nMiss?'<span class="pf-miss">⚠</span> 원가 없는 품목은 빼고 계산':'',
+    nDup?`<span class="pf-dup">중복</span> 같은 정산서의 결산서가 둘 이상 — 하나를 지우십시오`:''].filter(Boolean).join(' · ');
+  const ne=document.getElementById('pfNote'); if(ne) ne.innerHTML=note;
+  const fb=document.getElementById('pfFixBtn'); if(fb) fb.style.display=nCur&&isAdmin()?'':'none';
+}
+// 보이는 결산서의 정산서 중, 지금 원가DB 값으로 계산하는 품목에 지금 원가를 저장합니다 (이미 저장된 원가는 그대로)
+async function fixCostsListed(){
+  if(!isAdmin()) return;
+  const fm=document.getElementById('filterMonth')?.value||'';
+  const list=fm?results.filter(r=>String(r.날짜||'').startsWith(fm)):results;
+  const seen=new Set(), targets=[];
+  list.forEach(r=>{
+    const j=jungOfResult(r); if(!j||seen.has(j.id)) return; seen.add(j.id);
+    const n0=costListOf(j).length, cs=jungCostSnapshot(j,true,'원가 확정'), n1=cs?cs.목록.length:0;
+    if(n1>n0) targets.push({j,cs,n:n1-n0,prev:j.원가기록});
+  });
+  if(!targets.length){ alert('지금 원가DB 값으로 계산하고 있는 품목이 없습니다.\n(원가DB에 원가가 없는 품목은 원가를 먼저 넣으십시오)'); return; }
+  const nItems=targets.reduce((a,t)=>a+t.n,0);
+  if(!confirm(`${fm?`${+fm.slice(5,7)}월 `:''}결산서의 정산서 ${targets.length}건에서, 지금 원가DB 값으로 계산하고 있는 품목 ${nItems}개의 원가를 정산서에 저장합니다.\n\n저장한 뒤에는 원가DB를 고쳐도 이 정산서들의 수익률이 바뀌지 않습니다.\n이미 저장된 원가는 바꾸지 않습니다.\n\n계속하시겠습니까?`)) return;
+  const map={};
+  targets.forEach(t=>{ map['jungs/'+t.j.id+'/원가기록']=t.cs; t.j.원가기록=t.cs; });   // 화면 자료에 먼저 넣고 보냅니다
+  showSaving(true);
+  try{ await stockUpdate(map); }
+  catch(e){ targets.forEach(t=>{ if(t.prev) t.j.원가기록=t.prev; else delete t.j.원가기록; }); showSaving(false); renderResults(); alert('저장하지 못했습니다: '+e.message); return; }
+  showSaving(false);
+  addLog(currentUser?.이름||'','원가 확정',`${fm||'전체'} · 정산서 ${targets.length}건 · 품목 ${nItems}개`);
+  renderResults();
+  expToast(`정산서 ${targets.length}건의 원가를 저장했습니다.`);
+}
+// 한 정산서의 원가를 지금 원가DB 값으로 다시 저장합니다 (완료 때 원가DB 값이 틀렸을 때 등)
+async function recalcJungCost(rid){
+  if(!isAdmin()) return;
+  const r=results.find(x=>String(x.id)===String(rid)), j=jungOfResult(r); if(!j) return;
+  const cs=jungCostSnapshot(j,false,'다시 계산');
+  if(!cs){ alert('원가DB에 이 정산서 품목의 원가가 없습니다.\n원가DB에 원가를 먼저 넣으십시오.'); return; }
+  if(!confirm('이 정산서의 원가를 지금 원가DB 값으로 다시 저장합니다.\n\n정산을 완료할 때 저장한 원가는 지금 값으로 바뀝니다.\n계속하시겠습니까?')) return;
+  const prev=j.원가기록;
+  j.원가기록=cs;
+  try{ await fbSet('jungs/'+j.id+'/원가기록',cs); }
+  catch(e){ if(prev) j.원가기록=prev; else delete j.원가기록; alert('저장하지 못했습니다: '+e.message); return; }
+  addLog(currentUser?.이름||'','원가 다시 계산',j.파일명||'');
+  renderResults(); renderResultProfit(r);
+  expToast('지금 원가로 다시 계산했습니다.');
+}
+// 결산서 창의 품목별 수익
+function renderResultProfit(r){
+  const box=document.getElementById('rdProfit'); if(!box) return;
+  const j=jungOfResult(r);
+  if(!j){ box.innerHTML='<div class="pf-h">품목별 수익</div><div class="pf-none">연결된 정산서가 없어 품목별 수익을 계산할 수 없습니다.</div>'; return; }
+  const pf=jungProfit(j);
+  const dupN=results.filter(x=>jungOfResult(x)===j).length;
+  const sub=!pf.현재?(pf.저장?`${esc(pf.구분)} 때(${esc(localDateTimeOf(pf.시각)||'')}) 저장한 원가로 계산했습니다.`:'')
+    :pf.저장?'<span class="pf-cur">*</span> 표시 품목은 정산 완료 때 원가가 없어 지금 원가DB 값으로 계산했습니다.'
+    :'<span class="pf-cur">*</span> 이 정산서는 완료할 때 원가를 저장하지 않아 지금 원가DB 값으로 계산했습니다.';
+  const rows=pf.rows.map(x=>{
+    const pct=x.이익==null||!x.금액?'–':pfPct(x.이익/x.금액*100);
+    return `<tr><td>${esc(x.품명)}</td><td>${fmt(x.수량)}</td><td>${fmt(x.단가)}</td>`
+      +`<td>${x.원가==null?'<span class="pf-miss">원가 없음</span>':fmt(x.원가)+(x.src==='현재'?'<span class="pf-cur">*</span>':'')}</td>`
+      +`<td class="${x.이익<0?'pf-neg':''}">${x.이익==null?'–':fmt(Math.round(x.이익))}</td><td class="${x.이익<0?'pf-neg':''}">${pct}</td></tr>`;
+  }).join('');
+  const tot=`<tr class="pf-tot"><td>합계</td><td></td><td>${fmt(pf.매출)}</td><td>${pf.기준매출>0?fmt(Math.round(pf.원가)):'–'}</td>`
+    +`<td class="${pf.이익<0?'pf-neg':''}">${pf.기준매출>0?fmt(Math.round(pf.이익)):'–'}</td><td class="${pf.이익<0?'pf-neg':''}">${pfPct(pf.수익률)}</td></tr>`;
+  const foot=[pf.없음?`<div class="pf-miss">⚠ 원가 없는 품목 ${pf.없음}개(${fmt(pf.없음액)}원)는 이익·수익률 계산에서 뺐습니다. 원가DB에 원가를 넣으면 계산됩니다.</div>`:'',
+    dupN>1?`<div style="color:#c0392b">같은 정산서와 연결된 결산서가 ${dupN}건 있습니다. 하나를 지우십시오.</div>`:''].join('');
+  box.innerHTML=`<div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="pf-h">품목별 수익</div><div class="pf-s">${sub}</div></div>`
+    +(isAdmin()?`<button class="btn btn-gray btn-sm" style="margin-bottom:6px" onclick="recalcJungCost(${jsq(r.id)})" title="정산서에 저장한 원가를 지금 원가DB 값으로 바꿉니다">🔄 지금 원가로 다시 계산</button>`:'')+`</div>`
+    +`<div class="pf-wrap"><table><thead><tr><th>품목</th><th>수량</th><th>판매가</th><th>원가</th><th>이익</th><th>수익률</th></tr></thead><tbody>${rows||'<tr><td colspan="6" style="text-align:center;color:#999">품목이 없습니다</td></tr>'}${tot}</tbody></table></div>`
+    +(foot?`<div class="pf-foot">${foot}</div>`:'');
 }
 // 결산서 한 건 전체 보기
 function openResultDetail(id){
@@ -7226,7 +7424,8 @@ function openResultDetail(id){
     + row('비고', esc(r.비고||'-'))
     + (r.time?row('정산 시각', esc(localDateTimeOf(r.time))):'');
   // 이 결산서와 연결된 정산서(없으면 같은 고인·발인일의 완료 정산서)를 바로 열 수 있게 합니다
-  const j=jungs.find(x=>x.결산id&&String(x.결산id)===String(r.id))||jungs.find(x=>x.상태==='완료'&&x.고인===r.고인&&x.날짜===r.날짜);
+  const j=jungOfResult(r);
+  renderResultProfit(r);
   const bj=document.getElementById('rdJung');
   bj.style.display=j?'':'none';
   bj.onclick=()=>{ closeModal('resultModal'); openView(j.id); };
@@ -7247,8 +7446,14 @@ async function delResult(id){
   touchMeta('results');
 }
 function exportCSV(){
-  let csv='NO,분향실,고인,발인일,정산액,결제방식,인원수,상주,연락처,비고\n';
-  results.forEach((r,i)=>{csv+=[i+1,r.분향실,r.고인,r.날짜,r.금액||0,r.결제||'',r.인원수||'',r.상주||'',r.연락처||'',r.비고||''].map(csvCell).join(',')+'\n';});
+  let csv='NO,분향실,고인,발인일,정산액,결제방식,인원수,상주,연락처,비고,원가,이익,수익률(%),원가 기준\n';
+  const PM=resultProfitMap();
+  results.forEach((r,i)=>{
+    const x=PM.get(String(r.id))||{}, pf=x.pf, ok=pf&&pf.기준매출>0;
+    const basis=!pf?'정산서 없음':!ok?'원가 없음':[pf.현재?(pf.저장?`일부 현재 원가(${pf.현재}개)`:'현재 원가'):'완료 때 원가',pf.없음?`원가 없는 품목 ${pf.없음}개 제외`:'',x.dup>1?'중복 결산서':''].filter(Boolean).join(' / ');
+    csv+=[i+1,r.분향실,r.고인,r.날짜,r.금액||0,r.결제||'',r.인원수||'',r.상주||'',r.연락처||'',r.비고||'',
+      ok?Math.round(pf.원가):'',ok?Math.round(pf.이익):'',ok?(Math.round(pf.수익률*10)/10).toFixed(1):'',basis].map(csvCell).join(',')+'\n';
+  });
   dl('\uFEFF'+csv,'결산서_'+todayStr()+'.csv','text/csv');
 }
 
