@@ -189,7 +189,68 @@ body{font-family:'Malgun Gothic',sans-serif;background:#eef2f7;font-size:13px;co
 #resultBody tr{cursor:pointer}
 #resultBody tr:hover td{background:#eef4fc}
 .rd-tbl{width:100%;border-collapse:collapse;font-size:14px}
-/* 결산서 수익률 — * 지금 원가DB 값으로 계산 · ⚠ 원가 없는 품목 있음 · 중복 결산서 */
+/* ── 사용법 ── */
+#manualModal{z-index:3600}
+.man-modal{max-width:1100px;width:97%;height:90vh;display:flex;flex-direction:column;padding:14px 16px!important;margin-top:4vh!important}
+.man-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid #e0eaf5}
+.man-head h3{margin:0}
+.man-who{font-size:12px;color:#1b3a5c;font-weight:700}
+#manWhoSel{padding:5px 7px;border:1px solid #c3d2e3;border-radius:5px;font-family:inherit;font-size:12px;max-width:320px}
+#manSearch{margin-left:auto;padding:6px 9px;border:1px solid #c3d2e3;border-radius:5px;font-family:inherit;font-size:12.5px;width:210px}
+.man-wrap{display:flex;gap:14px;flex:1;min-height:0;margin-top:10px}
+.man-toc{width:250px;flex:0 0 250px;overflow-y:auto;border-right:1px solid #e3e9ef;padding-right:8px}
+.man-g{font-size:11px;color:#8a98a6;font-weight:700;margin:10px 4px 4px}
+.man-t{display:flex;gap:6px;align-items:flex-start;width:100%;text-align:left;background:none;border:none;padding:6px 8px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;color:#1b3a5c;line-height:1.35}
+.man-t:hover{background:#eef4fb}
+.man-t.on{background:#1b3a5c;color:#fff;font-weight:700}
+.man-toc-m{display:none}
+.man-body{flex:1;overflow-y:auto;padding:2px 8px 20px 4px;font-size:14px;line-height:1.75;color:#222}
+.man-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
+.man-h h2{margin:0;font-size:19px;color:#1b3a5c}
+.man-ic{font-size:24px}
+.man-go{margin-left:auto;background:#2a5298;color:#fff}
+.man-as{background:#fff7e0;border:1px solid #f0d48a;border-radius:6px;padding:6px 10px;font-size:12.5px;margin-bottom:8px}
+.man-c h4{margin:16px 0 6px;font-size:15px;color:#1b3a5c}
+.man-c p{margin:6px 0}
+.man-c ul{margin:6px 0;padding-left:22px}
+.man-c li{margin:4px 0}
+.msteps{list-style:none;counter-reset:st;padding-left:0!important;margin:8px 0}
+.msteps>li{counter-increment:st;position:relative;padding:6px 0 6px 38px;border-bottom:1px dashed #e8edf3}
+.msteps>li::before{content:counter(st);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;background:#1b3a5c;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.mb{display:inline-block;border:1px solid #9fb6d4;background:#f3f7fc;border-radius:4px;padding:0 6px;font-size:12.5px;font-weight:700;color:#1b3a5c;white-space:nowrap;line-height:1.6}
+.mtip,.mwarn,.mnote{border-radius:7px;padding:9px 12px;margin:10px 0;font-size:13.5px}
+.mtip{background:#fff8e6;border:1px solid #f3d58b}
+.mwarn{background:#fdecea;border:1px solid #f2b8b0}
+.mnote{background:#f2f6fb;border:1px solid #d6e2ef}
+.mtbl{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+.mtbl th,.mtbl td{border:1px solid #d6e2ef;padding:6px 8px;text-align:left;vertical-align:top}
+.mtbl th{background:#eef4fb;color:#1b3a5c}
+.mfaq dt{font-weight:700;color:#1b3a5c;margin-top:12px}
+.mfaq dd{margin:4px 0 0 0;padding-left:14px;border-left:3px solid #d6e2ef}
+.man-nav{display:flex;justify-content:space-between;gap:8px;margin-top:22px;padding-top:12px;border-top:1px solid #e3e9ef;flex-wrap:wrap}
+.man-none{font-size:12.5px;color:#999;padding:10px}
+.man-body mark{background:#ffe066;padding:0 1px;border-radius:2px}
+.help-btn{background:#eef4fb;color:#2a5298;border:1px solid #c3d2e3;border-radius:5px;padding:2px 9px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.5}
+.help-btn:hover{background:#2a5298;color:#fff}
+.man-pulse{animation:manPulse 1.4s ease-in-out infinite}
+@keyframes manPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,163,58,.9)}50%{box-shadow:0 0 0 5px rgba(232,163,58,0)}}
+@media (max-width:860px){
+  .man-modal{height:94vh;margin-top:2vh!important;padding:10px!important}
+  .man-toc{display:none}
+  .man-toc-m{display:block;width:100%;padding:7px;border:1px solid #c3d2e3;border-radius:6px;font-family:inherit;font-size:13px;margin-bottom:8px}
+  .man-wrap{flex-direction:column;gap:0}
+  #manSearch{margin-left:0;width:100%;order:5}
+  .man-who{display:none}
+  .man-head{gap:6px}
+  .man-head .btn{padding:4px 8px;font-size:12px}
+  .man-body{font-size:14.5px;padding:0 2px 20px}
+  .msteps>li{padding-left:34px}
+}
+/* 원가 권한이 없는 계정은 원가 칸이 보이지 않습니다 */
+body.no-cost .cost-col{display:none!important}
+.um-cost{font-size:11.5px;white-space:nowrap;cursor:pointer;color:#1b3a5c}
+.um-cost.on{color:#217a3c;cursor:default;font-weight:700}
+/* 결산서 수익률 — * 지금 물품등록의 원가로 계산 · ⚠ 원가 없는 품목 있음 · 중복 결산서 */
 .sum-box.pf{border-left-color:#217a3c;background:#eef8f1}
 .sum-box.pf .val{color:#217a3c}
 .sum-box.pf .sub{font-size:10.5px;color:#6b7b6f;margin-top:1px}
@@ -323,7 +384,7 @@ body{font-family:'Malgun Gothic',sans-serif;background:#eef2f7;font-size:13px;co
 .sa-bar b{color:#1b3a5c}
 .tbl-wrap{overflow-x:auto;max-height:calc(100vh - 200px);overflow-y:auto}
 
-/* ── 원가DB ── */
+/* ── 물품등록 ── */
 .ptbl{width:100%;border-collapse:collapse;font-size:12px}
 .ptbl th{background:#1b3a5c;color:#fff;padding:6px;text-align:center;position:sticky;top:0}
 .ptbl td{padding:3px 4px;border-bottom:1px solid #eee}
@@ -783,10 +844,32 @@ body.login #mobileNav{display:none!important}
       border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit" title="지금 백업">💾 백업</button>
     <button id="ubRestore" onclick="restoreSnapshot()" style="background:#2d5580;color:#9bbcd4;border:none;
       border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit" title="스냅샷으로 복원">↩ 복원</button>
+    <button id="ubManual" onclick="openManual()" style="background:#e8a33a;color:#fff;border:none;
+      border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:700" title="계정별 사용법">📖 사용법</button>
     <button onclick="openUserMgmt()" style="background:#2d5580;color:#9bbcd4;border:none;
       border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit">⚙ 계정</button>
     <button onclick="doLogout()" style="background:#c0392b;color:#fff;border:none;
       border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit">로그아웃</button>
+  </div>
+</div>
+
+<!-- ══ 사용법 ══ -->
+<div class="overlay" id="manualModal">
+  <div class="modal man-modal">
+    <div class="man-head">
+      <h3>📖 사용법</h3>
+      <span id="manWhoLbl" class="man-who"></span>
+      <select id="manWhoSel" style="display:none" onchange="manSetWho(this.value)" title="어느 계정의 사용법을 볼지 고릅니다"></select>
+      <input id="manSearch" type="search" lang="ko" placeholder="찾을 말 (예: 반품, 입고, 마감)" oninput="manSearchRun(this.value)">
+      <button class="btn btn-info btn-sm" onclick="printManual(false)" title="지금 보는 장만 인쇄합니다">🖨️ 이 장 인쇄</button>
+      <button class="btn btn-info btn-sm" onclick="printManual(true)" title="이 계정이 쓸 수 있는 기능 전체를 인쇄합니다">🖨️ 전체 인쇄</button>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('manualModal')">닫기</button>
+    </div>
+    <div class="man-wrap">
+      <nav class="man-toc" id="manToc"></nav>
+      <select class="man-toc-m" id="manTocM" onchange="manGo(this.value)"></select>
+      <article class="man-body" id="manBody"></article>
+    </div>
   </div>
 </div>
 
@@ -919,11 +1002,12 @@ body.login #mobileNav{display:none!important}
     <button class="ntab" id="tab-결산" data-pg="결산" style="display:none" onclick="showPage('결산',this)"><span class="ti">📊</span>결산서</button>
     <button class="ntab" id="tab-경영" data-pg="경영" style="display:none;position:relative" onclick="showPage('경영',this)"><span class="ti">📒</span>연말<br>결산<span class="memo-badge" id="expBadge" style="display:none" title="사업·개인을 정하지 않은 지출">0</span></button>
     <button class="ntab" data-pg="재고" onclick="showPage('재고',this)"><span class="ti">📦</span>재고<br>관리</button>
-    <button class="ntab" data-pg="원가" onclick="showPage('원가',this)"><span class="ti">💰</span>원가DB</button>
+    <button class="ntab" data-pg="원가" onclick="showPage('원가',this)"><span class="ti">💰</span>물품<br>등록</button>
     <button class="ntab" id="tab-메모" style="position:relative" onclick="openMemoPad('shared')"><span class="ti">📝</span>메모장<span class="memo-badge" id="memoBadge" style="display:none">0</span></button>
     <button class="ntab" id="tab-개인메모" style="position:relative" onclick="openMemoPad('mine')"><span class="ti">🔒</span>개인<br>메모장<span class="memo-badge" id="myMemoBadge" style="display:none">0</span></button>
     <button class="ntab" id="tab-일정" data-pg="일정" style="position:relative" onclick="showPage('일정',this)"><span class="ti">📅</span>일정<br>관리<span class="memo-badge" id="schBadge" style="display:none" title="이틀 안에 다가오는 일정">0</span></button>
     <button class="ntab on" data-pg="관리" onclick="showPage('관리',this)"><span class="ti">⚙️</span>마트<br>관리</button>
+    <button class="ntab" id="tab-사용법" onclick="openManual()" title="내 계정에 맞춘 사용법을 봅니다"><span class="ti">📖</span>사용법</button>
     <!-- 캘린더 + 시간계산 버튼 - 마트관리 바로 아래 -->
     <div style="padding:5px 4px;border-top:1px solid #2d5580;margin-top:4px">
       <div id="miniCal" style="background:#0f2540;border-radius:6px;padding:4px;font-size:9px;color:#9bbcd4;margin-bottom:3px"></div>
@@ -1020,6 +1104,7 @@ body.login #mobileNav{display:none!important}
             onclick="toggleVMode()">📱 세로보기</button>
         </div>
         <span id="editWriter" style="margin-left:auto;font-size:11px;color:#666"></span>
+        <button type="button" class="help-btn" onclick="openManual(document.getElementById('viewBtnGroup').style.display==='none'?'jung-edit':'jung-after')" title="정산서 사용법">📖 사용법</button>
       </div>
     </div>
 
@@ -1247,7 +1332,7 @@ body.login #mobileNav{display:none!important}
     <div class="fg" style="margin-bottom:8px"><label>단위</label><input type="text" id="pm-단위" class="ko-in" lang="ko" style="width:100%" placeholder="예) 병, 팩, 박스"></div>
     <div style="display:flex;gap:8px">
       <div class="fg" style="flex:1"><label>판매가 (원)</label><input type="number" inputmode="numeric" id="pm-가격" style="width:100%;text-align:right"></div>
-      <div class="fg" style="flex:1"><label>원가 (원)</label><input type="number" inputmode="numeric" id="pm-원가" style="width:100%;text-align:right"></div>
+      <div class="fg cost-col" style="flex:1"><label>원가 (원)</label><input type="number" inputmode="numeric" id="pm-원가" style="width:100%;text-align:right"></div>
     </div>
     <div class="btn-group" style="justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
       <button class="btn btn-danger" id="pmDel" style="margin-right:auto">삭제</button>
@@ -1446,7 +1531,7 @@ body.login #mobileNav{display:none!important}
   <div class="modal" style="max-width:940px;width:98%">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
       <h3 style="margin:0">✏️ 기본물품 편집</h3>
-      <span style="font-size:11.5px;color:#666">품목은 원가DB에서 고르며, 단위·단가는 원가DB 값이 그대로 적용됩니다.</span>
+      <span style="font-size:11.5px;color:#666">품목은 물품등록에서 고르며, 단위·단가는 물품등록 값이 그대로 적용됩니다.</span>
     </div>
     <div style="font-size:11.5px;color:#7a5a12;background:#fff8ec;border:1px solid #f0d9a8;border-radius:6px;padding:6px 10px;margin-bottom:8px;line-height:1.55">
       인원수별 칸에 기본 주문량을 넣으십시오. <b>칸을 비워 두면</b> 그 인원수 정산서에는 그 품목이 들어가지 않고, <b>0</b>을 넣으면 0개로 들어갑니다.<br>
@@ -1456,7 +1541,7 @@ body.login #mobileNav{display:none!important}
     <div style="max-height:52vh;overflow:auto;border:1px solid #d0dff0;border-radius:6px">
       <table class="jtbl" id="beTable" style="width:100%;min-width:760px">
         <thead><tr>
-          <th style="width:34px">NO</th><th style="min-width:200px">품 목 (원가DB)</th><th style="width:70px">단위</th><th style="width:66px">단가</th>
+          <th style="width:34px">NO</th><th style="min-width:200px">품 목 (물품등록)</th><th style="width:70px">단위</th><th style="width:66px">단가</th>
           <th style="width:52px">50명</th><th style="width:52px">150명</th><th style="width:52px">300명</th><th style="width:52px">500명</th><th style="width:56px">1000명</th>
           <th style="width:92px">순서·삭제</th>
         </tr></thead>
@@ -1479,7 +1564,7 @@ body.login #mobileNav{display:none!important}
   <div class="modal" style="max-width:860px;width:97%">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
       <h3 style="margin:0">📋 기본물품거래장</h3>
-      <span style="font-size:11px;color:#888">정산서 작성 전 확인용 · 단가는 원가DB와 연동됩니다 · 주문량은 수정할 수 있습니다</span><button class="btn btn-gray btn-sm" style="margin-left:auto" onclick="resetBasicQty()">↺ 기본수량 복원</button><button class="btn btn-sm" id="bsEditBtn" style="background:#8e6f2a;color:#fff" onclick="openBasicEdit()">✏️ 물품 편집</button>
+      <span style="font-size:11px;color:#888">정산서 작성 전 확인용 · 단가는 물품등록과 연동됩니다 · 주문량은 수정할 수 있습니다</span><button class="btn btn-gray btn-sm" style="margin-left:auto" onclick="resetBasicQty()">↺ 기본수량 복원</button><button class="btn btn-sm" id="bsEditBtn" style="background:#8e6f2a;color:#fff" onclick="openBasicEdit()">✏️ 물품 편집</button>
     </div>
 
     <div class="frow" style="margin:0 0 10px;gap:10px;align-items:flex-end;flex-wrap:wrap">
@@ -1873,7 +1958,7 @@ body.login #mobileNav{display:none!important}
       <div class="fg"><label>월 필터</label><input type="month" id="filterMonth" onchange="renderResults()"></div>
       <button class="btn btn-primary btn-sm" onclick="document.getElementById('filterMonth').value='';renderResults()">전체보기</button>
       <button class="btn btn-info btn-sm" onclick="exportCSV()">📥 CSV</button>
-      <button class="btn btn-success btn-sm" id="pfFixBtn" onclick="fixCostsListed()" style="display:none" title="지금 원가DB 값으로 계산하고 있는 품목의 원가를 정산서에 저장합니다">📌 원가 확정</button>
+      <button class="btn btn-success btn-sm" id="pfFixBtn" onclick="fixCostsListed()" style="display:none" title="지금 물품등록의 원가로 계산하고 있는 품목의 원가를 정산서에 저장합니다">📌 원가 확정</button>
     </div>
     <div class="pf-note" id="pfNote"></div>
     <div class="tbl-wrap" style="max-height:calc(100vh - 370px)">
@@ -1917,10 +2002,10 @@ body.login #mobileNav{display:none!important}
   </div>
 </div>
 
-<!-- ══ 원가DB ══ -->
+<!-- ══ 물품등록 ══ -->
 <div id="page-원가" class="page">
   <div class="card">
-    <div class="card-title">💰 원가 DB <span class="meta-by" id="meta-price"></span></div>
+    <div class="card-title">💰 물품등록 <span class="meta-by" id="meta-price"></span></div>
     <div class="frow" style="margin-bottom:10px">
       <div class="fg"><label>검색</label><input type="text" id="priceSearch" class="ko-in" lang="ko" placeholder="품목명..." oninput="renderPrice()" style="width:140px"></div>
       <div class="fg"><label>구분</label>
@@ -1941,7 +2026,7 @@ body.login #mobileNav{display:none!important}
           <th>품목명</th>
           <th class="pc-only" style="width:80px">단위</th>
           <th style="width:90px">판매가</th>
-          <th class="pc-only" style="width:90px">원가</th>
+          <th class="pc-only cost-col" style="width:90px">원가</th>
           <th class="pc-only" style="width:60px">삭제</th>
         </tr></thead>
         <tbody id="priceBody"></tbody>
@@ -1983,7 +2068,7 @@ body.login #mobileNav{display:none!important}
       <div class="mgmt-card" id="mgmt-보안" style="display:none" onclick="openSecPanel()"><div class="icon">🔒</div><div class="name">보안 설정</div><div class="desc">로그인 인증·규칙 잠금</div></div>
       <div class="mgmt-card" id="mgmt-저장소" style="display:none" onclick="testStorage()"><div class="icon">🗄️</div><div class="name">저장소 연결 확인</div><div class="desc">영수증 사진 업로드 점검</div></div>
       <div class="mgmt-card" onclick="goTab('재고',2)"><div class="icon">📦</div><div class="name">재고관리장</div><div class="desc">월별 출고 현황</div></div>
-      <div class="mgmt-card" onclick="goTab('원가',3)"><div class="icon">💰</div><div class="name">원가DB 관리</div><div class="desc">품목·단가 수정</div></div>
+      <div class="mgmt-card" onclick="goTab('원가',3)"><div class="icon">💰</div><div class="name">물품등록</div><div class="desc">품목·단가 수정</div></div>
       <div class="mgmt-card" onclick="showPage('일정',ntabOf('일정'))"><div class="icon">📅</div><div class="name">일정관리</div><div class="desc">달력·이틀 전 알림</div></div>
       <div class="mgmt-card" onclick="backupData()"><div class="icon">💾</div><div class="name">데이터 백업</div><div class="desc">JSON 파일로 저장</div></div>
       <div class="mgmt-card" onclick="pickBackupDir()"><div class="icon">📁</div><div class="name">백업 폴더 지정</div><div class="desc" id="bkDirDesc">눌러서 바탕 화면 › 혼길마트관련 › 혼길마트_백업 선택</div></div>
@@ -2159,7 +2244,7 @@ function basicFits(b,cap){
   return true;
 }
 // 재고관리 품목: 지금 기본물품 + 처음 기본물품(빠진 품목의 재고도 계속 보이게) + 답례품 등
-// 원가DB에 새로 넣은 품목(과자류·기타 등)도 재고에 들어가고, 원가DB와 같은 구분 순서로 정렬합니다
+// 물품등록에 새로 넣은 품목(과자류·기타 등)도 재고에 들어가고, 물품등록과 같은 구분 순서로 정렬합니다
 // (기본물품 → 답례품 → 장지품 → 음료수 → 잡화 → 과자류 → 기타, 같은 구분 안에서는 원래 순서)
 function stockBaseItems(){
   const extra=typeof STOCK_EXTRA!=='undefined'?STOCK_EXTRA:[];
@@ -2176,9 +2261,9 @@ function stockBaseItems(){
     .sort((x,y)=>rank(x.b.구분)-rank(y.b.구분)||x.b.구분.localeCompare(y.b.구분)||x.ix-y.ix)
     .map(x=>x.b);
 }
-// 이 달 재고 자료는 있는데 품목 목록(원가DB·기본물품)에 없는 품목 — 원가DB에서 지웠거나 이름을 바꾼 품목입니다.
-// 목록에서 빠지면 재고가 안 보이고 월 마감 때 다음 달로 이월되지 않으므로 '원가DB에 없음'으로 함께 보여 줍니다.
-const ORPHAN_CAT='원가DB에 없음';
+// 이 달 재고 자료는 있는데 품목 목록(물품등록·기본물품)에 없는 품목 — 물품등록에서 지웠거나 이름을 바꾼 품목입니다.
+// 목록에서 빠지면 재고가 안 보이고 월 마감 때 다음 달로 이월되지 않으므로 '물품등록에 없음'으로 함께 보여 줍니다.
+const ORPHAN_CAT='물품등록에 없음';
 function stockHasData(v){
   if(!v||typeof v!=='object') return false;
   return Object.keys(v).some(k=>{
@@ -2508,7 +2593,7 @@ async function loadMyProfile(){
   if(!id||typeof id!=='string') return null;
   const p=await fbGet('users/'+id);
   if(!p||p.uid!==u.uid) return null;
-  return {id, 이름:p.이름||id, 역할:p.역할||'user', uid:u.uid};
+  return {id, 이름:p.이름||id, 역할:p.역할||'user', uid:u.uid, 원가권한:p.원가권한};
 }
 // 예전 방식 계정을 Firebase 인증으로 옮깁니다 (첫 로그인 때 한 번)
 // 실패해도 로그인은 막지 않습니다 — 다음 로그인 때 다시 시도합니다
@@ -2762,6 +2847,38 @@ function pauseSync(){
 
 // song 아이디는 admin과 동일 권한
 function isAdmin(){return currentUser?.역할==='admin'||currentUser?.id==='song';}
+// ── 원가 권한 — 물품등록의 원가를 보고 고칠 수 있는 계정 ──
+// 관리자(관리자 역할·song)는 항상 됩니다. 그 밖의 계정은 [⚙ 계정]에서 관리자가 켠 계정만 됩니다.
+// tklee·admin은 처음부터 켜 둡니다 (관리자 역할이 아니면 관리자가 끌 수 있습니다).
+// 권한이 없는 계정은 화면에서 원가 칸이 보이지 않습니다.
+const COST_DEFAULT_IDS=['tklee','admin'];
+function hasCostPerm(id,u){
+  if(!u) return false;
+  if(id==='song'||u.역할==='admin') return true;
+  if(u.원가권한===true) return true;
+  if(u.원가권한===false) return false;
+  return COST_DEFAULT_IDS.includes(id);
+}
+function canCost(){ return !!currentUser&&hasCostPerm(currentUser.id,currentUser); }
+function applyCostPerm(){
+  document.body.classList.toggle('no-cost',!canCost());
+  if(document.getElementById('page-원가')?.classList.contains('on')) renderPrice();
+}
+// 관리자가 내 원가 권한을 바꾸면 다시 로그인하지 않아도 바로 맞춥니다
+function watchMyCostPerm(){
+  if(watchMyCostPerm._un){ try{ watchMyCostPerm._un(); }catch(_){} watchMyCostPerm._un=null; }
+  if(!currentUser||!window._fbOnValue||_legacyMode) return;
+  const id=currentUser.id;
+  try{
+    watchMyCostPerm._un=window._fbOnValue(fbRef('users/'+id+'/원가권한'),snap=>{
+      if(!currentUser||currentUser.id!==id) return;
+      const v=snap.exists()?snap.val():undefined;
+      const before=canCost();
+      currentUser.원가권한=(v===true||v===false)?v:undefined;
+      if(before!==canCost()) applyCostPerm();
+    },()=>{});            // 읽지 못해도 로그아웃하지 않습니다 (다음 로그인 때 반영됩니다)
+  }catch(_){}
+}
 
 function showSaving(v){
   const el=document.getElementById('ubSaving');
@@ -2837,12 +2954,12 @@ async function doLogin(){
       if(!rec||!rec.pw||rec.pw!==hashPw(pw)){ showLoginErr('아이디 또는 비밀번호가 올바르지 않습니다.'); return; }
       const mig=await migrateLegacyAccount(id,pw);
       if(mig.ok){
-        user={id,이름:rec.이름||id,역할:rec.역할||'user',uid:mig.uid};
+        user={id,이름:rec.이름||id,역할:rec.역할||'user',uid:mig.uid,원가권한:rec.원가권한};
         _legacyMode=false; _authIssue='';
         addLog(rec.이름||id,'보안 로그인으로 전환');
       } else {
         // Firebase 인증을 아직 켜지 않았거나 일시적인 문제 — 예전 방식으로 들어오게 하고 관리자에게 알립니다
-        user={id,이름:rec.이름||id,역할:rec.역할||'user'};
+        user={id,이름:rec.이름||id,역할:rec.역할||'user',원가권한:rec.원가권한};
         _legacyMode=true; _authIssue=mig.code;
       }
     }
@@ -2888,6 +3005,10 @@ async function onLoginSuccess(){
     const c=document.getElementById(id);
     if(c) c.style.display=isAdmin()?'':'none';     // 복원은 자료 전체를 덮어쓰므로 관리자만 합니다
   });
+  applyCostPerm();                     // 원가 권한이 없으면 원가 칸을 숨깁니다
+  watchMyCostPerm();
+  addHelpButtons();                    // 화면마다 📖 사용법 버튼
+  manFirstHint();
   // 미니 캘린더 렌더링
   renderMiniCal();
   buildMobileNav();
@@ -3180,7 +3301,7 @@ async function renderUserList(){
   const stat=u=>u.uid?'<span class="um-st ok">🔒 전환됨</span>'
                :u.pw?'<span class="um-st wait">⏳ 첫 로그인 전</span>'
                :'<span class="um-st bad">⚠️ 재발급 필요</span>';
-  box.innerHTML=`<table class="um-tbl"><thead><tr><th>아이디</th><th>이름</th><th>역할</th><th>상태</th><th></th></tr></thead><tbody>${
+  box.innerHTML=`<table class="um-tbl"><thead><tr><th>아이디</th><th>이름</th><th>역할</th><th title="물품등록의 원가를 보고 고칠 수 있습니다">원가</th><th>상태</th><th></th></tr></thead><tbody>${
     rows.map(([k,u])=>{
       const me=k===currentUser.id;
       const role=k==='song'?'<span style="font-size:11px;color:#666">관리자(고정)</span>'
@@ -3191,7 +3312,10 @@ async function renderUserList(){
       const act=me?'<span style="font-size:11px;color:#999">내 계정</span>'
         :`<button class="btn btn-info btn-sm" data-id="${esc(k)}" onclick="openReissue(this.dataset.id)">재발급</button>
           <button class="btn btn-danger btn-sm" data-id="${esc(k)}" onclick="deleteUser(this.dataset.id)">삭제</button>`;
-      return `<tr><td><b>${esc(k)}</b>${last}</td><td>${esc(u.이름||'')}</td><td>${role}</td><td>${stat(u)}</td><td class="um-act">${act}</td></tr>`;
+      const cost=(k==='song'||u.역할==='admin')
+        ?'<span class="um-cost on" title="관리자는 항상 원가를 보고 고칠 수 있습니다">✔ 관리자</span>'
+        :`<label class="um-cost" title="켜면 물품등록의 원가를 보고 고칠 수 있습니다"><input type="checkbox" data-id="${esc(k)}"${hasCostPerm(k,u)?' checked':''} onchange="setCostPerm(this.dataset.id,this.checked,this)"> 원가</label>`;
+      return `<tr><td><b>${esc(k)}</b>${last}</td><td>${esc(u.이름||'')}</td><td>${role}</td><td>${cost}</td><td>${stat(u)}</td><td class="um-act">${act}</td></tr>`;
     }).join('')}</tbody></table>`;
 }
 function adminCount(all,exceptId){
@@ -3204,8 +3328,19 @@ async function setUserRole(id,role,sel){
     alert('관리자가 한 명도 남지 않게 됩니다. 다른 관리자를 먼저 정하십시오.'); if(sel) sel.value='admin'; return;
   }
   if(!confirm(`${u.이름||id}(${id}) 계정을 ${role==='admin'?'관리자':'일반'} 계정으로 바꾸시겠습니까?`)){ if(sel) sel.value=u.역할==='admin'?'admin':'user'; return; }
-  try{ await fbSet('users/'+id+'/역할',role); u.역할=role; addLog(currentUser.이름,'역할 변경',`${id} → ${role}`); expToast('역할을 바꿨습니다.'); }
+  try{ await fbSet('users/'+id+'/역할',role); u.역할=role; addLog(currentUser.이름,'역할 변경',`${id} → ${role}`); expToast('역할을 바꿨습니다.'); renderUserList(); }
   catch(e){ alert('바꾸지 못했습니다: '+e.message); if(sel) sel.value=u.역할==='admin'?'admin':'user'; }
+}
+// 원가 권한 켜기·끄기 (관리자 역할 계정은 항상 켜져 있습니다)
+async function setCostPerm(id,on,cb){
+  if(!isAdmin()) return;
+  const u=_usersCache[id]; if(!u) return;
+  if(!confirm(`${u.이름||id}(${id}) 계정이 물품등록의 원가를 ${on?'보고 고칠 수 있게 합니다':'볼 수 없게 합니다'}.\n계속하시겠습니까?`)){ if(cb) cb.checked=!on; return; }
+  try{
+    await fbSet('users/'+id+'/원가권한',on); u.원가권한=on;
+    addLog(currentUser.이름,'원가 권한',`${id} → ${on?'켬':'끔'}`);
+    expToast(on?'원가 권한을 켰습니다.':'원가 권한을 껐습니다.');
+  }catch(e){ alert('바꾸지 못했습니다: '+e.message); if(cb) cb.checked=!on; }
 }
 async function deleteUser(id){
   const u=_usersCache[id]; if(!u) return;
@@ -3520,7 +3655,7 @@ async function stockUpdate(map){
 async function price_save(){
   sortPriceDB();
   const obj={};priceDB.forEach((p,i)=>obj[i]=p);
-  fbSet('priceDB',obj).catch(e=>console.error('원가DB 저장 오류:',e));
+  fbSet('priceDB',obj).catch(e=>console.error('물품등록 저장 오류:',e));
 }
 
 
@@ -3623,7 +3758,7 @@ function buildMobileNav(){
     ['결산','📊 결산서',isAdmin()],
     ['경영','📒 연말결산',isAdmin()],
     ['재고','📦 재고관리',true],
-    ['원가','💰 원가DB',true],
+    ['원가','💰 물품등록',true],
     ['일정','📅 일정',true],
     ['알바','⏱️ 시간계산',isAdmin()],
     ['관리','⚙️ 마트관리',true],
@@ -3661,6 +3796,7 @@ function openMore(){
     + (isAdmin()?btn('↩','스냅샷 복원','restoreSnapshot()')
                +btn('📂','복원',"document.getElementById('restoreFile').click()")
                +btn('🔒','보안 설정','openSecPanel()'):'')
+    + btn('📖','사용법','openManual()')
     + btn('👤','계정','openUserMgmt()')
     + btn('🚪','로그아웃','doLogout()');
   // 달력도 함께 보여 줍니다
@@ -3803,7 +3939,7 @@ async function createJungsanRun(){
   const 파일명=`최종정산서(${newCap})-${분향실}-${고인}-${날짜str}`;
   const items=BASIC
     .filter(b=>basicFits(b,newCap))
-    .map(b=>{ const db=priceDB.find(p=>p.품명===b.품명);     // 단위·단가는 원가DB에서 가져옵니다
+    .map(b=>{ const db=priceDB.find(p=>p.품명===b.품명);     // 단위·단가는 물품등록에서 가져옵니다
       return {품명:b.품명,단위:db?.단위||b.단위,단가:db?(+db.가격||0):b.단가,주문량:b.qty[newCap]||0,추가:0,반품:0,isAdd:false}; });
   // 기본물품장에서 주문량을 고쳤다면 반영합니다
   const _fb=(pendingBasicQty && pendingBasicQty.cap===newCap)?pendingBasicQty:null;
@@ -4372,7 +4508,7 @@ function itemsForCap(old,n){
     }
     if(p) delete prev[b.품명];
   });
-  Object.values(prev).forEach(p=>out.push(p));   // 원가DB에서 빠진 옛 기본물품은 그대로 둡니다
+  Object.values(prev).forEach(p=>out.push(p));   // 물품등록에서 빠진 옛 기본물품은 그대로 둡니다
   old.forEach(it=>{ if(it&&it.isAdd) out.push(it); });
   return out;
 }
@@ -4625,7 +4761,7 @@ window.onload=function(){
 // ══ 양식별 최종 수정 이력 ══
 // meta/{양식} = {id, 이름, 시각}
 let formMeta={};
-const META_LABEL={results:'결산서',stock:'재고관리장',price:'원가DB',alba:'알바관리',biz:'연말결산'};
+const META_LABEL={results:'결산서',stock:'재고관리장',price:'물품등록',alba:'알바관리',biz:'연말결산'};
 function touchMeta(key){
   const m={id:currentUser?.id||'',이름:currentUser?.이름||'',시각:nowISO()};
   formMeta[key]=m;
@@ -5726,7 +5862,7 @@ function ruRender(){
       style="width:62px;padding:3px 4px;border:1px solid ${r.val!==r.def?'#1e8449':'#ccc'};border-radius:4px;text-align:right;font-family:inherit;font-weight:${r.val!==r.def?700:400}">
       <span style="font-size:11px;color:#666">${esc(String(r.단위||'').split('/').pop())}</span></td>
     <td>${r.added?`<button class="btn btn-danger btn-sm" style="padding:1px 6px" onclick="ruDel(${i})">✕</button>`:''}</td></tr>`).join('');
-  // 추가할 수 있는 품목: 이 정산서의 기본물품 → 원가DB 품목(구분 순서)
+  // 추가할 수 있는 품목: 이 정산서의 기본물품 → 물품등록 품목(구분 순서)
   const have=new Set(info.rows.map(r=>r.품명));
   const basic=(info.items||[]).filter(x=>x&&!x.isAdd&&x.품명&&!have.has(x.품명));
   const basicNames=new Set(basic.map(x=>x.품명));
@@ -5859,10 +5995,10 @@ function renderBasicEdit(){
       style="width:44px;padding:3px 2px;border:1px solid #ccc;border-radius:4px;text-align:center;font-family:inherit"></td>`;
     return `<tr>
       <td>${i+1}</td>
-      <td class="nm"><input type="text" class="be-nm" autocomplete="off" value="${esc(r.품명)}" placeholder="원가DB 품목 검색"
+      <td class="nm"><input type="text" class="be-nm" autocomplete="off" value="${esc(r.품명)}" placeholder="물품등록 품목 검색"
         onfocus="beSug(this,${i})" onclick="beSug(this,${i})" oninput="beSug(this,${i})" onkeydown="beSugKey(event,this,${i})" onblur="setTimeout(beSugHide,150)"
         onchange="if(!_beSugPicking) beName(${i},this.value)" style="width:100%;box-sizing:border-box;padding:4px 6px;border:1px solid ${bad||dup?'#e74c3c':'#ccc'};border-radius:4px;font-family:inherit;font-size:12.5px">
-        ${bad?'<div style="color:#c0392b;font-size:10.5px">원가DB에 없는 품목입니다</div>':dup?'<div style="color:#c0392b;font-size:10.5px">이미 목록에 있습니다</div>':''}</td>
+        ${bad?'<div style="color:#c0392b;font-size:10.5px">물품등록에 없는 품목입니다</div>':dup?'<div style="color:#c0392b;font-size:10.5px">이미 목록에 있습니다</div>':''}</td>
       <td>${db?esc(db.단위||''):''}</td>
       <td>${db?fmt(+db.가격||0):''}</td>
       ${BASIC_CAPS.map(cell).join('')}
@@ -5881,7 +6017,7 @@ function beSug(inp,i){
     box.style.cssText='position:fixed;z-index:4000;background:#fff;border:1px solid #9fb6d4;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:300px;overflow:auto;font-size:13px';
     document.body.appendChild(box); }
   const q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
-  // 구분 순서: 기본물품 → 답례품 → 음료수 → 잡화 → 과자류 → (장지품·주 류 등) → 기타, 같은 구분 안에서는 원가DB 순서
+  // 구분 순서: 기본물품 → 답례품 → 음료수 → 잡화 → 과자류 → (장지품·주 류 등) → 기타, 같은 구분 안에서는 물품등록 순서
   _beSugList=priceDB.map((p,ix)=>({p,ix})).filter(({p})=>p&&p.품명&&(!q||p.품명.toLowerCase().replace(/\s+/g,'').includes(q)||(p.구분||'').includes(inp.value.trim())))
     .sort((a,b)=>pickRank(a.p.구분)-pickRank(b.p.구분)||(a.p.구분||'').localeCompare(b.p.구분||'')||a.ix-b.ix).map(x=>x.p).slice(0,300);
   _beSugSel=-1;
@@ -5931,7 +6067,7 @@ function beQty(i,c,v){ beRows[i].qty[c]=(v===''?null:Math.max(0,Math.round(+v||0
 function beMove(i,d){ const j=i+d; if(j<0||j>=beRows.length) return; [beRows[i],beRows[j]]=[beRows[j],beRows[i]]; renderBasicEdit(); }
 function beDel(i){
   const r=beRows[i];
-  if(r.품명&&!confirm(`「${r.품명}」을(를) 기본물품에서 빼시겠습니까?\n(원가DB와 재고 기록은 그대로 남습니다)`)) return;
+  if(r.품명&&!confirm(`「${r.품명}」을(를) 기본물품에서 빼시겠습니까?\n(물품등록과 재고 기록은 그대로 남습니다)`)) return;
   beRows.splice(i,1); renderBasicEdit();
 }
 function beAdd(){
@@ -5950,7 +6086,7 @@ function beCollect(){
   const rows=beRows.filter(r=>r.품명);
   if(!rows.length){ alert('기본물품이 하나도 없습니다.'); return null; }
   const bad=rows.filter(r=>!priceDB.find(p=>p.품명===r.품명));
-  if(bad.length){ alert('원가DB에 없는 품목이 있습니다:\n· '+bad.map(r=>r.품명).join('\n· ')+'\n\n원가DB에 먼저 등록하거나 목록에서 고르십시오.'); return null; }
+  if(bad.length){ alert('물품등록에 없는 품목이 있습니다:\n· '+bad.map(r=>r.품명).join('\n· ')+'\n\n물품등록에 먼저 등록하거나 목록에서 고르십시오.'); return null; }
   const seen=new Set(), dup=rows.filter(r=>seen.has(r.품명)||!seen.add(r.품명));
   if(dup.length){ alert('같은 품목이 두 번 있습니다: '+[...new Set(dup.map(r=>r.품명))].join(', ')); return null; }
   const arr=rows.map(r=>{ const db=priceDB.find(p=>p.품명===r.품명); const qty={};
@@ -5988,13 +6124,13 @@ async function saveBasicEdit(){
 }
 
 // ══ 기본물품장 ══
-// 정산서 작성 전 유가족 확인용 · 단가는 원가DB(priceDB)에서 실시간으로 가져옵니다
+// 정산서 작성 전 유가족 확인용 · 단가는 물품등록(priceDB)에서 실시간으로 가져옵니다
 function basicItemsFor(cap){
   return BASIC.filter(b=>{
     if(!basicFits(b,cap)) return false;
     return (b.qty[cap]||0)>0;
   }).map(b=>{
-    const db=priceDB.find(p=>p.품명===b.품명);   // 원가DB 우선
+    const db=priceDB.find(p=>p.품명===b.품명);   // 물품등록 우선
     return {품명:b.품명, 단위:db?db.단위:b.단위,
             단가:db?(+db.가격||0):b.단가, 수량:b.qty[cap]||0};
   });
@@ -6040,7 +6176,7 @@ function onBasicCap(){
 function currentBasicItems(){
   const cap=+document.getElementById('bs-인원수')?.value||150;
   const list=BASIC.filter(b=>basicFits(b,cap)&&((b.qty[cap]||0)>0||(+bsQty[b.품명]||0)>0)).map(b=>{
-    const db=priceDB.find(p=>p.품명===b.품명);   // 원가DB 우선
+    const db=priceDB.find(p=>p.품명===b.품명);   // 물품등록 우선
     return {품명:b.품명, 단위:db?db.단위:b.단위, 단가:db?(+db.가격||0):b.단가,
             수량:(bsQty[b.품명]!==undefined?bsQty[b.품명]:(b.qty[cap]||0))};
   });
@@ -6359,7 +6495,7 @@ async function confirmPay(){
   const {map:stockMap,months}=postingApply(null,post);
   j.재고반영=postingSave(post);              // 재고에 무엇을 반영했는지 적어 둡니다 (고치거나 취소할 때 씁니다)
   j.결산id=newResult.id;                     // 이 정산서의 결산서
-  const cs=jungCostSnapshot(j,false,'정산완료');   // 완료하는 순간의 원가 (수익률 계산용 — 나중에 원가DB를 고쳐도 그대로)
+  const cs=jungCostSnapshot(j,false,'정산완료');   // 완료하는 순간의 원가 (수익률 계산용 — 나중에 물품등록의 원가를 고쳐도 그대로)
   if(cs) j.원가기록=cs; else delete j.원가기록;
 
   // 2. 서버 저장을 먼저 시작합니다 (화면 그리기에서 문제가 생겨도 저장은 반드시 되도록)
@@ -7215,10 +7351,10 @@ function exportAlba(){
 }
 
 // ══ 정산서 수익률 ══
-// 정산을 완료할 때 그때의 원가DB 원가를 정산서에 적어 둡니다 → 나중에 원가DB를 고쳐도 지난 정산서의 수익률은 그대로입니다.
+// 정산을 완료할 때 그때의 물품등록 원가를 정산서에 적어 둡니다 → 나중에 물품등록의 원가를 고쳐도 지난 정산서의 수익률은 그대로입니다.
 //   j.원가기록 = {시각, 목록:[{품명, 원가}]}   (원가가 있는 품목만 — 품명에 / . 이 있어도 되게 배열로 둡니다)
-// 원가기록이 없는 품목(이 기능 전에 완료한 정산서, 완료 때 원가DB에 원가가 없던 품목)은 지금 원가DB 값으로 계산하고 * 로 표시합니다.
-// 판매 금액은 원가DB 판매가가 아니라 정산서에 적힌 단가로 계산합니다 (결산서 정산액과 같습니다).
+// 원가기록이 없는 품목(이 기능 전에 완료한 정산서, 완료 때 물품등록에 원가가 없던 품목)은 지금 물품등록의 원가로 계산하고 * 로 표시합니다.
+// 판매 금액은 물품등록 판매가가 아니라 정산서에 적힌 단가로 계산합니다 (결산서 정산액과 같습니다).
 function priceCostMap(){
   const m=new Map();
   (priceDB||[]).forEach(p=>{ if(p&&p.품명&&(+p.원가||0)>0){ const k=stockCanon(p.품명); if(!m.has(k)) m.set(k,+p.원가); } });
@@ -7229,7 +7365,7 @@ function costListOf(j){
   return (Array.isArray(v)?v:Object.values(v||{})).filter(x=>x&&x.품명&&(+x.원가||0)>0);
 }
 // keep=true: 이미 적어 둔 원가는 그대로 두고 빠진 품목만 지금 원가로 채웁니다
-// keep=false: 지금 원가DB에 있는 품목은 지금 원가로 바꿉니다 (원가DB에 없는 품목은 적어 둔 원가를 둡니다)
+// keep=false: 지금 물품등록에 있는 품목은 지금 원가로 바꿉니다 (물품등록에 없는 품목은 적어 둔 원가를 둡니다)
 function jungCostSnapshot(j,keep,label){
   const cur=priceCostMap(), old=new Map(costListOf(j).map(x=>[stockCanon(x.품명),+x.원가]));
   const out=new Map();
@@ -7320,8 +7456,8 @@ function renderResults(){
         c원가=fmt(Math.round(pf.원가));
         c이익=`<span class="${pf.이익<0?'pf-neg':''}">${fmt(Math.round(pf.이익))}</span>`;
         c률=`<span class="pf-pct${pf.이익<0?' pf-neg':''}">${pfPct(pf.수익률)}</span>`;
-      } else c률='<span class="pf-miss" title="이 정산서 품목에 원가가 없습니다. 원가DB에 원가를 넣으십시오">원가 없음</span>';
-      if(pf.현재&&pf.기준매출>0){ c률+=`<span class="pf-cur" title="지금 원가DB 값으로 계산한 품목 ${pf.현재}개">*</span>`; nCur++; }
+      } else c률='<span class="pf-miss" title="이 정산서 품목에 원가가 없습니다. 물품등록에 원가를 넣으십시오">원가 없음</span>';
+      if(pf.현재&&pf.기준매출>0){ c률+=`<span class="pf-cur" title="지금 물품등록의 원가로 계산한 품목 ${pf.현재}개">*</span>`; nCur++; }
       if(pf.없음&&pf.기준매출>0){ c률+=` <span class="pf-miss" title="원가 없는 품목 ${pf.없음}개(${fmt(pf.없음액)}원)는 빼고 계산했습니다">⚠</span>`; nMiss++; }
     } else nNone++;
     const dup=x.dup>1?`<span class="pf-dup" title="같은 정산서와 연결된 결산서가 ${x.dup}건입니다. 하나를 지우십시오">중복</span>`:'';
@@ -7335,13 +7471,13 @@ function renderResults(){
     body.appendChild(tr);
   });
   // 표시 안내와 [원가 확정] 버튼 — 보이는 결산서 중 지금 원가로 계산하는 것이 있을 때만
-  const note=[nCur?'<span class="pf-cur">*</span> 지금 원가DB 값으로 계산 (원가를 다 넣은 뒤 [📌 원가 확정]을 누르면 그 값으로 고정됩니다)':'',
+  const note=[nCur?'<span class="pf-cur">*</span> 지금 물품등록의 원가로 계산 (원가를 다 넣은 뒤 [📌 원가 확정]을 누르면 그 값으로 고정됩니다)':'',
     nMiss?'<span class="pf-miss">⚠</span> 원가 없는 품목은 빼고 계산':'',
     nDup?`<span class="pf-dup">중복</span> 같은 정산서의 결산서가 둘 이상 — 하나를 지우십시오`:''].filter(Boolean).join(' · ');
   const ne=document.getElementById('pfNote'); if(ne) ne.innerHTML=note;
   const fb=document.getElementById('pfFixBtn'); if(fb) fb.style.display=nCur&&isAdmin()?'':'none';
 }
-// 보이는 결산서의 정산서 중, 지금 원가DB 값으로 계산하는 품목에 지금 원가를 저장합니다 (이미 저장된 원가는 그대로)
+// 보이는 결산서의 정산서 중, 지금 물품등록의 원가로 계산하는 품목에 지금 원가를 저장합니다 (이미 저장된 원가는 그대로)
 async function fixCostsListed(){
   if(!isAdmin()) return;
   const fm=document.getElementById('filterMonth')?.value||'';
@@ -7352,9 +7488,9 @@ async function fixCostsListed(){
     const n0=costListOf(j).length, cs=jungCostSnapshot(j,true,'원가 확정'), n1=cs?cs.목록.length:0;
     if(n1>n0) targets.push({j,cs,n:n1-n0,prev:j.원가기록});
   });
-  if(!targets.length){ alert('지금 원가DB 값으로 계산하고 있는 품목이 없습니다.\n(원가DB에 원가가 없는 품목은 원가를 먼저 넣으십시오)'); return; }
+  if(!targets.length){ alert('지금 물품등록의 원가로 계산하고 있는 품목이 없습니다.\n(물품등록에 원가가 없는 품목은 원가를 먼저 넣으십시오)'); return; }
   const nItems=targets.reduce((a,t)=>a+t.n,0);
-  if(!confirm(`${fm?`${+fm.slice(5,7)}월 `:''}결산서의 정산서 ${targets.length}건에서, 지금 원가DB 값으로 계산하고 있는 품목 ${nItems}개의 원가를 정산서에 저장합니다.\n\n저장한 뒤에는 원가DB를 고쳐도 이 정산서들의 수익률이 바뀌지 않습니다.\n이미 저장된 원가는 바꾸지 않습니다.\n\n계속하시겠습니까?`)) return;
+  if(!confirm(`${fm?`${+fm.slice(5,7)}월 `:''}결산서의 정산서 ${targets.length}건에서, 지금 물품등록의 원가로 계산하고 있는 품목 ${nItems}개의 원가를 정산서에 저장합니다.\n\n저장한 뒤에는 물품등록의 원가를 고쳐도 이 정산서들의 수익률이 바뀌지 않습니다.\n이미 저장된 원가는 바꾸지 않습니다.\n\n계속하시겠습니까?`)) return;
   const map={};
   targets.forEach(t=>{ map['jungs/'+t.j.id+'/원가기록']=t.cs; t.j.원가기록=t.cs; });   // 화면 자료에 먼저 넣고 보냅니다
   showSaving(true);
@@ -7365,13 +7501,13 @@ async function fixCostsListed(){
   renderResults();
   expToast(`정산서 ${targets.length}건의 원가를 저장했습니다.`);
 }
-// 한 정산서의 원가를 지금 원가DB 값으로 다시 저장합니다 (완료 때 원가DB 값이 틀렸을 때 등)
+// 한 정산서의 원가를 지금 물품등록의 원가로 다시 저장합니다 (완료 때 물품등록의 원가가 틀렸을 때 등)
 async function recalcJungCost(rid){
   if(!isAdmin()) return;
   const r=results.find(x=>String(x.id)===String(rid)), j=jungOfResult(r); if(!j) return;
   const cs=jungCostSnapshot(j,false,'다시 계산');
-  if(!cs){ alert('원가DB에 이 정산서 품목의 원가가 없습니다.\n원가DB에 원가를 먼저 넣으십시오.'); return; }
-  if(!confirm('이 정산서의 원가를 지금 원가DB 값으로 다시 저장합니다.\n\n정산을 완료할 때 저장한 원가는 지금 값으로 바뀝니다.\n계속하시겠습니까?')) return;
+  if(!cs){ alert('물품등록에 이 정산서 품목의 원가가 없습니다.\n물품등록에 원가를 먼저 넣으십시오.'); return; }
+  if(!confirm('이 정산서의 원가를 지금 물품등록의 원가로 다시 저장합니다.\n\n정산을 완료할 때 저장한 원가는 지금 값으로 바뀝니다.\n계속하시겠습니까?')) return;
   const prev=j.원가기록;
   j.원가기록=cs;
   try{ await fbSet('jungs/'+j.id+'/원가기록',cs); }
@@ -7388,8 +7524,8 @@ function renderResultProfit(r){
   const pf=jungProfit(j);
   const dupN=results.filter(x=>jungOfResult(x)===j).length;
   const sub=!pf.현재?(pf.저장?`${esc(pf.구분)} 때(${esc(localDateTimeOf(pf.시각)||'')}) 저장한 원가로 계산했습니다.`:'')
-    :pf.저장?'<span class="pf-cur">*</span> 표시 품목은 정산 완료 때 원가가 없어 지금 원가DB 값으로 계산했습니다.'
-    :'<span class="pf-cur">*</span> 이 정산서는 완료할 때 원가를 저장하지 않아 지금 원가DB 값으로 계산했습니다.';
+    :pf.저장?'<span class="pf-cur">*</span> 표시 품목은 정산 완료 때 원가가 없어 지금 물품등록의 원가로 계산했습니다.'
+    :'<span class="pf-cur">*</span> 이 정산서는 완료할 때 원가를 저장하지 않아 지금 물품등록의 원가로 계산했습니다.';
   const rows=pf.rows.map(x=>{
     const pct=x.이익==null||!x.금액?'–':pfPct(x.이익/x.금액*100);
     return `<tr><td>${esc(x.품명)}</td><td>${fmt(x.수량)}</td><td>${fmt(x.단가)}</td>`
@@ -7398,10 +7534,10 @@ function renderResultProfit(r){
   }).join('');
   const tot=`<tr class="pf-tot"><td>합계</td><td></td><td>${fmt(pf.매출)}</td><td>${pf.기준매출>0?fmt(Math.round(pf.원가)):'–'}</td>`
     +`<td class="${pf.이익<0?'pf-neg':''}">${pf.기준매출>0?fmt(Math.round(pf.이익)):'–'}</td><td class="${pf.이익<0?'pf-neg':''}">${pfPct(pf.수익률)}</td></tr>`;
-  const foot=[pf.없음?`<div class="pf-miss">⚠ 원가 없는 품목 ${pf.없음}개(${fmt(pf.없음액)}원)는 이익·수익률 계산에서 뺐습니다. 원가DB에 원가를 넣으면 계산됩니다.</div>`:'',
+  const foot=[pf.없음?`<div class="pf-miss">⚠ 원가 없는 품목 ${pf.없음}개(${fmt(pf.없음액)}원)는 이익·수익률 계산에서 뺐습니다. 물품등록에 원가를 넣으면 계산됩니다.</div>`:'',
     dupN>1?`<div style="color:#c0392b">같은 정산서와 연결된 결산서가 ${dupN}건 있습니다. 하나를 지우십시오.</div>`:''].join('');
   box.innerHTML=`<div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="pf-h">품목별 수익</div><div class="pf-s">${sub}</div></div>`
-    +(isAdmin()?`<button class="btn btn-gray btn-sm" style="margin-bottom:6px" onclick="recalcJungCost(${jsq(r.id)})" title="정산서에 저장한 원가를 지금 원가DB 값으로 바꿉니다">🔄 지금 원가로 다시 계산</button>`:'')+`</div>`
+    +(isAdmin()?`<button class="btn btn-gray btn-sm" style="margin-bottom:6px" onclick="recalcJungCost(${jsq(r.id)})" title="정산서에 저장한 원가를 지금 물품등록의 원가로 바꿉니다">🔄 지금 원가로 다시 계산</button>`:'')+`</div>`
     +`<div class="pf-wrap"><table><thead><tr><th>품목</th><th>수량</th><th>판매가</th><th>원가</th><th>이익</th><th>수익률</th></tr></thead><tbody>${rows||'<tr><td colspan="6" style="text-align:center;color:#999">품목이 없습니다</td></tr>'}${tot}</tbody></table></div>`
     +(foot?`<div class="pf-foot">${foot}</div>`:'');
 }
@@ -8699,11 +8835,11 @@ function koInputInit(el){
 }
 function koInputInitAll(){ document.querySelectorAll('input.ko-in').forEach(koInputInit); }
 
-// ══ 원가DB ══
-// 원가DB 구분 — 이 순서로 목록·저장·품목 고르기를 정렬합니다 (주 류처럼 따로 정하지 않은 구분은 과자류 뒤, 기타 앞)
+// ══ 물품등록 ══
+// 물품등록 구분 — 이 순서로 목록·저장·품목 고르기를 정렬합니다 (주 류처럼 따로 정하지 않은 구분은 과자류 뒤, 기타 앞)
 const PRICE_CATS=['기본물품','답례품','장지품','음료수','잡화','과자류','주 류','기타'];
 const PICK_ORDER=['기본물품','답례품','장지품','음료수','잡화','과자류'];
-// 원가DB를 구분 순서대로 정렬합니다 (같은 구분 안에서는 원래 순서 유지)
+// 물품등록을 구분 순서대로 정렬합니다 (같은 구분 안에서는 원래 순서 유지)
 function sortPriceDB(){
   const a=priceDB.map((p,ix)=>({p,ix}));
   a.sort((x,y)=>pickRank(x.p&&x.p.구분)-pickRank(y.p&&y.p.구분)||String(x.p&&x.p.구분||'').localeCompare(String(y.p&&y.p.구분||''))||x.ix-y.ix);
@@ -8718,6 +8854,8 @@ function renderPrice(){
   const search=document.getElementById('priceSearch').value.toLowerCase();
   const filter=document.getElementById('priceFilter').value;
   const body=document.getElementById('priceBody');body.innerHTML='';
+  const _cost=canCost();                     // 원가 권한이 없으면 원가 값을 화면에 넣지 않습니다
+  document.body.classList.toggle('no-cost',!_cost);
   priceDB=priceDB.filter(p=>p&&typeof p==='object');   // 빈 칸이 섞여 있어도 목록이 끊기지 않게 합니다
   priceDB.forEach((p,idx)=>{
     if(filter&&p.구분!==filter) return;
@@ -8730,7 +8868,7 @@ function renderPrice(){
       <td class="pc-only"><input value="${esc(p.품명)}" onchange="renamePrice(${idx},this)"></td>
       <td class="pc-only"><input value="${esc(p.단위)}" onchange="priceDB[${idx}].단위=this.value"></td>
       <td class="pc-only"><input type="number" value="${+p.가격||0}" onchange="priceDB[${idx}].가격=+this.value||0"></td>
-      <td class="pc-only"><input type="number" value="${+p.원가||0}" onchange="priceDB[${idx}].원가=+this.value||0"></td>
+      ${_cost?`<td class="pc-only cost-col"><input type="number" value="${+p.원가||0}" onchange="priceDB[${idx}].원가=+this.value||0"></td>`:'<td class="pc-only cost-col"></td>'}
       <td class="pc-only"><button class="btn btn-danger btn-sm" onclick="delPrice(${idx})">삭제</button></td>
       <td class="m-only pc">${esc(p.구분||'')}</td>
       <td class="m-only">${esc(p.품명||'')}${p.단위?` <span style="color:#999;font-size:11px">${esc(p.단위)}</span>`:''}</td>
@@ -8776,7 +8914,7 @@ function openPriceEdit(idx){
   document.getElementById('pm-품명').value=p?(p.품명||''):'';
   document.getElementById('pm-단위').value=p?(p.단위||''):'개';
   document.getElementById('pm-가격').value=p?(p.가격||0):'';
-  document.getElementById('pm-원가').value=p?(p.원가||0):'';
+  document.getElementById('pm-원가').value=canCost()&&p?(p.원가||0):'';   // 원가 권한이 없으면 비워 둡니다 (칸도 숨김)
   const bd=document.getElementById('pmDel');
   bd.style.display=p?'':'none';
   bd.onclick=()=>{ closeModal('priceModal'); delPrice(idx); };
@@ -8797,7 +8935,8 @@ async function savePriceEdit(){
     품명,
     단위:document.getElementById('pm-단위').value.trim(),
     가격:+document.getElementById('pm-가격').value||0,
-    원가:+document.getElementById('pm-원가').value||0
+    // 원가 권한이 없으면 원가는 손대지 않습니다 (새 품목은 0)
+    원가:canCost()?(+document.getElementById('pm-원가').value||0):(_priceEditIdx>=0&&priceDB[_priceEditIdx]?(+priceDB[_priceEditIdx].원가||0):0)
   };
   let target;
   if(_priceEditIdx>=0&&priceDB[_priceEditIdx]){ target=Object.assign(priceDB[_priceEditIdx],item); }
@@ -8855,7 +8994,594 @@ async function savePrice(opt){
   }
 
   if(quiet){ expToast(`✅ 저장했습니다${updated>0?` · 진행중 정산서 ${updated}개 품목 단가 반영`:''}`); return true; }
-  alert(`✅ 원가DB 저장 완료!\n\n총 ${priceDB.length}개 품목${updated>0?`\n진행중 정산서 ${updated}개 품목 단가 자동 업데이트`:''}\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`);
+  alert(`✅ 물품등록 저장 완료!\n\n총 ${priceDB.length}개 품목${updated>0?`\n진행중 정산서 ${updated}개 품목 단가 자동 업데이트`:''}\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`);
+}
+
+// ══ 사용법 (매뉴얼) ══
+// 계정마다 쓸 수 있는 기능만 골라 보여 줍니다 (관리자·원가 권한에 따라).
+// 관리자는 다른 계정이 보는 사용법을 골라 보고 인쇄할 수 있습니다 (직원에게 종이로 줄 때).
+// 본문 안의 표시: .ma-adm 관리자만 · .ma-staff 관리자가 아닌 계정만 · .ma-cost 원가 권한만 · .ma-nocost 원가 권한 없는 계정만
+// 장(chapter): {g:묶음, id, icon, t:제목, aud:'admin'|'cost'(없으면 모두), pg:'이 화면 열기'로 갈 화면, body}
+const MANUAL=[
+{g:'시작하기',id:'start',icon:'👋',t:'처음 사용하는 분께',body:`
+<p>혼길마트 정산시스템은 장례식장 매점의 <b>정산서 작성 → 정산완료(결제) → 결산서·재고 반영</b>을 한곳에서 처리합니다. 여러 컴퓨터와 휴대폰에서 같은 자료를 실시간으로 함께 봅니다.</p>
+<h4>하루 일의 흐름</h4>
+<ol class="msteps">
+<li>빈소가 차려지면 필요할 때 <span class="mb">📋 기본물품장</span>으로 유가족과 물품·수량을 확인하고 인쇄해 드립니다.</li>
+<li><span class="mb">+ 새 정산서 생성</span>으로 정산서를 만듭니다. 인원수에 맞는 기본물품이 자동으로 들어갑니다.</li>
+<li>장례 기간에 추가 주문·반품이 생길 때마다 정산서에 넣고 <span class="mb">💾 저장</span>을 누릅니다.</li>
+<li>발인 때 정산을 마치면 <span class="mb">✅ 정산완료</span>를 누르고 결제방식을 고릅니다. 결산서가 만들어지고 재고에서 자동으로 출고됩니다.</li>
+<li>물건이 들어오면 재고관리장의 <span class="mb">📝 재고량 수정</span>에서 <b>입고</b>로 넣습니다.</li>
+<li>근무한 날은 왼쪽 아래 달력(휴대폰은 ☰)에서 출근·퇴근 시간을 넣습니다.</li>
+</ol>
+<h4>로그인</h4>
+<ol class="msteps">
+<li>관리자에게 받은 <b>아이디</b>와 <b>비밀번호</b>를 넣고 <span class="mb">로그인</span>을 누릅니다.</li>
+<li>비밀번호를 바꾸라는 창이 뜨면 6자 이상의 새 비밀번호를 두 번 넣고 <span class="mb">💾 저장</span>을 누르십시오. 다음부터는 새 비밀번호로 로그인합니다.</li>
+<li>로그인하면 맨 위 줄(휴대폰은 위쪽)에 내 이름(아이디)이 보입니다.</li>
+</ol>
+<div class="mwarn">⚠️ <b>1시간 동안 아무것도 하지 않으면 자동으로 로그아웃됩니다.</b> 입력한 뒤에는 바로 저장하는 습관을 들이십시오.</div>
+<h4>꼭 기억할 것</h4>
+<ul>
+<li><b>저장 버튼이 있는 화면</b>(정산서, 물품등록, 재고 이월량<span class="ma-adm">, 시간계산</span>)은 <span class="mb">💾 저장</span>을 눌러야 저장됩니다.</li>
+<li><b>메모장·개인메모장·일정·근무시간</b>은 넣는 즉시 저장됩니다.</li>
+<li>다른 직원이 저장한 내용은 내 화면에도 곧바로 바뀌어 보입니다. 맨 위 줄의 <b style="color:#52be80">●</b>이 초록색이면 정상입니다 (주황 = 불러오는 중, 빨강 = 연결 문제).</li>
+<li>이 사용법은 왼쪽 메뉴의 <span class="mb">📖 사용법</span>(휴대폰은 ☰ → 사용법)에서 언제든 다시 볼 수 있습니다. 화면마다 제목 옆의 <span class="mb">📖 사용법</span>을 누르면 그 화면 설명이 바로 열립니다.</li>
+</ul>`},
+{g:'시작하기',id:'screen',icon:'🧭',t:'화면 둘러보기 (PC·휴대폰)',pg:'관리',body:`
+<h4>PC 화면</h4>
+<table class="mtbl"><tr><th style="width:110px">위치</th><th>들어 있는 것</th></tr>
+<tr><td>맨 위 줄</td><td>연결 상태(●), 내 이름(아이디), 시계, 마지막 자동백업, <span class="mb">💾 백업</span><span class="ma-adm">, <span class="mb">↩ 복원</span></span>, <span class="mb">📖 사용법</span>, <span class="mb">⚙ 계정</span>, <span class="mb">로그아웃</span></td></tr>
+<tr><td>왼쪽 메뉴</td><td>📁 정산서 관리<span class="ma-adm">, 📊 결산서, 📒 연말결산</span>, 📦 재고관리, 💰 물품등록, 📝 메모장, 🔒 개인메모장, 📅 일정관리, ⚙️ 마트관리, 📖 사용법</td></tr>
+<tr><td>왼쪽 아래</td><td>이번 달 달력(근무시간 넣기), <span class="mb">📋 내 근무시간</span><span class="ma-adm">, <span class="mb">⏱️ 시간계산</span></span></td></tr>
+</table>
+<p>메뉴 위의 빨간 숫자는 아직 끝내지 않은 메모나 다가오는 일정의 개수입니다.</p>
+<h4>휴대폰 화면</h4>
+<ul>
+<li>위쪽 가로 메뉴를 옆으로 밀어 화면을 고릅니다.</li>
+<li>오른쪽 위 <span class="mb">☰</span>(더보기)에 메모장, 개인메모장, 내 근무시간, 기본물품장, 백업, 📖 사용법, 계정, 로그아웃과 근무 입력용 달력이 있습니다.</li>
+</ul>
+<h4>⚙️ 마트관리 화면</h4>
+<p>자주 쓰는 기능을 카드로 모아 둔 첫 화면입니다. 카드를 누르면 그 화면으로 갑니다.</p>
+<ul><li>새 정산서 생성 · 정산서 목록 · 재고관리장 · 물품등록 · 일정관리 · 데이터 백업 · 백업 폴더 지정</li>
+<li class="ma-adm">관리자: 결산서 · 연말결산 · 지출관리 · 보안 설정 · 저장소 연결 확인 · 데이터 복원 · 스냅샷 복원</li></ul>`},
+
+{g:'정산서',id:'jung-new',icon:'📋',t:'새 정산서 만들기',pg:'진행중',body:`
+<ol class="msteps">
+<li>왼쪽 메뉴 <span class="mb">📁 정산서 관리</span>(휴대폰은 위쪽 <b>📁 정산서</b>)를 누릅니다.</li>
+<li><span class="mb">+ 새 정산서 생성</span>을 누르면 「📋 새 정산서 생성」 창이 뜹니다.</li>
+<li><b>예상 인원수</b>를 고릅니다 (50 · 150 · 300 · 500 · 1000명). 고른 인원수에 맞춰 기본물품 주문량이 자동으로 들어갑니다.</li>
+<li><b>분향실</b>에 번호만 넣습니다 (예: 201). "호"는 자동으로 붙습니다. 옆의 <span class="mb">▼</span>를 누르면 분향실 목록에서 고를 수 있습니다.</li>
+<li><b>고인 성함</b>을 한글로 넣습니다.</li>
+<li><b>발인일</b>은 월·일 4자리 숫자로 넣습니다. 예) 9월 1일 → <b>0901</b>, 12월 25일 → <b>1225</b></li>
+<li><b>발인시간</b>(선택)은 숫자로 넣으면 시간 모양으로 바뀝니다. 예) 1400 → 14:00</li>
+<li><b>상주 성함</b>(선택)과 <b>연락처</b>(선택)를 넣습니다. 연락처는 010 뒤 8자리만 넣으면 됩니다. 예) 12345678 → 010-1234-5678</li>
+<li>아래 <b>📁 파일명</b>을 확인합니다. 예) 최종정산서(150)-201-홍길동-0901</li>
+<li><span class="mb">✅ 생성</span>을 누릅니다. "정산서 생성 완료" 안내가 뜨고 진행중 목록에 새 정산서가 생깁니다.</li>
+</ol>
+<div class="mtip">💡 분향실·고인 성함·발인일은 꼭 넣어야 합니다. 빠졌거나 없는 날짜(예: 0231)를 넣으면 안내창이 뜹니다.</div>
+<h4>「🏠 분향실 기준 확인」 창이 뜰 때</h4>
+<p>고른 인원수가 그 분향실의 사용 인원 기준과 맞지 않으면, 정산서를 만들기 전에 이 창이 뜹니다. 분향실에 비치된 수량을 기준으로 품목 수량이 제안됩니다.</p>
+<ol class="msteps">
+<li>표의 <b>작성 수량</b>을 확인하고 필요하면 고칩니다. <span class="mb">+ 물품 추가</span>로 품목을 더할 수 있습니다.</li>
+<li><span class="mb">✅ 이대로 작성</span>을 누르면 그 수량으로 정산서가 만들어집니다. <span class="mb">취소</span>를 누르면 만들지 않고 새 정산서 창으로 돌아갑니다.</li>
+</ol>
+<div class="mnote">만든 뒤에도 정산서에서 수량을 얼마든지 고칠 수 있습니다.</div>`},
+{g:'정산서',id:'jung-edit',icon:'✏️',t:'수량 넣고 저장하기',pg:'진행중',body:`
+<ol class="msteps">
+<li>정산서 관리에서 <b>진행중</b>을 누르고 고칠 정산서 줄을 누릅니다 (또는 줄 오른쪽 <span class="mb">✏️ 편집</span>). 편집 화면이 열립니다.</li>
+<li>위쪽에서 발인일·발인시간·분향실·고인·상주·연락처·인원수를 고칠 수 있습니다.</li>
+<li>표에서 품목마다 숫자를 넣습니다.
+<table class="mtbl"><tr><th style="width:150px">칸</th><th>뜻</th></tr>
+<tr><td>주문량</td><td>처음 들어간 기본 수량입니다. 고칠 수 있습니다.</td></tr>
+<tr><td style="color:#2a5298">추가 주문량 (파란 칸)</td><td>장례 중에 더 가져간 수량</td></tr>
+<tr><td style="color:#c0392b">반품량 (빨간 칸)</td><td>돌려받은 수량 (묶음포장을 뜯은 것은 반품이 안 됩니다)</td></tr>
+<tr><td>최종 주문량</td><td>주문량 + 추가 주문량 − 반품량 (자동 계산)</td></tr>
+<tr><td>가격</td><td>최종 주문량 × 단가 (자동 계산). 맨 아래 합계도 자동입니다.</td></tr></table></li>
+<li>기본물품에 없는 물건은 표 아래쪽의 <b>빈 줄</b>(추가물품)에서 품목을 고릅니다. 단위·단가는 물품등록 값이 자동으로 들어가고 수량만 넣으면 됩니다. <b>기타물품</b>을 고르면 단위·단가를 직접 넣을 수 있습니다.</li>
+<li>다 넣었으면 <span class="mb">💾 저장</span>을 누릅니다.</li>
+<li><span class="mb">← 목록</span>을 누르면 목록으로 돌아갑니다. 저장하지 않은 내용이 있으면 먼저 저장할지 묻습니다.</li>
+</ol>
+<div class="mtip">💡 <b>추가 주문량·반품량 머리글의 ▼</b>를 누르면 「추가(반품) 있는 품목만」, 「많은 순」으로 골라 볼 수 있습니다. 다시 ▼를 눌러 <b>전체 보기</b>를 고르면 모든 품목이 보입니다.</div>
+<div class="mtip">💡 <b>인원수</b>를 바꾸면 기본물품 수량이 새 인원수 기준으로 다시 채워집니다. 바꾸기 전에 확인 창이 뜹니다.</div>
+<div class="mnote">진행중 정산서의 단가는 물품등록의 판매가를 따라갑니다. 물품등록에서 판매가를 바꾸면 진행중 정산서도 새 단가로 바뀝니다. 정산을 완료한 정산서는 그때 단가 그대로 남습니다.</div>
+<div class="mnote">휴대폰에서는 <span class="mb">📱 세로보기</span>를 누르면 품목을 크게 보며 넣을 수 있습니다.</div>`},
+{g:'정산서',id:'jung-done',icon:'✅',t:'정산완료(결제)하기',pg:'진행중',body:`
+<ol class="msteps">
+<li>발인 때 유가족과 수량·금액을 확인합니다. 필요하면 <span class="mb">🖨️ 인쇄</span>로 최종정산서를 뽑아 보여 드립니다.</li>
+<li>편집 화면에서 <span class="mb">✅ 정산완료</span>를 누릅니다.</li>
+<li>「💳 결제방식 선택」 창에서 <b>💳 카드결제 · 💵 현금결제 · 🧾 현금영수증</b> 중 하나를 고르고 <span class="mb">확인</span>을 누릅니다.</li>
+<li>정산서가 <b>완료</b>로 바뀝니다. 오늘 완료한 정산서는 목록에 <b>🔴 금일완료</b>로 표시됩니다.</li>
+</ol>
+<h4>정산완료하면 저절로 되는 일</h4>
+<ul>
+<li><b>결산서</b>가 1건 만들어집니다<span class="ma-staff"> (결산서 화면은 관리자만 봅니다)</span>.</li>
+<li><b>재고</b>에서 최종 주문량만큼 <b>발인일 날짜 칸</b>에 출고로 들어갑니다.</li>
+<li class="ma-cost">그때의 <b>원가</b>가 정산서에 함께 저장되어 수익률 계산에 쓰입니다.</li>
+</ul>
+<div class="mwarn">⚠️ 정산완료는 한 번만 누르십시오. 결제방식을 잘못 골랐으면 <b>정산취소</b>를 한 뒤 다시 완료하십시오 (다음 장 참고).</div>`},
+{g:'정산서',id:'jung-after',icon:'🔄',t:'완료한 정산서 고치기·정산취소',pg:'진행중',body:`
+<h4>완료한 정산서 열기</h4>
+<p>정산서 관리에서 <b>완료</b>(또는 <b>전체</b>)를 누르고 정산서 줄을 누릅니다. 읽기만 하는 보기 화면이 열리고 "정산완료" 도장이 보입니다.</p>
+<h4>수량·내용 고치기</h4>
+<ol class="msteps">
+<li>보기 화면에서 <span class="mb">✏️ 수정</span>을 누릅니다.</li>
+<li>고칠 칸을 고칩니다.</li>
+<li><span class="mb">💾 저장</span>을 누릅니다. 결산서 금액과 재고 출고도 고친 내용에 맞게 함께 바뀝니다.</li>
+</ol>
+<h4>정산취소 (완료를 되돌리기)</h4>
+<ol class="msteps">
+<li>보기 화면에서 <span class="mb">🔄 정산취소</span>를 누르고 확인합니다.</li>
+<li>결산서가 지워지고, 재고에서 출고했던 수량이 되돌아가며, 정산서는 다시 <b>진행중</b>이 됩니다.</li>
+<li>다시 완료하려면 편집 화면에서 <span class="mb">✅ 정산완료</span>를 누릅니다.</li>
+</ol>
+<div class="mwarn">⚠️ 판매 자체를 없던 일로 하려면 <b>삭제가 아니라 정산취소</b>를 하십시오. 완료한 정산서를 삭제하면 결산서와 재고 출고는 그대로 남습니다<span class="ma-staff"> (완료한 정산서 삭제는 관리자만 할 수 있습니다)</span>.</div>
+<div class="mnote">이미 마감한 달의 재고가 정산취소·수정으로 바뀌면 재고관리장에 "⚠️ 마감 뒤 바뀐 품목" 안내가 뜹니다 (「월 마감·다음 달 이월」 장 참고).</div>`},
+{g:'정산서',id:'jung-list',icon:'📁',t:'정산서 찾기·메모·인쇄·삭제',pg:'진행중',body:`
+<ul>
+<li><b>진행중 · 완료 · 전체</b> 버튼으로 목록을 나눠 봅니다.</li>
+<li>오른쪽 🔍 칸에 <b>발인일(예: 0903)·고인·상주</b>를 넣으면 찾아 줍니다. <span class="mb">✕ 초기화</span>로 검색을 지웁니다.</li>
+<li>한 줄에는 분향실_인원수, 파일명, 발인 일시, 생성일, 작성자, 최종수정자, 금액, 상태(진행중 / ✅ 완료 / 🔴 금일완료), 결제방식이 보입니다.</li>
+</ul>
+<table class="mtbl"><tr><th style="width:110px">버튼</th><th>하는 일</th></tr>
+<tr><td><span class="mb">📋 메모</span></td><td>정산서마다 메모(특이사항·요청 등)를 남깁니다. 메모가 있으면 <b>📝 메모있음</b>이 보입니다. 지우려면 내용을 비우고 확인합니다.</td></tr>
+<tr><td><span class="mb">✏️ 편집</span></td><td>진행중 정산서의 편집 화면을 엽니다.</td></tr>
+<tr><td><span class="mb">👁 보기</span></td><td>읽기 전용으로 엽니다.</td></tr>
+<tr><td><span class="mb">🖨️ 인쇄</span></td><td>최종정산서를 인쇄합니다.</td></tr>
+<tr><td><span class="mb">삭제</span></td><td>정산서를 지웁니다. 진행중 정산서는 누구나, 완료한 정산서는 관리자만 지울 수 있습니다.</td></tr></table>
+<div class="mnote">휴대폰에서는 정산서 줄을 한 번 누르면 버튼이 펼쳐지고, 다시 누르면 접힙니다.</div>
+<div class="mtip">💡 인쇄 창이 뜨지 않으면 브라우저가 팝업을 막은 것입니다. 주소창 오른쪽의 팝업 차단 표시를 눌러 이 사이트의 팝업을 허용하십시오.</div>`},
+{g:'정산서',id:'basic',icon:'📋',t:'기본물품장 (기본물품거래장)',pg:'진행중',body:`
+<p>정산서를 만들기 전에 유가족과 기본물품·수량을 확인하고 인쇄해 드리는 서류입니다.</p>
+<ol class="msteps">
+<li>정산서 관리 화면의 <span class="mb">📋 기본물품장</span>을 누릅니다 (휴대폰은 ☰ → 기본물품장).</li>
+<li><b>인원수</b>를 고르면 그 인원 기준 수량이 채워집니다.</li>
+<li><b>날짜</b>: <b>금일 날짜</b>에 체크하면 오늘 날짜가 인쇄됩니다. 체크를 끄면 날짜 칸을 비워 두어 손으로 적을 수 있습니다.</li>
+<li>분향실·고인·상주·연락처를 넣습니다. 분향실은 번호만 넣으면 인쇄할 때 "호"가 붙습니다.</li>
+<li>표의 <b>주문량</b>은 고칠 수 있습니다. 처음 수량으로 되돌리려면 <span class="mb">↺ 기본수량 복원</span>을 누릅니다.</li>
+<li><span class="mb">🖨️ 인쇄</span>를 누르면 기본물품거래장이 인쇄됩니다.</li>
+<li>내용이 맞으면 <span class="mb">+ 이 내용으로 정산서 생성</span>을 누릅니다. 새 정산서 창에 내용이 채워지면 확인하고 <span class="mb">✅ 생성</span>을 누릅니다.</li>
+</ol>
+<h4>기본물품 목록 바꾸기 (✏️ 물품 편집)</h4>
+<ol class="msteps">
+<li><span class="mb">✏️ 물품 편집</span>을 누르면 「✏️ 기본물품 편집」 창이 뜹니다.</li>
+<li><span class="mb">+ 물품 추가</span>로 물품등록 품목을 검색해 더하고, 품목을 빼거나 인원수별 수량을 고칩니다. <span class="mb">↺ 처음 목록으로</span>는 처음 목록으로 되돌립니다.</li>
+<li><span class="mb">이번만 적용</span>: 저장하지 않고 지금 기본물품장과 <b>다음에 만드는 정산서 1건</b>에만 씁니다. 그 뒤 원래 목록으로 돌아갑니다.</li>
+<li class="ma-adm"><span class="mb">💾 영구 저장</span>: 모든 직원의 기본물품장과 앞으로 만드는 정산서에 계속 적용합니다. 이미 만든 정산서는 그대로입니다.</li>
+<li class="ma-staff"><b>💾 영구 저장</b>은 관리자만 할 수 있습니다. 목록을 계속 바꿔야 하면 관리자에게 요청하십시오.</li>
+</ol>
+<div class="mnote">기본물품 목록에는 물품등록에 있는 품목만 넣을 수 있습니다. 없는 품목은 물품등록에 먼저 추가하십시오.</div>`},
+
+{g:'재고',id:'stock-view',icon:'📦',t:'재고관리장 읽는 법',pg:'재고',body:`
+<p>왼쪽 메뉴 <span class="mb">📦 재고관리</span>를 누르고, 위쪽 <b>월 선택·연도</b>로 볼 달을 고릅니다.</p>
+<table class="mtbl"><tr><th style="width:130px">칸</th><th>뜻</th></tr>
+<tr><td>이월량</td><td>지난달에서 넘어온 수량입니다. 월 마감을 하면 자동으로 채워집니다. 직접 고칠 때는 칸에 넣고 위쪽 <span class="mb">💾 저장</span>을 누릅니다.</td></tr>
+<tr><td>현재재고</td><td>이월량 − 이번 달 출고 (+ 마감 조정). 분향실·매장 비치분까지 포함한 장부상 재고입니다.</td></tr>
+<tr><td>포장단위</td><td>박스·병처럼 묶음이 있는 품목을 묶음으로 보여 줍니다. 예) 2박스 15병</td></tr>
+<tr><td>날짜 칸 (1~31)</td><td>그날의 결과입니다. <span style="color:#c0392b">빨간 숫자 = 출고</span>, <span style="color:#217a3c">초록 음수(−) = 입고</span>. 정산완료하면 발인일 칸에 자동으로 출고가 들어갑니다.</td></tr>
+<tr><td>출고합계</td><td>이번 달 날짜 칸을 모두 더한 값</td></tr>
+<tr><td>분향실·매장 비치</td><td>사용 중인 분향실과 매장 잡화 세트에 놓인 수량 (재고에 포함)</td></tr>
+<tr><td>실제 재고 (창고)</td><td>창고에서 직접 센 수량을 넣는 칸</td></tr>
+<tr><td>차이</td><td>실제 재고 − (현재재고 − 비치). 0이 아니면 장부와 실제가 다릅니다.</td></tr></table>
+<div class="mtip">💡 날짜 칸이 많아 보기 불편하면 <b>일별 출고 숨기기</b>에 체크하십시오. 휴대폰에서는 처음에 숨겨져 있고, 체크를 끄면 보입니다.</div>
+<div class="mnote">물품등록에서 지웠거나 이름을 바꾼 품목에 재고가 남아 있으면 <b>물품등록에 없음</b> 구분으로 따로 보입니다.</div>
+<div class="mnote"><span class="mb">📥 CSV</span>를 누르면 이 달 재고표를 엑셀에서 여는 파일로 내려받습니다.</div>`},
+{g:'재고',id:'stock-io',icon:'📝',t:'입고·출고 넣기 (재고량 수정)',pg:'재고',body:`
+<ol class="msteps">
+<li>재고관리장에서 <span class="mb">📝 재고량 수정</span>을 누릅니다.</li>
+<li><b>수정 일자</b>를 고릅니다 (물건이 들어오거나 나간 날).</li>
+<li>품목을 고르고 <b>수량</b>을 넣은 뒤 방식을 고릅니다.
+<table class="mtbl"><tr><th style="width:80px">방식</th><th>언제 쓰나요</th><th style="width:120px">날짜 칸에 보이는 값</th></tr>
+<tr><td>➕ 입고</td><td>납품을 받았을 때 (재고가 늘어남)</td><td>−값</td></tr>
+<tr><td>➖ 출고</td><td>정산서 없이 팔거나 쓴 것 (재고가 줄어듦)</td><td>+값</td></tr>
+<tr><td>🔧 설정</td><td>그날 칸의 값을 직접 정할 때 (잘못 들어간 값을 바로잡을 때). 0을 넣으면 그날 칸을 비웁니다.</td><td>넣은 숫자 그대로</td></tr></table></li>
+<li>여러 품목을 한꺼번에 넣으려면 <span class="mb">+ 물품 추가</span>로 줄을 늘립니다. 같은 품목을 두 줄에 넣을 수는 없습니다.</li>
+<li><span class="mb">💾 저장</span>을 누릅니다.</li>
+</ol>
+<div class="mtip">💡 같은 날 같은 품목의 입고와 출고가 모두 있으면 하나씩 두 번 저장하십시오. 날짜 칸에는 그날 결과만 보이지만, 칸을 누르면 한 건씩 볼 수 있습니다.</div>
+<div class="mtip">💡 잘못 넣었을 때: 입고를 잘못 넣었으면 같은 수량을 <b>출고</b>로, 출고를 잘못 넣었으면 같은 수량을 <b>입고</b>로 넣어 맞추십시오. 두 건이 내역에 남아 나중에 확인하기 좋습니다.</div>
+<div class="mnote">정산서로 판 물건은 정산완료할 때 자동으로 출고되므로 여기에 따로 넣지 마십시오.</div>`},
+{g:'재고',id:'stock-day',icon:'🔍',t:'날짜 칸 눌러 입고·출고 내역 보기',pg:'재고',body:`
+<ol class="msteps">
+<li>재고관리장의 날짜 칸(숫자가 있는 칸)을 누릅니다.</li>
+<li>작은 창에 그날 그 품목의 입고·출고가 한 건씩 나옵니다: 시각, 구분(출고·입고·설정), 수량, 내용(정산서는 분향실·고인, 직접 넣은 것은 넣은 사람).</li>
+<li>아래에 출고 합계·입고 합계와 <b>이날 결과</b>가 나옵니다.</li>
+<li>닫으려면 ✕나 Esc 키를 누르거나, 창 바깥 또는 같은 칸을 다시 누릅니다.</li>
+</ol>
+<ul>
+<li>칸 오른쪽 위의 <b style="color:#e8821a">주황 삼각형</b>은 그날 입고와 출고가 함께 있다는 표시입니다. 마우스를 올리면 "출고 580 · 입고 540"처럼 바로 보입니다.</li>
+<li>입고와 출고가 같아 결과가 0인 날은 칸에 <b>0</b>이 보입니다.</li>
+<li><b>세부 내역 없음</b> 줄은 이 기능이 생기기 전에 넣었거나 내역이 남지 않은 변동입니다.</li>
+</ul>`},
+{g:'재고',id:'stock-count',icon:'🧮',t:'실제 재고 세고 기록하기',pg:'재고',body:`
+<ol class="msteps">
+<li>창고에 있는 물건을 셉니다. <b>분향실·매장에 비치된 것은 빼고 창고 것만</b> 셉니다.</li>
+<li>재고관리장 맨 오른쪽 <b>실제 재고 (창고)</b> 칸에 품목마다 센 수량을 넣습니다.</li>
+<li>다 넣으면 그 칸 머리글의 <span class="mb">💾 기록</span>을 누릅니다. 날짜·시간과 함께 기록됩니다.</li>
+<li><b>차이</b> 칸을 봅니다. 0이 아니면 장부와 실제가 다른 품목입니다. 날짜 칸을 눌러 내역을 확인하고, 빠진 입고·출고가 있으면 재고량 수정으로 넣습니다.</li>
+<li>처음부터 다시 세려면 <span class="mb">🔄 리셋</span>으로 실제 재고 칸을 모두 비웁니다.</li>
+</ol>
+<div class="mnote">기록해 둔 실제 재고는 월 마감 창의 실사 수량에 (창고 수량 + 비치 수량)으로 미리 채워집니다.</div>`},
+{g:'재고',id:'stock-par',icon:'🏠',t:'분향실·매장 비치',pg:'재고',body:`
+<p>분향실과 매장에 미리 놓아 둔 주류·음료·잡화도 재고에 들어갑니다. 어디에 얼마나 놓여 있는지 정해 두면 <b>실제 재고는 창고 것만 세면</b> 됩니다.</p>
+<ol class="msteps">
+<li>재고관리장의 <span class="mb">🏠 분향실·매장 비치</span>를 누릅니다.</li>
+<li>분향실마다 <b>사용</b> 여부와 <b>비치 기준</b> 인원을 고릅니다. 기본물품장의 그 인원수 수량만큼 비치된 것으로 봅니다.</li>
+<li><b>사용 인원 기준</b>: 새 정산서의 인원수가 이 범위를 벗어나면 정산서를 만들기 전에 확인 창이 뜹니다.</li>
+<li><b>분향실 비치 품목 고르기</b>를 펼쳐 분향실에 놓는 품목을 정합니다.</li>
+<li><b>🏪 매장 비치 (잡화 세트)</b>에 매장에 쌓아 둔 인원수별 잡화 세트 수를 넣습니다. <b>세트 품목 고르기</b>로 세트 품목을 정합니다.</li>
+<li><span class="mb">💾 저장</span>을 누릅니다. 처음 설정으로 되돌리려면 <span class="mb">↺ 처음 설정으로</span>를 누릅니다.</li>
+</ol>`},
+{g:'재고',id:'stock-close',icon:'📦',t:'월 마감·다음 달 이월',pg:'재고',body:`
+<p>달이 끝나면 그 달 재고를 실제 수량에 맞추고 다음 달 이월량을 정합니다.</p>
+<ol class="msteps">
+<li>재고관리장에서 마감할 달을 고르고 <span class="mb">📦 월 마감·이월</span>을 누릅니다.</li>
+<li>품목마다 <b>장부 재고</b>가 보입니다. <b>실사 수량</b>에 실제 수량(분향실·매장 비치 포함)을 넣습니다. 실제 재고를 기록해 두었으면 미리 채워져 있습니다. 장부와 같은 품목은 <span class="mb">장부수량으로 채우기</span>로 한 번에 채웁니다. <span class="mb">실사 입력 비우기</span>는 넣은 값을 지웁니다.</li>
+<li>차이가 있는 품목은 <b>차이 사유</b>(파손, 분실 등)를 적습니다.</li>
+<li>필요하면 <span class="mb">🖨️ 인쇄</span>로 마감표를 뽑아 확인자 서명을 받습니다.</li>
+<li><span class="mb">✅ 마감하고 다음 달로 이월</span>을 누릅니다. 차이만큼 조정되고 실사 수량이 다음 달 이월량이 됩니다.</li>
+</ol>
+<div class="mnote">마감한 달은 재고관리장 위쪽에 "✅ ○월 마감 완료"로 표시됩니다.</div>
+<div class="mwarn">⚠️ 마감한 뒤에 그 달 정산서가 늦게 완료·취소되거나 재고를 수정하면 "⚠️ 마감 뒤 바뀐 품목 ○개" 안내와 <span class="mb">다음 달 이월 반영</span> 버튼이 뜹니다. 버튼을 누르면 그 차이를 다음 달 이월량에도 반영할지 묻습니다.</div>`},
+
+{g:'품목·원가',id:'price',icon:'💰',t:'물품등록 (품목·판매가)',pg:'원가',body:`
+<p>판매하는 모든 품목과 판매가(단가)를 모아 둔 목록입니다. 정산서·기본물품장·재고가 모두 이 목록을 씁니다.</p>
+<h4>찾기</h4>
+<p>위쪽 <b>검색</b>에 품목명을 넣거나 <b>구분</b>(기본물품·답례품·장지품·음료수·잡화·과자류·주 류·기타)을 고릅니다.</p>
+<h4>품목 추가</h4>
+<ol class="msteps">
+<li><span class="mb">+ 추가</span>를 누릅니다.</li>
+<li>구분, 품목명, 단위(병·팩·박스 등), 판매가<span class="ma-cost">, 원가</span>를 넣습니다.</li>
+<li><span class="mb">💾 저장</span>을 누르면 목록에 추가되고 바로 저장됩니다. 같은 이름의 품목은 넣을 수 없습니다.</li>
+</ol>
+<h4>고치기</h4>
+<ul>
+<li><b>PC</b>: 표에서 구분·품목명·단위·판매가<span class="ma-cost">·원가</span>를 바로 고친 뒤 위쪽 <span class="mb">💾 저장</span>을 <b>꼭</b> 누르십시오. 누르지 않으면 저장되지 않습니다.</li>
+<li><b>휴대폰</b>: 품목 줄을 누르면 「품목 수정」 창이 뜹니다. 고치고 <span class="mb">💾 저장</span>을 누릅니다.</li>
+<li>판매가를 바꾸면 <b>진행중 정산서</b>의 단가도 새 판매가로 바뀝니다. 완료한 정산서는 그대로입니다.</li>
+</ul>
+<div class="mwarn">⚠️ <b>품목명을 바꾸면</b> 지난 재고 기록·기본물품 목록·진행중 정산서에는 옛 이름이 그대로 남고, 재고관리장에서는 옛 이름의 재고가 "물품등록에 없음"으로 따로 보입니다. 꼭 필요할 때만 바꾸십시오.</div>
+<h4>삭제</h4>
+<p>PC는 줄 오른쪽 <span class="mb">삭제</span>, 휴대폰은 「품목 수정」 창의 <span class="mb">삭제</span>를 누릅니다. 삭제하면 바로 저장됩니다.</p>
+<div class="mnote ma-nocost">원가 칸은 원가 권한이 있는 계정에만 보입니다. 원가를 보거나 넣어야 하면 관리자에게 권한을 요청하십시오.</div>`},
+{g:'품목·원가',id:'cost',icon:'🔐',t:'원가 넣기 (원가 권한)',aud:'cost',pg:'원가',body:`
+<p>원가는 품목을 사 오는 값(매입가)입니다. <span class="ma-adm">결산서의 원가·이익·수익률 계산에 쓰입니다.</span><span class="ma-staff">관리자 화면의 수익률 계산에 쓰입니다.</span> 원가 권한이 있는 계정만 보고 고칠 수 있습니다.</p>
+<ol class="msteps">
+<li><b>PC</b>: 물품등록 표의 <b>원가</b> 칸에 값을 넣고 위쪽 <span class="mb">💾 저장</span>을 누릅니다.</li>
+<li><b>휴대폰</b>: 품목 줄을 눌러 「품목 수정」 창의 <b>원가</b> 칸에 넣고 <span class="mb">💾 저장</span>을 누릅니다.</li>
+<li>새 품목은 <span class="mb">+ 추가</span> 창의 원가 칸에 함께 넣습니다.</li>
+</ol>
+<h4>원가를 넣는 기준</h4>
+<ul>
+<li><b>판매가와 같은 단위</b>로 넣습니다. 소주처럼 박스로 사 와도 판매가가 1병 값이면 원가도 <b>1병 값</b>입니다.</li>
+<li><b>판매가와 같은 부가세 기준</b>으로 넣습니다. 판매가에 부가세가 들어 있으므로 원가도 부가세가 포함된 매입가를 넣습니다.</li>
+<li>원가가 0이거나 비어 있는 품목은 수익률 계산에서 빠지고 "원가 없음"으로 표시됩니다.</li>
+</ul>
+<div class="mnote">정산을 완료하는 순간의 원가가 그 정산서에 저장됩니다. 나중에 원가를 고쳐도 이미 완료한 정산서의 수익률은 바뀌지 않습니다<span class="ma-adm"> (바꾸려면 결산서 창의 <b>🔄 지금 원가로 다시 계산</b>)</span>.</div>`},
+
+{g:'함께 쓰는 기능',id:'memo',icon:'📝',t:'메모장·개인메모장',body:`
+<table class="mtbl"><tr><th style="width:110px"></th><th>📝 메모장</th><th>🔒 개인메모장</th></tr>
+<tr><td>누가 보나요</td><td>직원 모두</td><td>나만 (관리자도 볼 수 없음)</td></tr>
+<tr><td>여는 곳</td><td colspan="2">PC는 왼쪽 메뉴, 휴대폰은 ☰ 더보기</td></tr></table>
+<ol class="msteps">
+<li>메모장을 열면 위쪽에 메모장 이름(탭)이 있습니다. 탭을 눌러 메모장을 고르고, 새 메모장은 <span class="mb">＋ 메모장 추가</span>로 만듭니다.</li>
+<li>아래 입력칸에 내용을 넣고 <b>Enter</b>를 누르거나 <span class="mb">＋ 추가</span>를 누릅니다.</li>
+<li>끝난 일은 앞의 체크칸을 눌러 완료로 표시합니다. 중요한 메모는 중요 표시를 누릅니다. 한 줄씩 지울 때는 그 줄의 삭제 표시를 누릅니다.</li>
+<li><span class="mb">✓ 완료항목 정리</span>를 누르면 완료한 메모를 한꺼번에 지웁니다.</li>
+<li><span class="mb">✏️ 이름변경</span>으로 메모장 이름을 바꾸고, <span class="mb">🗑 메모장 삭제</span>로 메모장을 지웁니다 (공용 메모장 삭제는 만든 사람과 관리자만 할 수 있습니다).</li>
+<li><span class="mb">🖨️ 인쇄</span>로 인쇄합니다.</li>
+</ol>
+<div class="mnote">넣은 내용은 자동으로 저장됩니다. 메뉴의 빨간 숫자는 아직 끝내지 않은 메모 수입니다.</div>`},
+{g:'함께 쓰는 기능',id:'schedule',icon:'📅',t:'일정관리',pg:'일정',body:`
+<p>나만 보는 일정입니다. 다른 직원은 볼 수 없습니다.</p>
+<ol class="msteps">
+<li>왼쪽 메뉴 <span class="mb">📅 일정관리</span>를 누릅니다. <span class="mb">◀</span> <span class="mb">▶</span>로 달을 옮기고 <span class="mb">오늘</span>로 이번 달로 돌아옵니다.</li>
+<li>달력에서 날짜를 누르거나 <span class="mb">+ 일정 추가</span>를 누릅니다.</li>
+<li>일정 제목(예: 음료 납품, 부가세 신고), 날짜, 시간(선택)을 넣고 <span class="mb">💾 저장</span>을 누릅니다. 제목 칸에서 Enter를 눌러도 저장됩니다.</li>
+<li>오른쪽 <b>⏰ 다가오는 일정</b>에 오늘부터 30일 안의 일정이 보입니다. 끝난 일정은 <b>완료</b>에 체크합니다. 완료한 일정도 보려면 <b>완료한 일정도 보기</b>에 체크합니다.</li>
+</ol>
+<div class="mnote">일정 이틀 전부터 「⏰ 다가오는 일정」 창으로 알려 줍니다. 끝난 일정은 <b>✔ 완료</b>를 누르면 더 알리지 않습니다. 메뉴의 빨간 숫자는 다가오는 일정 수입니다.</div>`},
+{g:'함께 쓰는 기능',id:'work',icon:'⏱️',t:'근무시간 넣기·확인 (내 근무시간)',body:`
+<h4>근무시간 넣기</h4>
+<ol class="msteps">
+<li>PC는 왼쪽 메뉴 아래 <b>달력</b>, 휴대폰은 <span class="mb">☰</span> 안의 달력에서 <b>근무한 날짜</b>를 누릅니다.</li>
+<li>작은 창의 <b>+ 근무 추가</b>에서 업무종류(있으면)를 고르고 <b>출근</b>·<b>퇴근</b> 시간을 넣습니다.</li>
+<li><span class="mb">✅ 저장</span>을 누릅니다. 같은 날 여러 번 근무했으면 날짜를 다시 눌러 회차를 더 넣습니다.</li>
+</ol>
+<div class="mtip">💡 퇴근이 다음 날 새벽이면(야간 근무) 퇴근 시간을 그대로 넣으십시오. 다음 날 퇴근으로 처리할지 묻는 창이 뜹니다.</div>
+<div class="mnote">넣은 근무는 관리자가 승인합니다. 승인 전(⏳)에는 ✕로 지울 수 있고, 승인(✅)된 회차는 고치거나 지울 수 없습니다.</div>
+<h4>내 근무시간 보기</h4>
+<ol class="msteps">
+<li><span class="mb">📋 내 근무시간</span>을 누릅니다 (휴대폰은 ☰ → 내 근무시간).</li>
+<li><b>월</b>을 고르면 그 달의 날짜·회차·출근·퇴근·근무시간과 합계가 나옵니다. 노란 줄은 아직 승인되지 않은 근무입니다.</li>
+<li>시간을 잘못 넣었으면 <span class="mb">✏️ 수정</span>을 누릅니다 (승인된 근무는 🔒로 잠겨 있습니다).</li>
+<li><span class="mb">🖨️ 인쇄</span>로 인쇄합니다.</li>
+</ol>`},
+{g:'함께 쓰는 기능',id:'backup',icon:'💾',t:'백업',pg:'관리',body:`
+<ul>
+<li><b>하루 처음 열 때, 4시간마다, 저녁 8시 20분</b>에 자동으로 백업 파일을 만듭니다. 맨 위 줄에 마지막 자동백업 날짜가 보입니다.</li>
+<li>지금 바로 백업하려면 맨 위 <span class="mb">💾 백업</span>(휴대폰은 ☰ → 백업)을 누릅니다.</li>
+<li>백업 파일은 지정한 폴더에, 지정하지 않았으면 <b>다운로드</b> 폴더에 저장됩니다. 예) 혼길마트_2026-12-01_2020_저녁마감.json</li>
+</ul>
+<h4>백업 폴더 지정 (PC의 크롬·엣지)</h4>
+<ol class="msteps">
+<li>⚙️ 마트관리 화면의 <b>백업 폴더 지정</b> 카드를 누릅니다.</li>
+<li>백업 파일을 모아 둘 폴더를 고르고 허용합니다.</li>
+</ol>
+<div class="mnote">백업 파일에는 정산서·결산서·재고·물품등록·근무 기록·메모장 등 업무 자료가 들어 있습니다 (개인 일정·개인메모장은 들어 있지 않습니다). 백업 파일을 다른 사람에게 보내지 마십시오.</div>
+<div class="mnote ma-staff">백업 파일로 되돌리는 <b>복원</b>은 관리자만 할 수 있습니다.</div>`},
+{g:'함께 쓰는 기능',id:'account',icon:'🔑',t:'내 계정·비밀번호·로그아웃',body:`
+<h4>비밀번호 바꾸기</h4>
+<ol class="msteps">
+<li>맨 위 <span class="mb">⚙ 계정</span>(휴대폰은 ☰ → 계정)을 누릅니다.</li>
+<li>🔑 비밀번호 변경에 <b>현재 비밀번호</b>, <b>새 비밀번호</b>(6자 이상), <b>새 비밀번호 확인</b>을 넣고 <span class="mb">변경</span>을 누릅니다.</li>
+</ol>
+<div class="mtip">💡 비밀번호를 잊었으면 관리자에게 <b>재발급</b>을 요청하십시오. 관리자가 정해 준 새 비밀번호로 로그인한 뒤 바꾸면 됩니다.</div>
+<h4>로그아웃</h4>
+<p>맨 위 <span class="mb">로그아웃</span>(휴대폰은 ☰ → 로그아웃)을 누릅니다. 여러 사람이 쓰는 컴퓨터에서는 일을 마치면 꼭 로그아웃하십시오. 1시간 동안 사용하지 않으면 자동으로 로그아웃됩니다.</p>`},
+{g:'함께 쓰는 기능',id:'mobile',icon:'📱',t:'휴대폰에서 쓰기',body:`
+<ul>
+<li>위쪽 가로 메뉴(📁 정산서<span class="ma-adm">, 📊 결산서, 📒 연말결산</span>, 📦 재고관리, 💰 물품등록, 📅 일정<span class="ma-adm">, ⏱️ 시간계산</span>, ⚙️ 마트관리)를 옆으로 밀어 고릅니다.</li>
+<li>오른쪽 위 <span class="mb">☰</span>을 누르면 메모장, 개인메모장, 내 근무시간, 기본물품장, 백업, 📖 사용법, 계정, 로그아웃과 근무 입력 달력이 나옵니다.</li>
+<li>정산서 목록에서 줄을 한 번 누르면 버튼(메모·편집·보기·인쇄·삭제)이 펼쳐집니다.</li>
+<li>정산서 편집 화면에서 <span class="mb">📱 세로보기</span>를 누르면 품목을 크게 보며 넣을 수 있습니다.</li>
+<li>물품등록은 품목 줄을 누르면 수정 창이 뜹니다.</li>
+<li>재고관리장의 날짜 칸은 처음에 숨겨져 있습니다. <b>일별 출고 숨기기</b> 체크를 끄면 보입니다.</li>
+</ul>
+<div class="mtip">💡 휴대폰 홈 화면에 바로가기를 만들어 두면 앱처럼 쓸 수 있습니다. 안드로이드 크롬: ⋮ → 홈 화면에 추가 · 아이폰 사파리: 공유 → 홈 화면에 추가</div>`},
+
+{g:'관리자 전용',id:'results',icon:'📊',t:'결산서와 수익률',aud:'admin',pg:'결산',body:`
+<ol class="msteps">
+<li>왼쪽 메뉴 <span class="mb">📊 결산서</span>를 누릅니다. 정산을 완료한 건이 한 줄씩 나옵니다.</li>
+<li>위쪽 상자에 전체 건수·정산액, 이번 달 건수·정산액, 그리고 고른 달(고르지 않으면 이번 달)의 <b>이익·수익률</b>이 나옵니다.</li>
+<li><b>월 필터</b>로 달을 고르면 그 달만 보입니다. <span class="mb">전체보기</span>로 되돌립니다.</li>
+<li>📊 월별 정산 현황 그래프를 누르면 크게 봅니다.</li>
+<li><span class="mb">📥 CSV</span>: 결산서 전체를 엑셀용 파일로 내려받습니다 (원가·이익·수익률 포함).</li>
+</ol>
+<h4>원가·이익·수익률 읽기</h4>
+<ul>
+<li><b>원가</b> = 품목별 (원가 × 판매 수량)의 합, <b>이익</b> = 판매금액 − 원가, <b>수익률</b> = 이익 ÷ 판매금액. 품목 수익률의 평균이 아니라 금액으로 계산합니다. 위쪽 상자의 수익률도 그 달 이익 합계 ÷ 판매금액 합계입니다.</li>
+<li><b>*</b> : 지금 물품등록의 원가로 계산한 정산서입니다 (이 기능 전에 완료했거나, 완료할 때 원가가 없던 품목).</li>
+<li><b>⚠</b> : 원가 없는 품목이 있어 그 품목은 빼고 계산했습니다.</li>
+<li><b>중복</b> : 같은 정산서에 결산서가 둘 이상 있습니다. 하나를 지우십시오.</li>
+</ul>
+<h4>📌 원가 확정</h4>
+<p>물품등록에 원가를 다 넣은 뒤 누르면, 지금 원가로 계산하는(*) 정산서들에 지금 원가를 저장합니다. 그 뒤에는 물품등록의 원가를 고쳐도 수익률이 바뀌지 않습니다. 한 달만 하려면 먼저 월 필터로 달을 고르십시오. 이미 저장된 원가는 바꾸지 않습니다.</p>
+<h4>결산서 한 건 보기</h4>
+<ol class="msteps">
+<li>결산서 줄을 누르면 상세 창이 뜹니다: 발인일, 분향실, 고인, 상주, 연락처, 인원수, 정산액, 결제, 비고와 <b>품목별 수익</b> 표.</li>
+<li><span class="mb">🔄 지금 원가로 다시 계산</span>: 정산서에 저장된 원가를 지금 물품등록의 원가로 바꿉니다 (완료할 때 물품등록의 원가가 틀렸을 때).</li>
+<li><span class="mb">📄 정산서 보기</span>: 연결된 정산서를 엽니다.</li>
+<li><span class="mb">삭제</span>: 결산서만 지웁니다. 연결된 정산서와 재고 출고는 그대로 남으므로, 판매를 취소하려면 정산서에서 <b>🔄 정산취소</b>를 하십시오.</li>
+</ol>`},
+{g:'관리자 전용',id:'biz',icon:'📒',t:'연말결산 (요약·지출·매출대사·설정)',aud:'admin',pg:'경영',body:`
+<p>위쪽에서 <b>연도</b>와 <b>기간</b>(연간, 상반기, 하반기, 분기, 월 지정)을 고르고 네 개의 탭을 씁니다. 금액은 추정치이므로 신고 전 세무대리인과 확인하십시오.</p>
+<h4>📊 요약</h4>
+<p>손익계산서(매출, 매출원가·상품매입, 인건비, 경비, 영업이익)와 종합소득세 추정이 나옵니다. 매출은 POS 실매출(입력하지 않은 달은 결산서 금액), 인건비는 승인된 근무로 계산합니다. 위쪽에 정리할 일이 있으면 안내가 뜹니다.</p>
+<h4>💳 지출</h4>
+<ol class="msteps">
+<li>홈택스에서 「사업용신용카드 사용내역」을 <b>거래 건별</b> 엑셀로 내려받습니다.</li>
+<li><span class="mb">📥 카드내역 업로드</span>로 그 파일을 고릅니다. 이미 넣은 거래(같은 날짜·카드·금액)는 <b>중복</b>으로 체크가 꺼져 있습니다.</li>
+<li>건마다 <b>용도</b>(사업용·개인)와 <b>계정과목</b>을 확인하고 <span class="mb">선택한 건 등록</span>을 누릅니다.</li>
+<li>카드가 아닌 지출(세금계산서, 계산서, 현금영수증, 간이영수증 등)은 <span class="mb">+ 직접 입력</span>으로 넣습니다. 합계를 넣으면 공급가액·부가세가 나뉩니다. 영수증 사진·PDF를 붙일 수 있습니다.</li>
+<li>위쪽 필터(⬜ 확인필요, 🟦 사업용, 🟧 개인, 🚫 국세청 불공제, ⚠️ 실판매자 확인, 🔀 국세청과 다름, 📷 영수증 없음)로 정리할 건만 골라 봅니다.</li>
+<li><span class="mb">🏷️ 거래처 규칙</span>: 가맹점별로 정한 용도·계정과목을 기억해 다음 업로드 때 자동으로 채웁니다.</li>
+<li><span class="mb">🖨️ 세무사 전달용</span>: 세무대리인에게 줄 지출 목록을 인쇄합니다.</li>
+</ol>
+<div class="mwarn">⚠️ 같은 거래를 카드 내역과 세금계산서로 두 번 넣지 마십시오. 세금계산서를 받고 카드로 결제한 건은 하나만 넣습니다.</div>
+<h4>🧾 매출대사</h4>
+<p>달마다 POS 마감금액(카드, 현금영수증, 현금)을 넣으면 결산서 합계와 맞춰 보고 차액을 보여 줍니다. 차액이 있으면 사유를 적습니다. 세무신고 매출은 POS 기준입니다.</p>
+<h4>⚙️ 설정</h4>
+<p>과세유형(일반·간이·면세), 매출 기준(POS 실매출 / 결산서 합계), 종합소득세 공제(인적공제 인원, 연금보험료, 기타 소득공제, 세액공제)를 넣습니다. 바꾸는 즉시 저장되고 요약에 반영됩니다. <b>🗄️ 영수증 저장소 연결 확인</b>도 여기서 합니다.</p>
+<p>맨 위 <span class="mb">📥 CSV</span>와 <span class="mb">🖨️ 결산 인쇄</span>로 내려받거나 인쇄합니다.</p>`},
+{g:'관리자 전용',id:'alba',icon:'⏱️',t:'시간계산 (근무 승인·급여)',aud:'admin',pg:'알바',body:`
+<ol class="msteps">
+<li>왼쪽 아래 <span class="mb">⏱️ 시간계산</span>(휴대폰은 위쪽 메뉴)을 누릅니다.</li>
+<li><b>월 선택</b>과 <b>알바 선택</b>(전체 또는 한 사람)으로 볼 근무를 고릅니다.</li>
+<li><b>💵 시급표</b>: 이름·업무종류별 시급을 넣습니다. 이름이나 업무종류를 비워 두면 공통으로 적용됩니다. <span class="mb">+ 행 추가</span>로 줄을 더합니다. <b>기본시급</b>도 넣습니다.</li>
+<li><b>⚙️ 4대보험(%)</b>과 <b>🧾 근로소득세</b>(공제 안 함 / 일용근로소득 원천징수 / 사업소득 3.3% / 직접 입력)를 정합니다.</li>
+<li>근무 목록에 직원이 달력에서 넣은 근무가 나옵니다. 확인하고 <b>승인</b>합니다. 미승인 건은 상태 머리글의 <span class="mb">✅ 일괄승인</span>으로 한꺼번에 승인할 수 있습니다.</li>
+<li>직원 대신 넣을 때는 <span class="mb">+ 근무 추가</span>(이름, 날짜, 출근·퇴근 시간, 메모)를 씁니다.</li>
+<li>이름별 총급여·4대보험·소득세·실수령액이 계산됩니다. 바꾼 내용은 <span class="mb">💾 저장</span>을 누르고, <span class="mb">📥 CSV</span>로 내려받습니다.</li>
+</ol>
+<div class="mnote">승인된 근무는 직원이 고치거나 지울 수 없습니다. 연말결산의 인건비는 승인된 근무만 셉니다.</div>`},
+{g:'관리자 전용',id:'users',icon:'👥',t:'계정 관리 (계정 추가·역할·원가 권한)',aud:'admin',body:`
+<ol class="msteps">
+<li>맨 위 <span class="mb">⚙ 계정</span>을 누르면 아래쪽에 <b>👥 계정 목록 (관리자)</b>이 보입니다.</li>
+<li><b>계정 추가</b>: ➕ 계정 추가에 아이디, 이름, 비밀번호(6자 이상), 역할(일반·관리자)을 넣고 <span class="mb">계정 추가</span>를 누릅니다. 아이디와 비밀번호를 직원에게 알려 주십시오.</li>
+<li><b>역할</b>: 계정 줄의 역할을 일반·관리자로 바꿉니다. 관리자는 결산서·연말결산·시간계산·복원·계정 관리를 씁니다. song은 관리자(고정)입니다.</li>
+<li><b>원가 권한</b>: 원가 칸의 체크를 켜면 그 계정이 물품등록의 원가를 보고 고칠 수 있습니다. 끄면 원가 칸이 보이지 않습니다. 관리자 역할 계정은 항상 켜져 있습니다. 바꾸면 그 직원 화면에 바로 반영됩니다.</li>
+<li><b>재발급</b>: 직원이 비밀번호를 잊었을 때 새 비밀번호를 정해 줍니다. 그 계정이 접속해 있던 기기는 로그아웃됩니다.</li>
+<li><b>삭제</b>: 더 쓰지 않는 계정을 지웁니다. 내 계정과 마지막 관리자는 지울 수 없습니다.</li>
+</ol>
+<div class="mtip">💡 직원에게 사용법을 종이로 주려면 <b>📖 사용법</b> 창 위쪽에서 그 직원 계정을 고르고 <span class="mb">🖨️ 전체 인쇄</span>를 누르십시오. 그 직원이 쓸 수 있는 기능만 인쇄됩니다.</div>
+<div class="mnote">계정마다 최근 로그인 시각이 보입니다. <span class="mb">🔒 보안 전환 현황</span>으로 계정별 보안 로그인 전환 상태를 확인합니다.</div>`},
+{g:'관리자 전용',id:'restore',icon:'↩',t:'복원·보안·저장소',aud:'admin',pg:'관리',body:`
+<h4>스냅샷 복원</h4>
+<p>이 컴퓨터의 브라우저에 30분마다 자동으로 남기는 최근 스냅샷(3개)으로 되돌립니다. 맨 위 <span class="mb">↩ 복원</span> 또는 마트관리의 <b>스냅샷 복원</b>을 누르고 번호를 고릅니다.</p>
+<h4>데이터 복원 (백업 파일)</h4>
+<ol class="msteps"><li>마트관리의 <b>데이터 복원</b> 카드를 누릅니다.</li><li>백업 파일(.json)을 고르고 확인합니다.</li></ol>
+<div class="mwarn">⚠️ 복원은 정산서·결산서·재고 등 항목마다 <b>백업 파일 내용으로 통째로 덮어씁니다.</b> 백업한 뒤에 넣은 내용은 사라집니다. 가장 최근 파일을 고르고, 다른 직원이 입력하지 않는 시간에 하십시오.</div>
+<h4>보안 설정 · 저장소 연결 확인</h4>
+<p><b>보안 설정</b>에서는 로그인한 직원만 자료를 보게 하는 보안 전환 단계를 확인합니다. <b>저장소 연결 확인</b>은 연말결산 영수증 사진을 올리는 저장소가 정상인지 시험합니다.</p>`},
+
+{g:'도움말',id:'faq',icon:'❓',t:'자주 묻는 질문',body:`
+<dl class="mfaq">
+<dt>저장했는데 다른 컴퓨터에 안 보입니다.</dt><dd>맨 위 줄의 ● 색을 보십시오. 빨강이면 인터넷 연결을 확인하고 새로고침(F5)하십시오. 저장 버튼이 있는 화면은 <span class="mb">💾 저장</span>을 눌렀는지도 확인하십시오.</dd>
+<dt>갑자기 로그인 화면이 나왔습니다.</dt><dd>1시간 동안 사용하지 않으면 자동으로 로그아웃됩니다. 다시 로그인하십시오. 관리자가 비밀번호를 재발급하거나 계정 권한을 바꾼 경우에도 로그아웃될 수 있습니다.</dd>
+<dt>인쇄 창이 뜨지 않습니다.</dt><dd>브라우저가 팝업을 막은 것입니다. 주소창 오른쪽의 팝업 차단 표시를 눌러 이 사이트의 팝업을 허용하십시오.</dd>
+<dt>정산서를 잘못 완료했습니다.</dt><dd>정산서를 열어 <span class="mb">🔄 정산취소</span>를 하십시오. 삭제하지 마십시오.</dd>
+<dt>정산서를 실수로 지웠습니다.</dt><dd>관리자에게 바로 알리십시오. 백업이나 스냅샷으로 되찾을 수 있습니다.</dd>
+<dt>재고 숫자가 이상합니다.</dt><dd>재고관리장의 날짜 칸을 눌러 그날 입고·출고 내역을 확인하고, 빠졌거나 잘못 들어간 것은 <span class="mb">📝 재고량 수정</span>으로 바로잡으십시오.</dd>
+<dt>팔려는 품목이 목록에 없습니다.</dt><dd>물품등록에서 <span class="mb">+ 추가</span>로 품목을 먼저 넣으십시오.</dd>
+<dt class="ma-nocost">원가 칸이 보이지 않습니다.</dt><dd class="ma-nocost">원가는 원가 권한이 있는 계정만 봅니다. 필요하면 관리자에게 요청하십시오.</dd>
+<dt>비밀번호를 잊었습니다.</dt><dd>관리자에게 비밀번호 재발급을 요청하십시오.</dd>
+<dt>새 기능이 안 보이거나 화면이 이상합니다.</dt><dd>새로고침(F5, 휴대폰은 화면을 아래로 당기기)을 하십시오. 새 버전이 올라가면 각 컴퓨터를 새로고침해야 반영됩니다. 그래도 안 되면 관리자에게 알리십시오.</dd>
+</dl>`},
+];
+// 화면별 📖 사용법 버튼이 여는 장
+const MANUAL_PAGE={진행중:'jung-new',결산:'results',경영:'biz',재고:'stock-view',원가:'price',일정:'schedule',알바:'alba',관리:'screen'};
+let _man={cur:'start',who:null,q:''};
+// 지금 보는 계정 (관리자는 다른 계정을 골라 볼 수 있습니다)
+function manMe(){ return {id:currentUser?.id||'',이름:currentUser?.이름||'',admin:isAdmin(),cost:canCost()}; }
+function manWho(){ return _man.who||manMe(); }
+function manChapters(w){ w=w||manWho(); return MANUAL.filter(c=>!c.aud||(c.aud==='admin'&&w.admin)||(c.aud==='cost'&&w.cost)); }
+// 이 계정이 볼 본문 (권한에 맞지 않는 부분을 뺍니다)
+function manBody(c,w){
+  const d=document.createElement('div'); d.innerHTML=c.body;
+  const drop=sel=>d.querySelectorAll(sel).forEach(el=>el.remove());
+  if(!w.admin) drop('.ma-adm'); else drop('.ma-staff');
+  if(!w.cost) drop('.ma-cost'); else drop('.ma-nocost');
+  return d.innerHTML;
+}
+function manText(c,w){ const d=document.createElement('div'); d.innerHTML=c.t+' '+manBody(c,w); return d.textContent.replace(/\s+/g,' '); }
+function openManual(id){
+  if(!currentUser) return;
+  _man.who=null; _man.q='';
+  const s=document.getElementById('manSearch'); if(s) s.value='';
+  const list=manChapters(manMe());
+  _man.cur=(id&&list.some(c=>c.id===id))?id:(list.some(c=>c.id===_man.cur)?_man.cur:'start');
+  try{ localStorage.setItem('hm_manual_seen_'+currentUser.id,'1'); }catch(_){}
+  ['ubManual','tab-사용법'].forEach(id=>document.getElementById(id)?.classList.remove('man-pulse'));
+  manWhoUI();
+  renderManual();
+  document.getElementById('manualModal').classList.add('show');
+}
+// 관리자: 어느 계정의 사용법을 볼지 고르는 칸
+async function manWhoUI(){
+  const lbl=document.getElementById('manWhoLbl'), sel=document.getElementById('manWhoSel');
+  const me=manMe();
+  const tag=w=>(w.admin?'관리자':'일반')+(w.cost?' · 원가 권한':'');
+  if(lbl) lbl.textContent=`${me.이름}(${me.id}) · ${tag(me)}`;
+  if(!sel) return;
+  if(!isAdmin()){ sel.style.display='none'; if(lbl) lbl.style.display=''; return; }
+  sel.style.display=''; if(lbl) lbl.style.display='none';
+  sel.innerHTML=`<option value="">내 사용법 — ${esc(me.이름)}(${esc(me.id)})</option>`;
+  let all={}; try{ all=await fbGet('users')||{}; }catch(_){ return; }
+  _man.users={};
+  Object.entries(all).filter(([k,u])=>u&&typeof u==='object'&&k!==me.id).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([k,u])=>{
+    const w={id:k,이름:u.이름||k,admin:u.역할==='admin'||k==='song',cost:hasCostPerm(k,u)};
+    _man.users[k]=w;
+    sel.insertAdjacentHTML('beforeend',`<option value="${esc(k)}">${esc(w.이름)}(${esc(k)}) — ${esc(tag(w))}</option>`);
+  });
+  sel.value=_man.who?_man.who.id:'';
+}
+function manSetWho(id){
+  _man.who=id&&_man.users&&_man.users[id]?_man.users[id]:null;
+  const list=manChapters();
+  if(!list.some(c=>c.id===_man.cur)) _man.cur='start';
+  renderManual();
+}
+function manGo(id){
+  _man.cur=id; renderManual();
+  const b=document.getElementById('manBody'); if(b) b.scrollTop=0;
+}
+function manSearchRun(q){
+  _man.q=String(q||'').trim();
+  const list=manFiltered();
+  if(list.length&&!list.some(c=>c.id===_man.cur)) _man.cur=list[0].id;
+  renderManual();
+}
+function manFiltered(){
+  const w=manWho(), q=_man.q.toLowerCase(), list=manChapters(w);
+  return q?list.filter(c=>manText(c,w).toLowerCase().includes(q)):list;
+}
+// 찾은 말을 본문에서 노랗게 표시합니다
+function manMark(root,q){
+  if(!q) return;
+  const ql=q.toLowerCase(), walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), nodes=[];
+  while(walk.nextNode()) nodes.push(walk.currentNode);
+  nodes.forEach(n=>{
+    const t=n.nodeValue, i=t.toLowerCase().indexOf(ql); if(i<0) return;
+    const f=document.createDocumentFragment(); let last=0, idx=i;
+    while(idx>=0){
+      f.appendChild(document.createTextNode(t.slice(last,idx)));
+      const m=document.createElement('mark'); m.textContent=t.slice(idx,idx+q.length); f.appendChild(m);
+      last=idx+q.length; idx=t.toLowerCase().indexOf(ql,last);
+    }
+    f.appendChild(document.createTextNode(t.slice(last)));
+    n.parentNode.replaceChild(f,n);
+  });
+}
+function renderManual(){
+  const w=manWho(), all=manChapters(w), list=manFiltered();
+  const toc=document.getElementById('manToc'), tocM=document.getElementById('manTocM'), body=document.getElementById('manBody');
+  if(!toc||!body) return;
+  let g='', html='';
+  list.forEach(c=>{
+    if(c.g!==g){ g=c.g; html+=`<div class="man-g">${esc(g)}</div>`; }
+    html+=`<button type="button" class="man-t${c.id===_man.cur?' on':''}" onclick="manGo('${c.id}')"><span>${c.icon}</span>${esc(c.t)}</button>`;
+  });
+  toc.innerHTML=html||'<div class="man-none">찾는 말이 들어 있는 장이 없습니다.</div>';
+  if(tocM) tocM.innerHTML=list.map(c=>`<option value="${c.id}"${c.id===_man.cur?' selected':''}>${c.icon} ${esc(c.g)} · ${esc(c.t)}</option>`).join('');
+  const c=all.find(x=>x.id===_man.cur)||all[0];
+  if(!c){ body.innerHTML=''; return; }
+  const i=all.indexOf(c), prev=all[i-1], next=all[i+1];
+  const other=_man.who?`<div class="man-as">👀 <b>${esc(w.이름)}(${esc(w.id)})</b> 계정이 보는 사용법입니다 (${w.admin?'관리자':'일반'}${w.cost?' · 원가 권한':''}).</div>`:'';
+  const go=c.pg&&!_man.who?`<button type="button" class="btn btn-sm man-go" onclick="manOpenPage('${c.pg}')">이 화면 열기 →</button>`:'';
+  body.innerHTML=other+`<div class="man-h"><span class="man-ic">${c.icon}</span><h2>${esc(c.t)}</h2>${go}</div>`
+    +`<div class="man-c">${manBody(c,w)}</div>`
+    +`<div class="man-nav">${prev?`<button type="button" class="btn btn-gray btn-sm" onclick="manGo('${prev.id}')">◀ ${esc(prev.t)}</button>`:'<span></span>'}`
+    +`${next?`<button type="button" class="btn btn-gray btn-sm" onclick="manGo('${next.id}')">${esc(next.t)} ▶</button>`:''}</div>`;
+  manMark(body.querySelector('.man-c'),_man.q);
+}
+function manOpenPage(pg){
+  closeModal('manualModal');
+  if(document.getElementById('editOverlay')?.style.display==='flex') return;   // 정산서 편집 중이면 그대로 둡니다
+  if(isMobile()) goMobile(pg); else showPage(pg,ntabOf(pg));
+}
+// 인쇄 — all=true면 이 계정이 볼 수 있는 모든 장, 아니면 지금 장만
+function printManual(all){
+  const w=manWho(), list=manChapters(w);
+  const pick=all?list:list.filter(c=>c.id===_man.cur);
+  if(!pick.length) return;
+  const toc=all?`<div class="toc"><b>차례</b><ol>${pick.map(c=>`<li>${c.icon} ${esc(c.t)}</li>`).join('')}</ol></div>`:'';
+  const chs=pick.map((c,i)=>`<section${all&&i?' class="pb"':''}><h2>${c.icon} ${esc(c.t)}</h2>${manBody(c,w)}</section>`).join('');
+  const win=window.open('','_blank','width=860,height=1000,scrollbars=yes');
+  if(!win){ alert('팝업이 차단됐습니다.\n주소창 오른쪽 팝업 차단 아이콘에서 이 사이트의 팝업을 허용해 주십시오.'); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>혼길마트 사용법</title>
+<style>*{box-sizing:border-box}body{font-family:'Malgun Gothic',sans-serif;font-size:10.5pt;line-height:1.6;color:#111;padding:6mm 8mm}
+h1{font-size:18pt;text-align:center;margin:0 0 2mm}.sub{text-align:center;color:#444;margin-bottom:6mm}
+h2{font-size:13.5pt;border-bottom:2px solid #1b3a5c;padding-bottom:1mm;margin:6mm 0 3mm;color:#1b3a5c}
+h4{font-size:11pt;margin:4mm 0 1.5mm}p{margin:1.5mm 0}ul,ol{margin:1.5mm 0;padding-left:7mm}li{margin:1mm 0;break-inside:avoid}
+.msteps>li{padding-left:1mm}.mb{border:1px solid #888;border-radius:3px;padding:0 3px;white-space:nowrap;font-size:9.5pt}
+.mtip,.mwarn,.mnote{border:1px solid #bbb;border-left:4px solid #888;padding:2mm 3mm;margin:2.5mm 0;break-inside:avoid}
+.mwarn{border-left-color:#c0392b}.mtip{border-left-color:#e8a33a}
+table{border-collapse:collapse;width:100%;margin:2mm 0;break-inside:avoid}th,td{border:1px solid #999;padding:1.5mm 2mm;text-align:left;vertical-align:top}th{background:#eee}
+dt{font-weight:700;margin-top:3mm}dd{margin:1mm 0 0 5mm}
+.toc{border:1px solid #bbb;padding:3mm 5mm;margin-bottom:4mm}.toc ol{columns:2}
+section.pb{break-before:page}
+@media print{@page{size:A4 portrait;margin:10mm}}
+<\/style></head><body>
+<h1>혼길마트 정산시스템 사용법</h1>
+<div class="sub">${esc(w.이름)}(${esc(w.id)}) · ${w.admin?'관리자':'일반'}${w.cost?' · 원가 권한':''} · 출력 ${new Date().toLocaleDateString('ko-KR')}</div>
+${toc}${chs}
+<script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+</body></html>`);
+  win.document.close();
+}
+// 화면 제목마다 📖 사용법 버튼을 붙입니다
+function addHelpButtons(){
+  Object.entries(MANUAL_PAGE).forEach(([pg,id])=>{
+    const t=document.querySelector(`#page-${pg} .card-title`);
+    if(!t||t.querySelector('.help-btn')) return;
+    const b=document.createElement('button');
+    b.type='button'; b.className='help-btn'; b.textContent='📖 사용법'; b.title='이 화면 사용법을 봅니다';
+    b.onclick=e=>{ e.stopPropagation(); openManual(id); };
+    b.style.marginLeft='4px';
+    // 제목 글자 바로 뒤에 둡니다 (오른쪽 버튼들의 자리는 그대로)
+    const txt=[...t.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());
+    if(txt&&txt.nextSibling) t.insertBefore(b,txt.nextSibling); else t.appendChild(b);
+  });
+}
+// 처음 쓰는 계정이면 📖 사용법 버튼을 깜빡여 알려 줍니다
+function manFirstHint(){
+  if(!currentUser) return;
+  let seen=null; try{ seen=localStorage.getItem('hm_manual_seen_'+currentUser.id); }catch(_){}
+  if(seen) return;
+  ['ubManual','tab-사용법'].forEach(id=>document.getElementById(id)?.classList.add('man-pulse'));
+  setTimeout(()=>expToast(isMobile()?'처음 사용하시면 오른쪽 위 ☰ → [📖 사용법]을 눌러 보십시오.':'처음 사용하시면 왼쪽 메뉴의 [📖 사용법]을 눌러 보십시오.'),1500);
 }
 
 // ══ 마트관리 ══
