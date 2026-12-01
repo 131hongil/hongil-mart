@@ -1498,7 +1498,7 @@ body.login #mobileNav{display:none!important}
     <div style="font-size:11.5px;color:#4a3f6b;background:#f3f0fa;border:1px solid #d7cfee;border-radius:6px;padding:6px 10px;margin-bottom:8px;line-height:1.55">
       <b>사용 인원 기준</b>: 새 정산서의 인원수가 이 범위를 벗어나면 작성 전에 확인 창에서 수량을 정합니다.<br>
       분향실마다 <b>비치 기준 인원</b>을 고르면 기본물품장의 그 인원수 수량만큼 주류·음료가 비치된 것으로 봅니다.<br>
-      <b>사용</b>에 표시된 분향실의 비치량과 아래 매장 세트는 재고에 포함되므로, 실제 재고는 <b>창고에 있는 것만</b> 세면 됩니다(매장 세트도 빼고). 가변 분향실은 물품을 배치할 때 켜고, 거둘 때 끄십시오.
+      <b>사용</b>에 표시된 분향실의 비치량과 아래 매장 세트·따로 비치는 재고에 포함되므로, 실제 재고는 <b>창고에 있는 것만</b> 세면 됩니다(매장에 둔 것도 빼고). 가변 분향실은 물품을 배치할 때 켜고, 거둘 때 끄십시오.
     </div>
     <div style="max-height:46vh;overflow:auto;border:1px solid #d7cfee;border-radius:6px">
       <table class="jtbl" style="width:100%;min-width:640px">
@@ -1516,6 +1516,11 @@ body.login #mobileNav{display:none!important}
       <div style="font-size:12px;margin-top:6px;line-height:1.6"><span style="color:#5b4a8a;font-weight:700">세트 합계</span> <span id="rpStoreTotal"></span></div>
       <details style="margin-top:4px;font-size:12px"><summary style="cursor:pointer;color:#5b4a8a">세트 품목 고르기</summary>
         <div id="rpStoreItems" style="display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 4px"></div></details>
+      <div style="margin-top:8px;border-top:1px dashed #d7cfee;padding-top:7px">
+        <div style="font-weight:700;color:#4a3f6b;font-size:12.5px">📦 따로 비치 <span style="font-weight:400;color:#777;font-size:11.5px">세트와 따로 매장에 둔 품목입니다 (예: 종이컵은 세트에 넣지 않고 50명분만 둠)</span></div>
+        <div id="rpExtra" style="display:flex;flex-direction:column;gap:5px;margin:6px 0"></div>
+        <button type="button" class="btn btn-sm" style="background:#5b4a8a;color:#fff" onclick="rpExtraAdd()">+ 따로 비치 품목 추가</button>
+      </div>
     </div>
     <div class="btn-group" style="margin-top:10px">
       <button class="btn btn-gray btn-sm" onclick="rpDefault()">↺ 처음 설정으로</button>
@@ -5681,12 +5686,19 @@ setTimeout(function(){window.print();setTimeout(function(){window.close();},1500
 const ROOM_KEY='_분향실비치';
 const ROOM_CAPS=[50,150,300,500];
 // 매장 비치(잡화 세트): 인원수별 세트를 매장에 쌓아 둡니다. 세트 하나 = 기본물품장의 그 인원수 수량.
-// 세트에 들어가는 품목 = 기본물품 가운데 주류·음료와 정사각티슈·키친타올·육개장을 뺀 것 (설정 창에서 바꿀 수 있습니다)
-const STORE_EXCLUDE=['정사각티슈/6개','키친타올/4롤','육개장/6개'];
+// 세트에 들어가는 품목 = 기본물품 가운데 주류·음료와 정사각티슈·키친타올·육개장·종이컵을 뺀 것 (설정 창에서 바꿀 수 있습니다)
+// 따로 비치: 세트와 별도로 매장에 둔 품목 — {품명, cap:몇 명분, cnt:몇 개} → 수량 = 기본물품장의 그 인원수 수량 × cnt
+//   예) 종이컵은 세트에 넣지 않고 50명분(10줄)만 따로 둡니다.
+const STORE_EXCLUDE=['정사각티슈/6개','키친타올/4롤','육개장/6개','종이컵'];
+const STORE_EXTRA_DEFAULT=[{품명:'종이컵',cap:50,cnt:1}];
 function storeDefaultItems(){
   return BASIC_DEFAULT.filter(b=>!b.isExtra&&!/소주|맥주|사이다|삼다수/.test(b.품명)&&!STORE_EXCLUDE.includes(b.품명)).map(b=>b.품명);
 }
-function storeDefault(){ return {items:storeDefaultItems(), kits:{c50:2,c150:2,c300:2,c500:1}}; }
+function storeDefault(){ return {items:storeDefaultItems(), kits:{c50:2,c150:2,c300:2,c500:1}, extra:JSON.parse(JSON.stringify(STORE_EXTRA_DEFAULT))}; }
+function storeExtraList(v){
+  return (Array.isArray(v)?v:Object.values(v||{})).filter(x=>x&&x.품명)
+    .map(x=>({품명:String(x.품명),cap:ROOM_CAPS.includes(+x.cap)?+x.cap:50,cnt:Math.max(0,Math.round(+x.cnt||0))}));
+}
 function roomDefault(){
   const r={}; const add=(no,cap,on,가변,min,max)=>r['r'+no]={cap,on,가변,min,max};
   ['201','202','301','302'].forEach(n=>add(n,300,true,false,300,300));      // 사용 인원 기준 300명
@@ -5697,9 +5709,15 @@ function roomDefault(){
 function roomCfg(){
   const c=stockData[ROOM_KEY];
   if(!(c&&c.rooms&&typeof c.rooms==='object')) return roomDefault();
-  const st=c.store&&typeof c.store==='object'
-    ?{items:Array.isArray(c.store.items)?c.store.items:Object.values(c.store.items||{}), kits:{...(c.store.kits||{})}}
-    :storeDefault();                                    // 매장 세트를 넣기 전에 저장한 설정이면 기본 세트를 붙입니다
+  let st;
+  if(c.store&&typeof c.store==='object'){
+    let items=Array.isArray(c.store.items)?c.store.items:Object.values(c.store.items||{}), extra;
+    if(c.store.extra===undefined){                     // 따로 비치를 넣기 전에 저장한 설정: 종이컵은 세트에서 빼고 50명분만 따로 둡니다
+      items=items.filter(nm=>!STORE_EXTRA_DEFAULT.some(x=>x.품명===nm));
+      extra=JSON.parse(JSON.stringify(STORE_EXTRA_DEFAULT));
+    } else extra=storeExtraList(c.store.extra);
+    st={items, kits:{...(c.store.kits||{})}, extra};
+  } else st=storeDefault();                            // 매장 세트를 넣기 전에 저장한 설정이면 기본 세트를 붙입니다
   return {items:Array.isArray(c.items)?c.items:Object.values(c.items||{}),rooms:c.rooms,store:st};
 }
 // 매장 세트 수량 {품명:수량}
@@ -5715,6 +5733,16 @@ function storeParOf(cfg){
   return out;
 }
 function roomBasic(){ return (typeof _basicSaved!=='undefined'&&_basicSaved)||BASIC; }   // '이번만' 목록이 아닌 원래 기본물품 기준
+// 매장 따로 비치 수량 {품명:수량}
+function storeExtraOf(cfg){
+  const st=(cfg||roomCfg()).store, out={}; if(!st) return out;
+  storeExtraList(st.extra).forEach(x=>{
+    if(!x.cnt) return;
+    const b=roomBasic().find(y=>y.품명===x.품명)||BASIC_DEFAULT.find(y=>y.품명===x.품명);
+    if(b&&basicFits(b,x.cap)&&(b.qty[x.cap]||0)>0) out[x.품명]=(out[x.품명]||0)+x.cnt*(b.qty[x.cap]||0);
+  });
+  return out;
+}
 // 분향실 한 곳의 비치 수량 {품명:수량}
 function roomParOf(room,cfg){
   const out={}; if(!room) return out;
@@ -5734,6 +5762,8 @@ function roomParTotals(cfg){
   });
   const sp=storeParOf(cfg);
   Object.keys(sp).forEach(nm=>{ if(!sp[nm]) return; t[nm]=t[nm]||{qty:0,rooms:[]}; t[nm].qty+=sp[nm]; t[nm].rooms.push('매장 세트 '+sp[nm]); });
+  const sx=storeExtraOf(cfg);
+  Object.keys(sx).forEach(nm=>{ if(!sx[nm]) return; t[nm]=t[nm]||{qty:0,rooms:[]}; t[nm].qty+=sx[nm]; t[nm].rooms.push('매장 따로 '+sx[nm]); });
   return t;
 }
 function parOf(품명){ const t=roomParTotals()[품명]; return t?t.qty:0; }
@@ -5777,7 +5807,39 @@ function renderRoomPar(){
   (st.items||[]).forEach(nm=>{ if(!snames.includes(nm)) snames.push(nm); });
   document.getElementById('rpStoreItems').innerHTML=snames.map(nm=>`<label style="display:flex;align-items:center;gap:4px;cursor:pointer">
     <input type="checkbox" ${(st.items||[]).includes(nm)?'checked':''} onchange="rpStoreItem(${jsq(nm)},this.checked)">${esc(nm)}</label>`).join('');
+  // 따로 비치 — 품목, 몇 명분 × 몇 개 = 수량
+  st.extra=storeExtraList(st.extra);
+  const enames=roomBasic().filter(b=>!b.isExtra).map(b=>b.품명);
+  const sel=(i,f,opts,v)=>`<select onchange="rpExtraSet(${i},'${f}',this.value)" style="padding:3px;border:1px solid #ccc;border-radius:4px;font-family:inherit;max-width:190px">${opts.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(v)?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  document.getElementById('rpExtra').innerHTML=st.extra.map((x,i)=>{
+    const names=enames.includes(x.품명)?enames:[x.품명,...enames];
+    const b=roomBasic().find(y=>y.품명===x.품명)||BASIC_DEFAULT.find(y=>y.품명===x.품명);
+    const per=b&&basicFits(b,x.cap)?(b.qty[x.cap]||0):0, q=per*x.cnt;
+    const unit=(b&&b.단위)||'';
+    const pk=PACK_UNIT[x.품명];
+    const res=per?`= <b>${esc(fmtQtyPk(q,x.품명))}</b>${pk&&pk.n>1?(q>=pk.n?` <span style="color:#777">(${q}${esc(unit)})</span>`:''):esc(unit)}`
+      :'<span style="color:#c0392b">= 0 (그 인원수 수량이 없습니다)</span>';
+    return `<div class="rp-ex" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px">
+      ${sel(i,'품명',names.map(n=>[n,n]),x.품명)}
+      ${sel(i,'cap',ROOM_CAPS.map(n=>[n,n+'명분']),x.cap)}
+      × <input type="number" min="0" value="${x.cnt}" onchange="rpExtraSet(${i},'cnt',this.value)" onwheel="event.preventDefault()"
+        style="width:48px;padding:3px 4px;border:1px solid #ccc;border-radius:4px;text-align:center;font-family:inherit"> ${res}
+      <button type="button" class="btn btn-gray btn-sm" style="padding:1px 7px" onclick="rpExtraDel(${i})" title="이 품목을 따로 비치에서 뺍니다">✕</button></div>`;
+  }).join('')||'<div style="font-size:12px;color:#999">따로 비치한 품목이 없습니다.</div>';
 }
+function rpExtraSet(i,f,v){
+  const st=rpWork.store||(rpWork.store=storeDefault()); st.extra=storeExtraList(st.extra);
+  const x=st.extra[i]; if(!x) return;
+  if(f==='품명') x.품명=String(v); else if(f==='cap') x.cap=+v; else x.cnt=Math.max(0,Math.round(+v||0));
+  renderRoomPar();
+}
+function rpExtraAdd(){
+  const st=rpWork.store||(rpWork.store=storeDefault()); st.extra=storeExtraList(st.extra);
+  const names=roomBasic().filter(b=>!b.isExtra).map(b=>b.품명);
+  st.extra.push({품명:names.includes('종이컵')&&!st.extra.some(x=>x.품명==='종이컵')?'종이컵':(names[0]||''),cap:50,cnt:1});
+  renderRoomPar();
+}
+function rpExtraDel(i){ const st=rpWork.store; if(!st) return; st.extra=storeExtraList(st.extra); st.extra.splice(i,1); renderRoomPar(); }
 function rpKit(cap,v){ const st=rpWork.store||(rpWork.store=storeDefault()); st.kits=st.kits||{}; st.kits['c'+cap]=Math.max(0,Math.round(+v||0)); renderRoomPar(); }
 function rpStoreItem(nm,on){ const st=rpWork.store||(rpWork.store=storeDefault()); const a=(st.items||[]).filter(x=>x!==nm); if(on) a.push(nm); st.items=a; renderRoomPar(); }
 function rpSet(k,f,v){ rpWork.rooms[k][f]=v; renderRoomPar(); }
@@ -5789,12 +5851,16 @@ function rpStd(k,f,v){
 function rpItem(nm,on){ const a=rpWork.items.filter(x=>x!==nm); if(on) a.push(nm); rpWork.items=a; renderRoomPar(); }
 function rpDefault(){ rpWork=roomDefault(); renderRoomPar(); }
 async function saveRoomPar(){
-  const c={items:rpWork.items, rooms:rpWork.rooms, store:rpWork.store||storeDefault(), 수정자:currentUser?.이름||'', 수정일:nowISO()};
+  const store=rpWork.store||storeDefault();
+  store.extra=storeExtraList(store.extra);
+  // 따로 비치를 모두 뺐으면 0으로 저장합니다 (빈 목록은 저장되지 않아, 다시 열 때 처음 설정이 붙지 않게)
+  const c={items:rpWork.items, rooms:rpWork.rooms, store:{...store, extra:store.extra.length?store.extra:0}, 수정자:currentUser?.이름||'', 수정일:nowISO()};
   const btn=document.getElementById('rpSaveBtn'); btn.disabled=true;
   try{
     await stockUpdate({['stockData/'+ROOM_KEY]:c});
     stockData[ROOM_KEY]=c;
-    addLog(currentUser?.이름||'','분향실·매장 비치 설정',Object.keys(c.rooms).filter(k=>c.rooms[k].on).map(k=>k.slice(1)+'호('+c.rooms[k].cap+'명)').join(', ')+' / 매장 세트 '+ROOM_CAPS.map(n=>n+'명×'+(+((c.store||{}).kits||{})['c'+n]||0)).join(', '));
+    addLog(currentUser?.이름||'','분향실·매장 비치 설정',Object.keys(c.rooms).filter(k=>c.rooms[k].on).map(k=>k.slice(1)+'호('+c.rooms[k].cap+'명)').join(', ')+' / 매장 세트 '+ROOM_CAPS.map(n=>n+'명×'+(+((c.store||{}).kits||{})['c'+n]||0)).join(', ')
+      +(storeExtraList(c.store.extra).length?' / 따로 '+storeExtraList(c.store.extra).map(x=>`${x.품명} ${x.cap}명분×${x.cnt}`).join(', '):''));
     closeModal('roomParModal'); renderStock();
     expToast('✅ 분향실·매장 비치 설정을 저장했습니다.');
   }catch(e){ alert('저장하지 못했습니다: '+e.message); }
@@ -7722,7 +7788,7 @@ function renderStock(){
   for(let d=1;d<=days;d++) th+=`<th class="dcol">${d}</th>`;
   const _rec=saRec(mKey), _recOk=!!(_rec&&!_rec.리셋&&_rec.일시);
   const _parT=roomParTotals();
-  th+='<th>출고합계</th><th style="background:#5b4a8a;color:#fff;min-width:70px" title="사용 중인 분향실과 매장 잡화 세트에 비치된 수량 (재고에 포함)">분향실·매장<br>비치</th><th class="sa-h sa-hcol">'
+  th+='<th>출고합계</th><th style="background:#5b4a8a;color:#fff;min-width:70px" title="사용 중인 분향실과 매장 잡화 세트·따로 비치에 놓인 수량 (재고에 포함)">분향실·매장<br>비치</th><th class="sa-h sa-hcol">'
     +'<div class="sa-hbtns">'
     +'<button type="button" id="saRecBtn" class="sa-hb sa-hb-rec" onclick="recordStockCount()" title="지금 넣어 둔 실제 재고를 날짜·시간과 함께 기록합니다">💾 기록</button>'
     +'<button type="button" id="saClearBtn" class="sa-hb sa-hb-reset" onclick="clearStockCount()" title="실제 재고 칸을 모두 비우고 새로 셉니다">🔄 리셋</button>'
@@ -9160,7 +9226,7 @@ const MANUAL=[
 <tr><td>포장단위</td><td>박스·병처럼 묶음이 있는 품목을 묶음으로 보여 줍니다. 예) 2박스 15병</td></tr>
 <tr><td>날짜 칸 (1~31)</td><td>그날의 결과입니다. <span style="color:#c0392b">빨간 숫자 = 출고</span>, <span style="color:#217a3c">초록 음수(−) = 입고</span>. 정산완료하면 발인일 칸에 자동으로 출고가 들어갑니다.</td></tr>
 <tr><td>출고합계</td><td>이번 달 날짜 칸을 모두 더한 값</td></tr>
-<tr><td>분향실·매장 비치</td><td>사용 중인 분향실과 매장 잡화 세트에 놓인 수량 (재고에 포함)</td></tr>
+<tr><td>분향실·매장 비치</td><td>사용 중인 분향실과 매장(잡화 세트·따로 비치)에 놓인 수량 (재고에 포함)</td></tr>
 <tr><td>실제 재고 (창고)</td><td>창고에서 직접 센 수량을 넣는 칸</td></tr>
 <tr><td>차이</td><td>실제 재고 − (현재재고 − 비치). 0이 아니면 장부와 실제가 다릅니다.</td></tr></table>
 <div class="mtip">💡 날짜 칸이 많아 보기 불편하면 <b>일별 출고 숨기기</b>에 체크하십시오. 휴대폰에서는 처음에 숨겨져 있고, 체크를 끄면 보입니다.</div>
@@ -9210,6 +9276,7 @@ const MANUAL=[
 <li><b>사용 인원 기준</b>: 새 정산서의 인원수가 이 범위를 벗어나면 정산서를 만들기 전에 확인 창이 뜹니다.</li>
 <li><b>분향실 비치 품목 고르기</b>를 펼쳐 분향실에 놓는 품목을 정합니다.</li>
 <li><b>🏪 매장 비치 (잡화 세트)</b>에 매장에 쌓아 둔 인원수별 잡화 세트 수를 넣습니다. <b>세트 품목 고르기</b>로 세트 품목을 정합니다.</li>
+<li><b>📦 따로 비치</b>: 세트와 따로 매장에 둔 품목을 넣습니다. 품목, 몇 명분, 몇 개를 고르면 수량이 계산됩니다. 예) 종이컵은 세트에 넣지 않고 <b>50명분 × 1 = 10줄</b>만 둡니다. 더 넣으려면 <span class="mb">+ 따로 비치 품목 추가</span>, 빼려면 <span class="mb">✕</span>를 누릅니다.</li>
 <li><span class="mb">💾 저장</span>을 누릅니다. 처음 설정으로 되돌리려면 <span class="mb">↺ 처음 설정으로</span>를 누릅니다.</li>
 </ol>`},
 {g:'재고',id:'stock-close',icon:'📦',t:'월 마감·다음 달 이월',pg:'재고',body:`
