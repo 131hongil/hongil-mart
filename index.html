@@ -794,6 +794,30 @@ body.login #mobileNav{display:none!important}
 #printArea .pnote{font-size:9pt;margin-top:4px;text-align:center;color:#444}
 #printArea tr{page-break-inside:avoid}
 #printArea{display:none}
+/* 분향실·매장 비치 창 — 위쪽 비치 물품 현황 */
+.rp-sumbox{font-size:12px;color:#333;background:#f3f0fa;border:1px solid #d7cfee;border-radius:6px;padding:7px 10px;margin-bottom:8px;line-height:1.5}
+.rp-sumbox .rs-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-weight:700;color:#4a3f6b;font-size:12.5px;margin:2px 0 4px}
+.rp-sumbox .rs-h span{font-weight:400;color:#6b6385;font-size:11.5px}
+.rp-sumbox .rs-h+.rs-wrap,.rp-sumbox .rs-h+.rs-grid,.rp-sumbox .rs-h+.rs-none{margin-bottom:8px}
+.rp-sumbox .rs-wrap{overflow-x:auto}
+.rp-sumbox .rs-room{border-collapse:collapse;background:#fff;font-size:12px;min-width:100%}
+.rp-sumbox .rs-room th,.rp-sumbox .rs-room td{border:1px solid #ddd5f0;padding:3px 7px;text-align:center;white-space:nowrap}
+.rp-sumbox .rs-room th{background:#ebe5f8;color:#4a3f6b;font-weight:700;line-height:1.25}
+.rp-sumbox .rs-room th span{display:block;font-weight:400;font-size:10.5px;color:#6b6385}
+.rp-sumbox .rs-room td.nm{text-align:left;font-weight:600;color:#222;background:#fff}
+.rp-sumbox .rs-room td.nm,.rp-sumbox .rs-room th:first-child{position:sticky;left:0;z-index:1}   /* 폰에서 옆으로 밀어도 품목 이름은 보이게 */
+.rp-sumbox .rs-room td.z{color:#c8c2d8}
+.rp-sumbox .rs-room td.tot,.rp-sumbox .rs-room th.tot{background:#f1ecfb;font-weight:700;color:#4a3f6b}
+.rp-sumbox .rs-grid{columns:205px auto;column-gap:18px;column-rule:1px solid #eee9f7;background:#fff;border:1px solid #ddd5f0;border-radius:4px;padding:3px 9px}
+.rp-sumbox .rs-it{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0;border-bottom:1px dotted #e3ddf1;break-inside:avoid}
+.rp-sumbox .rs-it>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-sumbox .rs-it b{color:#4a3f6b;white-space:nowrap}
+.rp-sumbox .rs-it small{font-weight:400;color:#888;font-size:10.5px;margin-left:3px}
+.rp-sumbox .rs-tag{display:inline-block;font-size:10px;line-height:1.5;background:#7a68ad;color:#fff;border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.rp-sumbox .rs-none{color:#888;font-size:12px;background:#fff;border:1px dashed #ddd5f0;border-radius:4px;padding:5px 9px}
+.rp-sumbox .rs-note{font-size:11.5px;color:#5b4a8a;margin-top:2px}
+.rp-sumbox .rs-help{font-size:11.5px;color:#4a3f6b;margin-top:3px}
+.rp-sumbox .rs-help summary{cursor:pointer;color:#7a68ad;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -1495,10 +1519,14 @@ body.login #mobileNav{display:none!important}
 <div class="overlay" id="roomParModal" style="z-index:1600">
   <div class="modal" style="max-width:860px;width:98%">
     <h3 style="margin:0 0 6px">🏠 분향실·매장 비치 재고</h3>
-    <div style="font-size:11.5px;color:#4a3f6b;background:#f3f0fa;border:1px solid #d7cfee;border-radius:6px;padding:6px 10px;margin-bottom:8px;line-height:1.55">
+    <div class="rp-sumbox">
+      <div id="rpSummary"></div>
+      <div class="rs-note">※ 위 분향실·매장 비치 수량은 재고에 포함됩니다. 실제 재고는 <b>창고에 있는 것만</b> 세십시오(매장에 둔 것도 빼고).</div>
+      <details class="rs-help"><summary>ⓘ 설정 설명 보기</summary>
       <b>사용 인원 기준</b>: 새 정산서의 인원수가 이 범위를 벗어나면 작성 전에 확인 창에서 수량을 정합니다.<br>
       분향실마다 <b>비치 기준 인원</b>을 고르면 기본물품장의 그 인원수 수량만큼 주류·음료가 비치된 것으로 봅니다.<br>
       <b>사용</b>에 표시된 분향실의 비치량과 아래 매장 세트·따로 비치는 재고에 포함되므로, 실제 재고는 <b>창고에 있는 것만</b> 세면 됩니다(매장에 둔 것도 빼고). 가변 분향실은 물품을 배치할 때 켜고, 거둘 때 끄십시오.
+      </details>
     </div>
     <div style="max-height:46vh;overflow:auto;border:1px solid #d7cfee;border-radius:6px">
       <table class="jtbl" style="width:100%;min-width:640px">
@@ -5779,6 +5807,44 @@ function roomParTotals(cfg){
 }
 function parOf(품명){ const t=roomParTotals()[품명]; return t?t.qty:0; }
 function fmtQtyPk(n,nm){ const pk=PACK_UNIT[nm]; return pk&&pk.n>1?fmtPack(n,pk):String(n); }
+// 수량 + 단위 (포장 품목은 박스·낱개로: 4박스, 1박스 15병, 10줄 / 그 밖은 8개, 2팩, 21장)
+function fmtQtyUnit(n,nm){ const pk=packOf(nm); return pk?fmtPack(n,pk):n+stockUnitOf(nm); }
+// 품명에서 「(30병/박스)」 같은 포장 표시만 뺍니다 — 「도감장갑(흰장갑)」은 그대로
+function parShortName(nm){ return String(nm).replace(/\s*\(\s*\d+[^()]*\/[^()]*\)\s*/g,'').trim()||String(nm); }
+// ── 비치 창 맨 위: 지금 비치된 물품 (분향실별 · 매장) ──
+function rpSummaryHtml(c){
+  ensurePackUnits();
+  const q=(n,nm)=>esc(fmtQtyUnit(n,nm));
+  const nmCell=nm=>`<span title="${esc(nm)}">${esc(parShortName(nm))}</span>`;
+  // 분향실 — 사용 중인 분향실마다 한 칸
+  const keys=Object.keys(c.rooms||{}).sort();
+  const on=keys.filter(k=>c.rooms[k]&&c.rooms[k].on), off=keys.filter(k=>!(c.rooms[k]&&c.rooms[k].on));
+  const pars=on.map(k=>roomParOf(c.rooms[k],c));
+  const rItems=(c.items||[]).filter(nm=>pars.some(p=>(p[nm]||0)>0));
+  let h=`<div class="rs-h">🏠 분향실 비치 <span>사용 중 ${on.length}곳${off.length?' · 사용 안 함: '+off.map(k=>esc(k.slice(1))).join('·')+'호':''}</span></div>`;
+  if(!on.length) h+='<div class="rs-none">사용 중인 분향실이 없습니다.</div>';
+  else if(!rItems.length) h+='<div class="rs-none">분향실에 비치한 품목이 없습니다.</div>';
+  else h+=`<div class="rs-wrap"><table class="rs-room" id="rsRoom"><thead><tr><th style="text-align:left">품목</th>`
+    +on.map(k=>`<th>${esc(k.slice(1))}호<span>${+c.rooms[k].cap||0}명분</span></th>`).join('')+`<th class="tot">분향실 합계</th></tr></thead><tbody>`
+    +rItems.map(nm=>{ const tot=pars.reduce((s,p)=>s+(+p[nm]||0),0);
+      return `<tr><td class="nm">${nmCell(nm)}</td>${pars.map(p=>p[nm]?`<td>${q(p[nm],nm)}</td>`:'<td class="z">-</td>').join('')}<td class="tot">${q(tot,nm)}</td></tr>`; }).join('')
+    +'</tbody></table></div>';
+  // 매장 — 잡화 세트 + 따로 비치
+  const st=c.store||{}, sp=storeParOf(c), sx=storeExtraOf(c);
+  const order=[...roomBasic(),...BASIC_DEFAULT].map(b=>b.품명);
+  const rank=nm=>{ const i=order.indexOf(nm); return i<0?1e6:i; };
+  const sNames=[...new Set([...Object.keys(sp),...Object.keys(sx)])].filter(nm=>(sp[nm]||0)+(sx[nm]||0)>0).sort((a,b)=>rank(a)-rank(b));
+  const kits=ROOM_CAPS.map(cap=>({cap,n:Math.max(0,+(st.kits||{})['c'+cap]||0)})).filter(x=>x.n);
+  const nx=Object.keys(sx).filter(nm=>sx[nm]>0).length;
+  h+=`<div class="rs-h">🏪 매장 비치 <span>잡화 세트 ${kits.length?kits.map(x=>x.cap+'명분 '+x.n).join(' · '):'없음'}${nx?' + 따로 비치 '+nx+'품목':''}</span></div>`;
+  if(!sNames.length) h+='<div class="rs-none">매장에 비치한 품목이 없습니다.</div>';
+  else h+='<div class="rs-grid" id="rsStore">'+sNames.map(nm=>{
+      const a=+sp[nm]||0, x=+sx[nm]||0;
+      const sub=a&&x?`<small>(세트 ${q(a,nm)} + 따로 ${q(x,nm)})</small>`:(x?'<span class="rs-tag">따로</span>':'');
+      return `<div class="rs-it"><span title="${esc(nm)}">${esc(parShortName(nm))}${sub}</span><b>${q(a+x,nm)}</b></div>`;
+    }).join('')+'</div>';
+  return h;
+}
 // ── 설정 창 ──
 let rpWork=null;
 function openRoomPar(){
@@ -5832,6 +5898,8 @@ function renderRoomPar(){
         style="width:62px;padding:3px 6px;border:1px solid #ccc;border-radius:4px;text-align:right;font-family:inherit"><b class="rp-ex-u" style="min-width:14px">${esc(unit)}</b>${box}
       <button type="button" class="btn btn-gray btn-sm" style="padding:1px 7px" onclick="rpExtraDel(${i})" title="이 품목을 따로 비치에서 뺍니다">✕</button></div>`;
   }).join('')||'<div style="font-size:12px;color:#999">따로 비치한 품목이 없습니다.</div>';
+  // 맨 위 비치 물품 현황 (아래 설정을 바꾸면 바로 따라 바뀝니다)
+  document.getElementById('rpSummary').innerHTML=rpSummaryHtml(c);
 }
 function rpExtraSet(i,f,v){
   const st=rpWork.store||(rpWork.store=storeDefault()); st.extra=storeExtraList(st.extra);
@@ -9283,6 +9351,10 @@ const MANUAL=[
 <p>분향실과 매장에 미리 놓아 둔 주류·음료·잡화도 재고에 들어갑니다. 어디에 얼마나 놓여 있는지 정해 두면 <b>실제 재고는 창고 것만 세면</b> 됩니다.</p>
 <ol class="msteps">
 <li>재고관리장의 <span class="mb">🏠 분향실·매장 비치</span>를 누릅니다.</li>
+<li>창 맨 위에 <b>지금 비치된 물품</b>이 정리되어 나옵니다.
+  <ul><li><b>🏠 분향실 비치</b>: 사용 중인 분향실마다 품목별 수량과 분향실 합계 (예: 201호 참이슬 4박스)</li>
+  <li><b>🏪 매장 비치</b>: 잡화 세트와 따로 비치를 합친 품목별 수량. 따로 비치한 품목에는 <b>따로</b> 표시가 붙습니다.</li></ul>
+  아래 설정을 바꾸면 이 목록도 바로 바뀝니다. 설정 설명은 <b>ⓘ 설정 설명 보기</b>를 누르면 나옵니다.</li>
 <li>분향실마다 <b>사용</b> 여부와 <b>비치 기준</b> 인원을 고릅니다. 기본물품장의 그 인원수 수량만큼 비치된 것으로 봅니다.</li>
 <li><b>사용 인원 기준</b>: 새 정산서의 인원수가 이 범위를 벗어나면 정산서를 만들기 전에 확인 창이 뜹니다.</li>
 <li><b>분향실 비치 품목 고르기</b>를 펼쳐 분향실에 놓는 품목을 정합니다.</li>
