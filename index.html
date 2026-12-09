@@ -819,7 +819,7 @@ body.login #mobileNav{display:none!important}
 .rp-sumbox .rs-help{font-size:11.5px;color:#4a3f6b;margin-top:3px}
 .rp-sumbox .rs-help summary{cursor:pointer;color:#7a68ad;font-size:11.5px}
 /* ── 시스템 팝업창 (알림·확인·입력) — 브라우저 기본 창 대신 ── */
-.ui-dlg-ov{position:fixed;inset:0;z-index:20000;background:rgba(12,24,44,.46);display:none;align-items:center;justify-content:center;padding:16px}
+.ui-dlg-ov{position:fixed;inset:0;z-index:20000;background:rgba(12,24,44,.28);display:none;align-items:center;justify-content:center;padding:16px}
 .ui-dlg-ov.on{display:flex}
 .ui-dlg{background:#fff;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(450px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;animation:uiDlgIn .14s ease-out}
 @keyframes uiDlgIn{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
@@ -834,6 +834,28 @@ body.login #mobileNav{display:none!important}
 .ui-dlg-bt .btn{min-width:92px;justify-content:center;padding:9px 16px;font-size:14px}
 .ui-dlg-bt .btn:focus-visible{outline:3px solid rgba(45,85,128,.35);outline-offset:2px}
 @media (max-width:600px){ .ui-dlg-bt .btn{flex:1 1 0} .ui-dlg-msg{font-size:15px} }
+.ui-dlg-hd{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+/* ── 떠 있는 창: 모든 창을 끌어서 옮기고, 창을 띄운 채 뒤 화면을 보며(누르고 넘기며) 입력합니다 ── */
+.overlay.win{background:transparent;pointer-events:none;overflow:visible}
+.overlay.win.show{display:block}
+.overlay.win>.modal{position:absolute;left:0;top:0;margin:0!important;pointer-events:auto;
+  box-shadow:0 16px 46px rgba(16,32,60,.30),0 0 0 1px rgba(16,40,80,.12)}
+.overlay.win.win-block{pointer-events:auto;background:rgba(12,24,44,.28)}   /* 답을 받아야 넘어가는 창은 뒤를 막습니다 */
+.win-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;min-height:28px;padding:2px 4px 2px 12px;
+  background:#e7eef7;border-bottom:1px solid #cfdbea;border-radius:10px 10px 0 0;cursor:move;user-select:none;-webkit-user-select:none;
+  touch-action:none;font-size:11.5px;color:#56698a}
+.win-bar:hover{background:#dbe6f3}
+.win-bar .win-grip{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-bar .win-x{flex:none;border:none;background:transparent;font-size:15px;line-height:1;color:#56698a;cursor:pointer;padding:5px 9px;border-radius:6px;font-family:inherit}
+.win-bar .win-x:hover{background:#c0392b;color:#fff}
+.overlay.win>.modal.win-drag{opacity:.94}
+.overlay.win>.modal.win-flash{animation:winFlash .55s ease-in-out 2}
+@keyframes winFlash{50%{box-shadow:0 0 0 4px rgba(45,120,220,.6),0 16px 46px rgba(16,32,60,.30)}}
+.daypop .dp-hd{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
+#stockBody td.snm,#stockBody td.scur{cursor:pointer}
+#stockBody td.snm:hover,#stockBody td.scur:hover{background:#f3ecfb!important;color:#5b2c83}
+.se-row.se-pick{box-shadow:0 0 0 2px #8e44ad;background:#f6effc!important;transition:background .3s}
+@media (max-width:860px){ .win-bar{border-radius:0;min-height:34px} .win-bar .win-x{font-size:18px;padding:6px 12px} }
 </style>
 </head>
 <body>
@@ -2212,7 +2234,8 @@ body.login #mobileNav{display:none!important}
       ➕ <b>입고(+)</b>: 물품을 입고·추가. 재고가 늘어남 (표에 <span style="color:#217a3c">-값</span>으로 기록)<br>
       ➖ <b>출고(-)</b>: 물품을 판매·출고. 재고가 줄어듦 (표에 <span style="color:#c0392b">+값</span>으로 기록)<br>
       🔧 <b>설정(=)</b>: 해당 날짜 칸의 값을 입력한 숫자로 직접 지정<br>
-      <span style="color:#7a4b00">📋 재고표의 날짜 칸을 누르면 그날 입고·출고를 한 건씩 볼 수 있습니다</span>
+      <span style="color:#7a4b00">📋 재고표의 날짜 칸을 누르면 그날 입고·출고를 한 건씩 볼 수 있습니다</span><br>
+      <span style="color:#5b2c83">👆 재고표의 <b>품명</b>이나 <b>현재재고</b>를 누르면 그 물품이 이 창에 들어갑니다. 맨 위 「⠿ 끌어서 옮기기」 줄을 끌어 창을 옆으로 옮기면 재고표를 보면서 입력할 수 있습니다.</span>
     </div>
     <div class="frow" style="margin-bottom:12px">
       <div class="fg">
@@ -2275,6 +2298,24 @@ function _uiDlgEl(){
   ov.querySelector('#uiDlgIn').addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); if(performance.now()-_uiDlg.at>300) _uiDlgDone(true); } });
   ov.addEventListener('mousedown',e=>{ if(e.target===ov) e.preventDefault(); });   // 바깥을 눌러도 닫지 않고 커서도 그대로
+  // 제목 줄을 끌면 팝업을 옮깁니다 (뒤 화면을 보고 답할 수 있게)
+  const hd=ov.querySelector('#uiDlgTt'), box=ov.querySelector('.ui-dlg');
+  hd.title='끌어서 옮길 수 있습니다';
+  hd.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    e.preventDefault();
+    const sx=e.clientX-(_uiDlg.dx||0), sy=e.clientY-(_uiDlg.dy||0);
+    try{ hd.setPointerCapture(e.pointerId); }catch(_){}
+    const mv=ev=>{
+      const r=box.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=window.innerHeight;
+      const baseL=r.left-(_uiDlg.dx||0), baseT=r.top-(_uiDlg.dy||0);   // 옮기기 전 자리
+      _uiDlg.dx=Math.min(Math.max(ev.clientX-sx,100-r.width-baseL),vw-100-baseL);
+      _uiDlg.dy=Math.min(Math.max(ev.clientY-sy,-baseT),vh-40-baseT);
+      box.style.transform=`translate(${_uiDlg.dx}px,${_uiDlg.dy}px)`;
+    };
+    const up=()=>{ hd.removeEventListener('pointermove',mv); hd.removeEventListener('pointerup',up); hd.removeEventListener('pointercancel',up); };
+    hd.addEventListener('pointermove',mv); hd.addEventListener('pointerup',up); hd.addEventListener('pointercancel',up);
+  });
   return ov;
 }
 function _uiDlgNext(){
@@ -2282,6 +2323,7 @@ function _uiDlgNext(){
   const ov=_uiDlgEl();
   if(!it){
     ov.classList.remove('on');
+    _uiDlg.dx=_uiDlg.dy=0; ov.querySelector('.ui-dlg').style.transform='';   // 다음에는 다시 가운데에서
     const pf=_uiDlg.prev; _uiDlg.prev=null;
     if(pf&&pf.isConnected&&typeof pf.focus==='function'){ try{ pf.focus({preventScroll:true}); }catch(e){} }
     return;
@@ -2338,6 +2380,100 @@ document.addEventListener('focusin',e=>{
   _uiDlg.prev=e.target; _uiDlgFocus();
 },true);
 window.alert=function(m){ uiAlert(m); };   // 혹시 남은 기본 알림창도 팝업으로
+
+// ══ 떠 있는 창 — 모든 창(.overlay)을 끌어서 옮기고, 창을 띄운 채 뒤 화면을 보며(누르고 넘기며) 입력합니다 ══
+//   · 창 맨 위 「⠿ 끌어서 옮기기」 줄을 끌면 옮겨지고, 그 줄을 두 번 누르면 가운데로 돌아갑니다. 옮긴 자리는 이 컴퓨터에 기억합니다.
+//   · 누른 창이 맨 앞으로 옵니다. ✕는 그 창의 [취소]/[닫기]와 같습니다.
+//   · 답을 받아야 다음으로 넘어가는 창(결제방식·분향실 기준 확인·비밀번호)은 뒤 화면을 막습니다. 이 창들도 옮길 수는 있습니다.
+const WIN_BLOCK=new Set(['payModal','roomUpModal','pwModal']);
+const WIN_CLOSE={roomUpModal:()=>ruAnswer(null), schAlertModal:()=>schAlertOk(), pwModal:null};   // ✕를 누르면 (null이면 ✕ 없음)
+const _win={z:1100,zb:3000,pos:null};    // 떠 있는 창은 1100~2900, 뒤를 막는 창은 그 위(3000~)에 둡니다
+function winPosAll(){ if(!_win.pos){ try{ _win.pos=JSON.parse(localStorage.getItem('hm.winPos')||'{}')||{}; }catch(e){ _win.pos={}; } } return _win.pos; }
+function winPosSave(){ try{ localStorage.setItem('hm.winPos',JSON.stringify(_win.pos||{})); }catch(e){} }
+function winNarrow(){ return window.matchMedia('(max-width:860px)').matches; }
+function winIsOpen(id){ const o=document.getElementById(id); return !!(o&&o.classList.contains('show')); }
+function winFlash(id){                                   // 이미 열린 창을 다시 열려고 하면 — 내용은 그대로 두고 앞으로 가져와 반짝입니다
+  const o=document.getElementById(id), md=o&&o.querySelector(':scope>.modal'); if(!md) return;
+  winFront(o); md.classList.remove('win-flash'); void md.offsetWidth; md.classList.add('win-flash');
+  setTimeout(()=>md.classList.remove('win-flash'),1200);
+}
+function winSetupAll(){ document.querySelectorAll('.overlay').forEach(winSetup); }
+function winSetup(ov){
+  if(ov._win) return;
+  const md=ov.querySelector(':scope>.modal'); if(!md) return;
+  ov._win=true; ov.classList.add('win'); if(WIN_BLOCK.has(ov.id)) ov.classList.add('win-block');
+  const closer=(ov.id in WIN_CLOSE)?WIN_CLOSE[ov.id]:()=>closeModal(ov.id);
+  const bar=document.createElement('div'); bar.className='win-bar';
+  bar.title='끌어서 창을 옮깁니다 · 두 번 누르면 가운데로 돌아갑니다';
+  bar.innerHTML='<span class="win-grip">⠿ 끌어서 옮기기</span>'+(closer?'<button type="button" class="win-x" title="닫기" aria-label="닫기">✕</button>':'');
+  md.insertBefore(bar,md.firstChild);
+  if(closer) bar.querySelector('.win-x').addEventListener('click',e=>{ e.stopPropagation(); closer(); });
+  bar.addEventListener('pointerdown',e=>winDragStart(e,ov,md,bar));
+  bar.addEventListener('dblclick',e=>{ if(e.target.closest('.win-x')) return; const P=winPosAll(); delete P[ov.id]; winPosSave(); winCenter(md); });
+  md.addEventListener('pointerdown',()=>winFront(ov),true);
+  md.addEventListener('focusin',()=>winFront(ov));
+  new MutationObserver(()=>{ const on=ov.classList.contains('show');
+    if(on&&!ov._shown){ ov._shown=true; winOnShow(ov,md,bar); } else if(!on) ov._shown=false; })
+    .observe(ov,{attributes:true,attributeFilter:['class']});
+  if(ov.classList.contains('show')){ ov._shown=true; winOnShow(ov,md,bar); }
+}
+function winFront(ov){
+  const blk=ov.classList.contains('win-block'), key=blk?'zb':'z', base=blk?3000:1100, top=blk?3400:2900;
+  if(ov.style.zIndex&&+ov.style.zIndex===_win[key]) return;
+  if(_win[key]>top){                                     // 숫자가 너무 커지면 열린 창 순서대로 다시 매깁니다
+    const open=[...document.querySelectorAll('.overlay.win.show')].filter(o=>o!==ov&&o.classList.contains('win-block')===blk)
+      .sort((a,b)=>(+a.style.zIndex||0)-(+b.style.zIndex||0));
+    _win[key]=base; open.forEach(o=>{ o.style.zIndex=++_win[key]; });
+  }
+  ov.style.zIndex=++_win[key];
+}
+function winOnShow(ov,md,bar){
+  winFront(ov); winBarFit(md,bar);
+  const p=winPosAll()[ov.id];
+  if(p&&!winNarrow()) winPlace(md,p.x,p.y,true); else winCenter(md);
+}
+function winBarFit(md,bar){                              // 줄이 창 맨 위 가장자리까지 닿게 (창마다 안쪽 여백이 다릅니다)
+  const cs=getComputedStyle(md);
+  bar.style.margin=`-${cs.paddingTop} -${cs.paddingRight} 12px -${cs.paddingLeft}`;
+  bar.style.top=`-${cs.paddingTop}`;                     // 창 안을 넘겨도 맨 위에 붙어 있게
+}
+function winCenter(md){
+  if(winNarrow()){ md.style.left='0px'; md.style.top='0px'; return; }
+  const vw=document.documentElement.clientWidth, vh=window.innerHeight;
+  winPlace(md,(vw-md.offsetWidth)/2,Math.max(10,Math.round(vh*0.04)));
+}
+function winPlace(md,x,y,fit){                           // 창이 화면 밖으로 사라지지 않게 (끌 줄은 늘 보이게)
+  const vw=document.documentElement.clientWidth, vh=window.innerHeight, w=md.offsetWidth;
+  if(fit&&w<=vw) x=Math.min(Math.max(x,0),vw-w);         // 다시 열 때는 창이 화면 안에 다 들어오게
+  if(fit) y=Math.min(y,Math.max(0,Math.round(vh*0.5)));
+  x=winNarrow()?0:Math.min(Math.max(x,120-w),vw-120);
+  y=Math.min(Math.max(y,0),vh-40);
+  md.style.left=Math.round(x)+'px'; md.style.top=Math.round(y)+'px';
+  // 아래로 옮기면 창 높이를 줄여 [저장]·[닫기]까지 창 안에서 넘겨 볼 수 있게 합니다
+  md.style.maxHeight=Math.round(Math.max(160,Math.min(winNarrow()?vh:vh*0.92,vh-y-8)))+'px';
+}
+function winDragStart(e,ov,md,bar){
+  if(e.target.closest('.win-x')) return;
+  if(e.pointerType==='mouse'&&e.button!==0) return;
+  e.preventDefault(); winFront(ov);
+  const r=md.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+  try{ bar.setPointerCapture(e.pointerId); }catch(_){}
+  md.classList.add('win-drag');
+  const mv=ev=>winPlace(md,ev.clientX-dx,ev.clientY-dy);
+  const up=()=>{
+    bar.removeEventListener('pointermove',mv); bar.removeEventListener('pointerup',up); bar.removeEventListener('pointercancel',up);
+    md.classList.remove('win-drag');
+    if(!winNarrow()){ const P=winPosAll(); P[ov.id]={x:parseInt(md.style.left)||0,y:parseInt(md.style.top)||0}; winPosSave(); }
+  };
+  bar.addEventListener('pointermove',mv); bar.addEventListener('pointerup',up); bar.addEventListener('pointercancel',up);
+}
+window.addEventListener('resize',()=>{
+  document.querySelectorAll('.overlay.win.show>.modal').forEach(md=>{
+    const bar=md.querySelector(':scope>.win-bar'); if(bar) winBarFit(md,bar);
+    winPlace(md,parseInt(md.style.left)||0,parseInt(md.style.top)||0);
+  });
+});
+winSetupAll();
 
 // ══ 기본물품 데이터 ══
 const BASIC=[
@@ -3979,6 +4115,7 @@ function backToList(){
 
 // ══ 새 정산서 ══
 function openNewModal(){
+  if(winIsOpen('newModal')){ winFlash('newModal'); return; }               // 이미 열려 있으면 넣던 내용은 그대로 두고 앞으로
   pendingBasicQty=null;                     // 기본물품장에서 넘어온 내용은 그 창에서만 씁니다
   // 이전 입력값 초기화
   ['nw-분향실','nw-고인','nw-상주','nw-연락처','nw-발인시간'].forEach(id=>document.getElementById(id).value='');
@@ -5956,6 +6093,7 @@ function rpSummaryHtml(c){
 // ── 설정 창 ──
 let rpWork=null;
 function openRoomPar(){
+  if(winIsOpen('roomParModal')){ winFlash('roomParModal'); return; }       // 이미 열려 있으면 고치던 내용은 그대로 두고 앞으로
   rpWork=JSON.parse(JSON.stringify(roomCfg()));
   renderRoomPar();
   document.getElementById('roomParModal').classList.add('show');
@@ -8031,12 +8169,12 @@ function renderStock(){
     tr.dataset.nm=item.품명;
     tr.innerHTML=`
       <td class="scat">${esc(item.구분||'')}</td>
-      <td class="snm">${esc(item.품명)}</td>
+      <td class="snm" title="누르면 [재고량 수정] 창에 이 물품을 넣습니다">${esc(item.품명)}</td>
       <td><input class="sv" type="number" value="${이월||''}" data-p="${esc(item.품명)}" data-m="${mKey}" data-d="이월"
         onchange="updStock(this);calcStockRow(this)"
         onwheel="event.preventDefault()"
         onfocus="this.select()"></td>
-      <td id="cr-${safeKey(item.품명)}" style="font-weight:700;color:${현재재고<0?'#c0392b':'#1b3a5c'}">${현재재고}${조정?`<span style="font-size:10px;color:#8e44ad;font-weight:400"> (조정 ${조정>0?'+':''}${조정})</span>`:''}</td>
+      <td id="cr-${safeKey(item.품명)}" class="scur" title="누르면 [재고량 수정] 창에 이 물품을 넣습니다" style="font-weight:700;color:${현재재고<0?'#c0392b':'#1b3a5c'}">${현재재고}${조정?`<span style="font-size:10px;color:#8e44ad;font-weight:400"> (조정 ${조정>0?'+':''}${조정})</span>`:''}</td>
       ${packTd}
       ${dayTds}
       <td style="font-weight:700;color:#c0392b">${outSum||''}</td>
@@ -8704,6 +8842,8 @@ function bindDayPop(body){
   if(body._dpBound) return;
   body._dpBound=true;
   body.addEventListener('click',e=>{
+    // 품명·현재재고를 누르면 → 재고량 수정 창에 그 물품을 넣습니다 (창이 없으면 엽니다)
+    const pick=e.target.closest('td.snm,td.scur'); if(pick&&body.contains(pick)&&!e.target.closest('input,select,button,a')){ stockEditPick(pick.closest('tr').dataset.nm); return; }
     const td=e.target.closest('td.dcol.dhas'); if(!td||!body.contains(td)) return;
     if(_dayPop&&_dayPop.td===td){ closeDayPop(); return; }          // 같은 칸을 다시 누르면 닫습니다
     openDayPop(td,body.dataset.ym||stockYM(),+td.dataset.d,td.closest('tr').dataset.nm);
@@ -8720,7 +8860,8 @@ function bindDayPop(body){
 function openDayPop(td,ym,d,nm){
   if(!nm||!(d>=1&&d<=31)) return;
   let el=document.getElementById('dayPop');
-  if(!el){ el=document.createElement('div'); el.id='dayPop'; el.className='daypop'; el.setAttribute('role','dialog'); document.body.appendChild(el); }
+  if(!el){ el=document.createElement('div'); el.id='dayPop'; el.className='daypop'; el.setAttribute('role','dialog'); document.body.appendChild(el);
+    el.addEventListener('pointerdown',dayPopDragStart); }
   if(_dayPop&&_dayPop.td) _dayPop.td.classList.remove('dsel');
   _dayPop={ym,d,nm,td,wl:null};
   td.classList.add('dsel');
@@ -8787,7 +8928,7 @@ function renderDayPop(){
     +`<td class="dp-q">${Math.abs(s.rest)}</td><td>세부 내역 없음${note('이 기능을 쓰기 전에 넣었거나 내역이 남지 않은 변동입니다')}</td></tr>`);
   const pk=q=>{ const t=fmtQtyPk(q,nm); return q&&t!==String(q)?` <span class="dp-pk">(${esc(t)})</span>`:''; };
   const res=v>0?`출고 ${v}`:v<0?`입고 ${-v}`:'0';
-  el.innerHTML=`<div class="dp-hd"><b>${esc(nm)}</b><button type="button" class="dp-x" onclick="closeDayPop()" title="닫기">✕</button></div>`
+  el.innerHTML=`<div class="dp-hd" title="끌어서 옮길 수 있습니다"><b>${esc(nm)}</b><button type="button" class="dp-x" onclick="closeDayPop()" title="닫기">✕</button></div>`
     +`<div class="dp-sub">${esc(ymLabel(ym))} ${d}일 (${wk}) 입고·출고 내역</div>`
     +`<div class="dp-body"><table><thead><tr><th>시각</th><th>구분</th><th class="dp-q">수량</th><th>내용</th></tr></thead>`
     +`<tbody>${rows.join('')||'<tr><td colspan="4" class="dp-none">이날 입고·출고 내역이 없습니다.</td></tr>'}</tbody></table></div>`
@@ -8796,8 +8937,25 @@ function renderDayPop(){
     +`<div class="dp-res">이날 결과 <b class="${v>0?'dp-o':v<0?'dp-i':''}">${res}</b>${pk(Math.abs(v))}${v===0&&L.length&&!s.설정?' <span class="dp-note" style="display:inline">입고와 출고가 같아 칸이 0입니다</span>':''}</div></div>`;
   el.style.display='block';
 }
+// 제목 줄을 끌면 창을 옮깁니다 — 옮긴 뒤에는 표를 넘겨도 그 자리에 둡니다
+function dayPopDragStart(e){
+  const hd=e.target.closest&&e.target.closest('.dp-hd'); if(!hd||e.target.closest('.dp-x')||!_dayPop) return;
+  if(e.pointerType==='mouse'&&e.button!==0) return;
+  e.preventDefault();
+  const el=document.getElementById('dayPop'), r=el.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+  try{ hd.setPointerCapture(e.pointerId); }catch(_){}
+  const mv=ev=>{
+    const vw=document.documentElement.clientWidth, vh=window.innerHeight, w=el.offsetWidth;
+    el.style.left=Math.round(Math.min(Math.max(ev.clientX-dx,100-w),vw-100))+'px';
+    el.style.top=Math.round(Math.min(Math.max(ev.clientY-dy,0),vh-40))+'px';
+    if(_dayPop) _dayPop.moved=true;
+  };
+  const up=()=>{ hd.removeEventListener('pointermove',mv); hd.removeEventListener('pointerup',up); hd.removeEventListener('pointercancel',up); };
+  hd.addEventListener('pointermove',mv); hd.addEventListener('pointerup',up); hd.addEventListener('pointercancel',up);
+}
 function placeDayPop(){
   const el=document.getElementById('dayPop'); if(!el||!_dayPop) return;
+  if(_dayPop.moved) return;                                // 옮긴 창은 그 자리에 둡니다
   const td=_dayPop.td;
   if(!td||!td.isConnected||!td.offsetParent){ closeDayPop(); return; }
   const r=td.getBoundingClientRect();
@@ -8811,7 +8969,23 @@ function placeDayPop(){
 }
 
 // ── 재고량 수정 모달 ──
+// 재고표의 품명·현재재고를 누르면 → 이 창에 그 물품을 넣고 수량 칸에 커서를 둡니다 (창이 닫혀 있으면 엽니다)
+function stockEditPick(nm){
+  if(!nm) return;
+  if(!winIsOpen('stockEditModal')) openStockEditModal(); else winFront(document.getElementById('stockEditModal'));
+  const rows=()=>[...document.querySelectorAll('#seRows .se-row')];
+  let row=rows().find(r=>r.querySelector('select').value===nm)||rows().find(r=>!r.querySelector('select').value);
+  if(!row){ addSeRow(); row=rows().pop(); }
+  const sel=row.querySelector('select');
+  if(![...sel.options].some(o=>o.value===nm)){ const o=document.createElement('option'); o.value=nm; o.textContent=nm; sel.appendChild(o); }
+  sel.value=nm;
+  row.classList.remove('se-pick'); void row.offsetWidth; row.classList.add('se-pick');
+  setTimeout(()=>row.classList.remove('se-pick'),1400);
+  try{ row.scrollIntoView({block:'nearest'}); }catch(_){}
+  const q=row.querySelector('input[type=number]'); if(q){ q.focus(); try{ q.select(); }catch(_){} }
+}
 function openStockEditModal(){
+  if(winIsOpen('stockEditModal')){ winFlash('stockEditModal'); return; }   // 이미 열려 있으면 넣던 내용은 그대로 두고 앞으로
   const today=todayStr();
   document.getElementById('se-날짜').value=today;
   document.getElementById('seRows').innerHTML='';
@@ -9294,6 +9468,15 @@ const MANUAL=[
 <li>위쪽 가로 메뉴를 옆으로 밀어 화면을 고릅니다.</li>
 <li>오른쪽 위 <span class="mb">☰</span>(더보기)에 메모장, 개인메모장, 내 근무시간, 기본물품장, 백업, 📖 사용법, 계정, 로그아웃과 근무 입력용 달력이 있습니다.</li>
 </ul>
+<h4>🪟 창 옮기기 (팝업 창)</h4>
+<ul>
+<li>새 정산서 생성, 재고량 수정, 분향실·매장 비치 같은 창은 모두 <b>떠 있는 창</b>입니다. 창 맨 위 <b>⠿ 끌어서 옮기기</b> 줄을 마우스로 끌면 창이 옮겨집니다.</li>
+<li>창을 띄운 채로 뒤 화면을 보고, 넘기고, 누를 수 있습니다. 예) 재고량 수정 창을 옆으로 옮겨 두고 재고관리장의 수량을 보면서 입력합니다.</li>
+<li>옮긴 자리는 그 컴퓨터에 기억되어 다음에 열 때도 그 자리에 뜹니다. 끌어서 옮기기 줄을 <b>두 번 누르면</b> 가운데로 돌아갑니다.</li>
+<li>창을 여러 개 띄웠을 때는 누른 창이 맨 앞으로 옵니다. 오른쪽 위 <b>✕</b>는 그 창의 [취소]·[닫기]와 같습니다.</li>
+<li>결제방식 선택, 분향실 기준 확인, 비밀번호 창처럼 답을 해야 넘어가는 창은 뒤 화면이 잠깁니다. 이 창들도 옮길 수는 있습니다.</li>
+<li>알림·확인 창과 날짜 칸 내역 창은 <b>제목 줄</b>을 끌어 옮깁니다.</li>
+</ul>
 <h4>⚙️ 마트관리 화면</h4>
 <p>자주 쓰는 기능을 카드로 모아 둔 첫 화면입니다. 카드를 누르면 그 화면으로 갑니다.</p>
 <ul><li>새 정산서 생성 · 정산서 목록 · 재고관리장 · 물품등록 · 일정관리 · 데이터 백업 · 백업 폴더 지정</li>
@@ -9421,7 +9604,8 @@ const MANUAL=[
 <div class="mnote"><span class="mb">📥 CSV</span>를 누르면 이 달 재고표를 엑셀에서 여는 파일로 내려받습니다.</div>`},
 {g:'재고',id:'stock-io',icon:'📝',t:'입고·출고 넣기 (재고량 수정)',pg:'재고',body:`
 <ol class="msteps">
-<li>재고관리장에서 <span class="mb">📝 재고량 수정</span>을 누릅니다.</li>
+<li>재고관리장에서 <span class="mb">📝 재고량 수정</span>을 누릅니다. 재고표의 <b>품명</b>이나 <b>현재재고</b> 숫자를 눌러도 이 창이 열리고 그 물품이 들어갑니다.</li>
+<li>창 맨 위 <b>⠿ 끌어서 옮기기</b> 줄을 끌어 창을 옆으로 옮겨 두면, 재고표의 수량을 보면서 입력할 수 있습니다. 창을 띄운 채로 재고표를 넘기고, 다른 품명을 누르면 그 물품이 다음 줄에 들어갑니다.</li>
 <li><b>수정 일자</b>를 고릅니다 (물건이 들어오거나 나간 날).</li>
 <li>품목을 고르고 <b>수량</b>을 넣은 뒤 방식을 고릅니다.
 <table class="mtbl"><tr><th style="width:80px">방식</th><th>언제 쓰나요</th><th style="width:120px">날짜 칸에 보이는 값</th></tr>
@@ -11502,7 +11686,8 @@ function schAckAdd(list){
 // 정산서를 입력하거나 다른 창을 보고 있을 때는 끝날 때까지 미룹니다
 function schBusy(){
   if(document.hidden) return true;
-  if(document.querySelector('.overlay.show:not(#schAlertModal)')) return true;
+  if(document.querySelector('.overlay.show.win-block:not(#schAlertModal)')) return true;   // 답을 기다리는 창이 떠 있으면
+  const ae=document.activeElement; if(ae&&ae.closest&&ae.closest('.overlay.show')) return true;   // 창에서 입력하는 중이면
   if(uiDialogOpen()) return true;                       // 알림·확인 팝업이 떠 있으면 닫은 뒤에
   const eo=document.getElementById('editOverlay'); if(eo&&eo.style.display&&eo.style.display!=='none') return true;
   if(document.getElementById('moreSheet')?.classList.contains('on')) return true;
