@@ -841,11 +841,12 @@ body.login #mobileNav{display:none!important}
 .overlay.win>.modal{position:absolute;left:0;top:0;margin:0!important;pointer-events:auto;
   box-shadow:0 16px 46px rgba(16,32,60,.30),0 0 0 1px rgba(16,40,80,.12)}
 .overlay.win.win-block{pointer-events:auto;background:rgba(12,24,44,.28)}   /* 답을 받아야 넘어가는 창은 뒤를 막습니다 */
-.win-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;min-height:28px;padding:2px 4px 2px 12px;
+.win-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 4px 4px 16px;
   background:#e7eef7;border-bottom:1px solid #cfdbea;border-radius:10px 10px 0 0;cursor:move;user-select:none;-webkit-user-select:none;
-  touch-action:none;font-size:11.5px;color:#56698a}
-.win-bar:hover{background:#dbe6f3}
-.win-bar .win-grip{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  touch-action:none;font-size:15px;font-weight:700;color:#1b3a5c}
+.win-bar:hover{background:#dde7f3}
+.win-bar .win-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.overlay.win .modal h3.win-h3{display:none}          /* 창 이름은 맨 위 제목 줄에 보이므로 안쪽 제목은 숨깁니다 */
 .win-bar .win-x{flex:none;border:none;background:transparent;font-size:15px;line-height:1;color:#56698a;cursor:pointer;padding:5px 9px;border-radius:6px;font-family:inherit}
 .win-bar .win-x:hover{background:#c0392b;color:#fff}
 .overlay.win>.modal.win-drag{opacity:.94}
@@ -855,7 +856,7 @@ body.login #mobileNav{display:none!important}
 #stockBody td.snm,#stockBody td.scur{cursor:pointer}
 #stockBody td.snm:hover,#stockBody td.scur:hover{background:#f3ecfb!important;color:#5b2c83}
 .se-row.se-pick{box-shadow:0 0 0 2px #8e44ad;background:#f6effc!important;transition:background .3s}
-@media (max-width:860px){ .win-bar{border-radius:0;min-height:34px} .win-bar .win-x{font-size:18px;padding:6px 12px} }
+@media (max-width:860px){ .win-bar{border-radius:0;min-height:44px;font-size:16px} .win-bar .win-x{font-size:18px;padding:6px 12px} }
 </style>
 </head>
 <body>
@@ -2235,7 +2236,7 @@ body.login #mobileNav{display:none!important}
       ➖ <b>출고(-)</b>: 물품을 판매·출고. 재고가 줄어듦 (표에 <span style="color:#c0392b">+값</span>으로 기록)<br>
       🔧 <b>설정(=)</b>: 해당 날짜 칸의 값을 입력한 숫자로 직접 지정<br>
       <span style="color:#7a4b00">📋 재고표의 날짜 칸을 누르면 그날 입고·출고를 한 건씩 볼 수 있습니다</span><br>
-      <span style="color:#5b2c83">👆 재고표의 <b>품명</b>이나 <b>현재재고</b>를 누르면 그 물품이 이 창에 들어갑니다. 맨 위 「⠿ 끌어서 옮기기」 줄을 끌어 창을 옆으로 옮기면 재고표를 보면서 입력할 수 있습니다.</span>
+      <span style="color:#5b2c83">👆 재고표의 <b>품명</b>이나 <b>현재재고</b>를 누르면 그 물품이 이 창에 들어갑니다. 창 맨 위 제목 줄(📝 재고량 수정)을 끌어 창을 옆으로 옮기면 재고표를 보면서 입력할 수 있습니다.</span>
     </div>
     <div class="frow" style="margin-bottom:12px">
       <div class="fg">
@@ -2382,11 +2383,12 @@ document.addEventListener('focusin',e=>{
 window.alert=function(m){ uiAlert(m); };   // 혹시 남은 기본 알림창도 팝업으로
 
 // ══ 떠 있는 창 — 모든 창(.overlay)을 끌어서 옮기고, 창을 띄운 채 뒤 화면을 보며(누르고 넘기며) 입력합니다 ══
-//   · 창 맨 위 「⠿ 끌어서 옮기기」 줄을 끌면 옮겨지고, 그 줄을 두 번 누르면 가운데로 돌아갑니다. 옮긴 자리는 이 컴퓨터에 기억합니다.
+//   · 창 맨 위 제목 줄(창 이름)을 끌면 옮겨지고, 그 줄을 두 번 누르면 가운데로 돌아갑니다. 옮긴 자리는 이 컴퓨터에 기억합니다.
 //   · 누른 창이 맨 앞으로 옵니다. ✕는 그 창의 [취소]/[닫기]와 같습니다.
 //   · 답을 받아야 다음으로 넘어가는 창(결제방식·분향실 기준 확인·비밀번호)은 뒤 화면을 막습니다. 이 창들도 옮길 수는 있습니다.
 const WIN_BLOCK=new Set(['payModal','roomUpModal','pwModal']);
 const WIN_CLOSE={roomUpModal:()=>ruAnswer(null), schAlertModal:()=>schAlertOk(), pwModal:null};   // ✕를 누르면 (null이면 ✕ 없음)
+const WIN_TITLE={schModal:'📅 일정'};      // 제목 줄 이름을 따로 정한 창 (일정 창 안쪽 제목 칸은 날짜를 넘기는 칸이라 그대로 둡니다)
 const _win={z:1100,zb:3000,pos:null};    // 떠 있는 창은 1100~2900, 뒤를 막는 창은 그 위(3000~)에 둡니다
 function winPosAll(){ if(!_win.pos){ try{ _win.pos=JSON.parse(localStorage.getItem('hm.winPos')||'{}')||{}; }catch(e){ _win.pos={}; } } return _win.pos; }
 function winPosSave(){ try{ localStorage.setItem('hm.winPos',JSON.stringify(_win.pos||{})); }catch(e){} }
@@ -2404,9 +2406,17 @@ function winSetup(ov){
   ov._win=true; ov.classList.add('win'); if(WIN_BLOCK.has(ov.id)) ov.classList.add('win-block');
   const closer=(ov.id in WIN_CLOSE)?WIN_CLOSE[ov.id]:()=>closeModal(ov.id);
   const bar=document.createElement('div'); bar.className='win-bar';
-  bar.title='끌어서 창을 옮깁니다 · 두 번 누르면 가운데로 돌아갑니다';
-  bar.innerHTML='<span class="win-grip">⠿ 끌어서 옮기기</span>'+(closer?'<button type="button" class="win-x" title="닫기" aria-label="닫기">✕</button>':'');
+  bar.title='끌어서 창을 옮길 수 있습니다 · 두 번 누르면 가운데로 돌아갑니다';
+  bar.innerHTML='<span class="win-title"></span>'+(closer?'<button type="button" class="win-x" title="닫기" aria-label="닫기">✕</button>':'');
   md.insertBefore(bar,md.firstChild);
+  // 제목 줄에 창 이름 — 창 안쪽 제목(h3)을 옮겨 보여 주고, 안쪽 제목이 바뀌면(품목 추가→품목 수정 등) 따라 바꿉니다
+  const tt=bar.querySelector('.win-title'), h3=md.querySelector('h3');
+  if(WIN_TITLE[ov.id]) tt.textContent=WIN_TITLE[ov.id];
+  else if(h3){
+    h3.classList.add('win-h3');
+    const sync=()=>{ const t=h3.textContent.replace(/\s+/g,' ').trim(); if(tt.textContent!==t) tt.textContent=t; };
+    sync(); new MutationObserver(sync).observe(h3,{childList:true,characterData:true,subtree:true});
+  }
   if(closer) bar.querySelector('.win-x').addEventListener('click',e=>{ e.stopPropagation(); closer(); });
   bar.addEventListener('pointerdown',e=>winDragStart(e,ov,md,bar));
   bar.addEventListener('dblclick',e=>{ if(e.target.closest('.win-x')) return; const P=winPosAll(); delete P[ov.id]; winPosSave(); winCenter(md); });
@@ -9470,9 +9480,9 @@ const MANUAL=[
 </ul>
 <h4>🪟 창 옮기기 (팝업 창)</h4>
 <ul>
-<li>새 정산서 생성, 재고량 수정, 분향실·매장 비치 같은 창은 모두 <b>떠 있는 창</b>입니다. 창 맨 위 <b>⠿ 끌어서 옮기기</b> 줄을 마우스로 끌면 창이 옮겨집니다.</li>
+<li>새 정산서 생성, 재고량 수정, 분향실·매장 비치 같은 창은 모두 <b>떠 있는 창</b>입니다. 창 이름이 적힌 <b>맨 위 제목 줄</b>을 마우스로 끌면 창이 옮겨집니다.</li>
 <li>창을 띄운 채로 뒤 화면을 보고, 넘기고, 누를 수 있습니다. 예) 재고량 수정 창을 옆으로 옮겨 두고 재고관리장의 수량을 보면서 입력합니다.</li>
-<li>옮긴 자리는 그 컴퓨터에 기억되어 다음에 열 때도 그 자리에 뜹니다. 끌어서 옮기기 줄을 <b>두 번 누르면</b> 가운데로 돌아갑니다.</li>
+<li>옮긴 자리는 그 컴퓨터에 기억되어 다음에 열 때도 그 자리에 뜹니다. 제목 줄을 <b>두 번 누르면</b> 가운데로 돌아갑니다.</li>
 <li>창을 여러 개 띄웠을 때는 누른 창이 맨 앞으로 옵니다. 오른쪽 위 <b>✕</b>는 그 창의 [취소]·[닫기]와 같습니다.</li>
 <li>결제방식 선택, 분향실 기준 확인, 비밀번호 창처럼 답을 해야 넘어가는 창은 뒤 화면이 잠깁니다. 이 창들도 옮길 수는 있습니다.</li>
 <li>알림·확인 창과 날짜 칸 내역 창은 <b>제목 줄</b>을 끌어 옮깁니다.</li>
@@ -9605,7 +9615,7 @@ const MANUAL=[
 {g:'재고',id:'stock-io',icon:'📝',t:'입고·출고 넣기 (재고량 수정)',pg:'재고',body:`
 <ol class="msteps">
 <li>재고관리장에서 <span class="mb">📝 재고량 수정</span>을 누릅니다. 재고표의 <b>품명</b>이나 <b>현재재고</b> 숫자를 눌러도 이 창이 열리고 그 물품이 들어갑니다.</li>
-<li>창 맨 위 <b>⠿ 끌어서 옮기기</b> 줄을 끌어 창을 옆으로 옮겨 두면, 재고표의 수량을 보면서 입력할 수 있습니다. 창을 띄운 채로 재고표를 넘기고, 다른 품명을 누르면 그 물품이 다음 줄에 들어갑니다.</li>
+<li>창 맨 위 <b>제목 줄</b>(📝 재고량 수정)을 끌어 창을 옆으로 옮겨 두면, 재고표의 수량을 보면서 입력할 수 있습니다. 창을 띄운 채로 재고표를 넘기고, 다른 품명을 누르면 그 물품이 다음 줄에 들어갑니다.</li>
 <li><b>수정 일자</b>를 고릅니다 (물건이 들어오거나 나간 날).</li>
 <li>품목을 고르고 <b>수량</b>을 넣은 뒤 방식을 고릅니다.
 <table class="mtbl"><tr><th style="width:80px">방식</th><th>언제 쓰나요</th><th style="width:120px">날짜 칸에 보이는 값</th></tr>
