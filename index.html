@@ -373,6 +373,12 @@ body.no-cost .cost-col{display:none!important}
 .stbl .sa-hb.sa-dim{opacity:.6}
 .stbl .sa-hb:disabled{opacity:.5;cursor:default}
 .stbl .sa-hl{display:block}
+/* 차이 제목 아래의 + · − 뜻 — 아래 칸의 숫자와 같은 바탕·같은 색으로 */
+.stbl th.sa-hdiff{min-width:108px;padding:3px 4px 4px;line-height:1.25}
+.stbl th .sa-lg{display:block;margin-top:2px;padding:1px 3px 2px;border-radius:4px;background:#fffaf0;font-size:10px;font-weight:400;line-height:1.2;letter-spacing:-.3px}
+.stbl th .sa-lg>span{display:block}
+.stbl th .sa-lg>span+span{margin-top:1px;padding-top:1px;border-top:1px dotted #d9c49a}
+.stbl th .sa-lg b{font-size:11px}
 /* 실제 재고 기록 줄 — 언제 누가 기록했는지 */
 .sa-rec{margin:-2px 0 8px;padding:6px 10px;border-radius:7px;font-size:12.5px;line-height:1.55}
 .sa-rec.sa-rec-ok{background:#eefaf1;border:1px solid #bfe5c9;color:#1d5b33}
@@ -5266,7 +5272,7 @@ async function saveEditing(){
 // 돌려주는 값: {map 함께 저장할 칸, note 안내, undo 되돌리기}
 function syncDoneJung(j,before,srvPost){
   // 지금 재고에 들어가 있는 출고: 서버 기록 → 이 화면의 기록 → (예전 정산서) 저장 전 내용
-  const oldP=srvPost||postingLoad(j.재고반영)||(before?jungPosting(before):null);
+  const oldP=srvPost||postingLoad(j.재고반영)||(before?jungPosting(before,true):null);
   const newP=jungPosting(j);
   let map={}, months=[], undoStock=()=>{}, undoRes=()=>{};
   if(oldP){ ({map,months,undo:undoStock}=postingApply(oldP,newP)); j.재고반영=postingSave(newP); }
@@ -7356,14 +7362,18 @@ async function createJungFromBasic(){
 //  · 완료한 정산서를 고쳐 저장하면 → 적어 둔 출고와 고친 수량의 차이만큼만 재고를 맞추고 결산서 금액도 고칩니다.
 //  · 정산취소하면 → 적어 둔 출고를 그대로 되돌리고 연결된 결산서를 지웁니다 (그사이 수량·발인일을 고쳤어도 정확히).
 // 이 기능 전에 완료한 정산서는 적어 둔 것이 없으므로 예전처럼 정산서 수량·발인일로 찾습니다.
-function jungPosting(j){
+// 정산서가 재고에 반영할 수량 — 품목별 최종 주문량(주문 + 추가 − 반품). 반품이 더 많으면 마이너스라 그만큼 재고가 늘어납니다
+// (예전에는 마이너스인 줄을 빼고 셌습니다. 금액은 깎이는데 돌려받은 물품이 재고에 들어가지 않았습니다)
+// old: 재고에 무엇을 반영했는지 적어 두지 않은 예전 정산서 — 그때 반영한 대로 0보다 큰 줄만 셉니다 (되돌릴 때 어긋나지 않게)
+function jungPosting(j,old){
   const ym=ymOfDate(j&&j.날짜), d=+String(j&&j.날짜||'').slice(8,10);
   const items={};
   ((j&&j.items)||[]).forEach(it=>{
     if(!it||!it.품명) return;
     const f=(+it.주문량||0)+(+it.추가||0)-(+it.반품||0);
-    if(f>0) items[it.품명]=(items[it.품명]||0)+f;          // 같은 품목이 여러 줄이면 합칩니다
+    if(old?f>0:f) items[it.품명]=(items[it.품명]||0)+f;          // 같은 품목이 여러 줄이면 합칩니다
   });
+  Object.keys(items).forEach(k=>{ if(!items[k]) delete items[k]; });
   return {ym,d,items};
 }
 function postingSave(pt){ return {ym:pt.ym, d:pt.d, 목록:Object.entries(pt.items).map(([품명,수량])=>({품명,수량}))}; }
@@ -7507,7 +7517,7 @@ async function 정산취소(){
   results=results.filter(r=>!removedIds.includes(String(r.id)));
 
   // 2. 재고관리장 수량 원복 — 정산완료 때 반영한 출고를 그대로 되돌립니다 (서버 기록 → 이 화면 기록 → 예전 정산서는 지금 수량)
-  const post=postingLoad(sv&&sv.재고반영)||postingLoad(j.재고반영)||jungPosting(j);
+  const post=postingLoad(sv&&sv.재고반영)||postingLoad(j.재고반영)||jungPosting(j,true);
   const ap=postingApply(post,null);
 
   // 3. 정산서 상태 → 진행중
@@ -8801,7 +8811,8 @@ function renderStock(){
     +'</div>'
     +'<span class="sa-hl" title="창고에서 센 수량을 넣으십시오 (분향실·매장 비치분은 빼고). 다 넣은 뒤 [기록]을 누르십시오">실제 재고</span><span class="sa-hrec" style="color:#fff">(창고)</span>'
     +(_recOk?`<span class="sa-hrec">${esc(saWhenShort(_rec.일시))} 기록</span>`:'')
-    +'</th><th class="sa-h" title="창고 실제 재고 − (현재재고 − 분향실·매장 비치)">차이</th></tr>';
+    +'</th><th class="sa-h sa-hdiff" title="창고 실제 재고 − (현재재고 − 분향실·매장 비치)">차이'
+    +'<span class="sa-lg"><span class="sa-plus"><b>+</b>면 실제재고가<br>장부재고보다 많음</span><span class="sa-minus"><b>−</b>면 실제재고가<br>장부재고보다 적음</span></span></th></tr>';
   applyStockDays();
   document.getElementById('stockHead').innerHTML=th;
 
@@ -8841,6 +8852,7 @@ function renderStock(){
       const v=+p[d]||0;outSum+=v;
       dayTds+=dayCellHtml(v,_dayIdx.get(d+'|'+_cn),d);
     }
+    Object.keys(p).forEach(k=>{ if(!isNaN(k)&&+k>days) outSum+=+p[k]||0; });      // 그 달에 없는 날짜에 남은 값도 넣어 월 마감의 장부 재고와 같게 합니다
     const 현재재고=이월-outSum+조정;
         const pk=PACK_UNIT[item.품명];
     let packTd='<td style="color:#ccc;font-size:11px;min-width:80px">-</td>';
@@ -9445,7 +9457,7 @@ function stockLogAdd(map,ym,e){
 let _jungStockSig='';
 function stockRefreshForJungs(){
   const sig=(jungs||[]).filter(j=>j&&j.상태==='완료').map(j=>{
-    const pt=postingLoad(j.재고반영)||jungPosting(j);
+    const pt=postingLoad(j.재고반영)||jungPosting(j,true);
     return [j.id,pt.ym,pt.d,Object.entries(pt.items).map(([n,q])=>n+'='+q).join(','),j.분향실||'',j.고인||'',j.완료일||''].join('/');
   }).sort().join('|');
   if(sig===_jungStockSig) return;
@@ -9457,13 +9469,13 @@ function stockRefreshForJungs(){
 function stockLogDrop(ym,id){ const L=stockData[ym]&&stockData[ym][STOCK_LOG]; if(L&&typeof L==='object') delete L[id]; }
 // 완료한 정산서를 지워도 재고 출고는 남습니다 → 어느 정산서의 출고였는지 내역에 남겨 둡니다
 function keepDeletedJungPosting(j){
-  const pt=postingLoad(j.재고반영)||jungPosting(j);
+  const pt=postingLoad(j.재고반영)||jungPosting(j,true);
   if(!pt||!/^[0-9]{4}-[0-9]{2}$/.test(pt.ym)||!(pt.d>=1&&pt.d<=31)) return;
   const map={}, del={기록자:currentUser?.이름||'',시각:nowISO()};
   const label=`정산서 ${roomHo(j.분향실)} ${j.고인||''}`.replace(/\s+/g,' ').trim();
   Object.entries(pt.items).forEach(([nm,q])=>{
     q=+q||0;
-    if(q) stockLogAdd(map,pt.ym,{d:pt.d,품명:stockCanon(nm),구분:'출고',수량:q,시각:j.완료일||'',기록자:'',메모:label,삭제:del});
+    if(q) stockLogAdd(map,pt.ym,{d:pt.d,품명:stockCanon(nm),구분:q>0?'출고':'입고',수량:Math.abs(q),시각:j.완료일||'',기록자:'',메모:label+(q>0?'':' 반품'),삭제:del});
   });
   stockUpdate(map).catch(e=>console.error('지운 정산서의 출고 내역 저장 오류:',e));
 }
@@ -9474,10 +9486,10 @@ function stockDayEntries(ym){
   // 정산서 출고 — 완료한 정산서가 재고에 반영한 출고 (예전 정산서는 발인일·수량으로)
   (jungs||[]).forEach(j=>{
     if(!j||j.상태!=='완료') return;
-    const pt=postingLoad(j.재고반영)||jungPosting(j);
+    const pt=postingLoad(j.재고반영)||jungPosting(j,true);
     if(!pt||pt.ym!==ym||!(pt.d>=1&&pt.d<=31)) return;
     const label=`정산서 ${roomHo(j.분향실)} ${j.고인||''}`.replace(/\s+/g,' ').trim();
-    Object.entries(pt.items).forEach(([nm,q])=>{ q=+q||0; if(q) put(pt.d,nm,{구분:'출고',수량:q,증감:q,시각:j.완료일||'',내용:label,기록자:'',출처:'정산'}); });
+    Object.entries(pt.items).forEach(([nm,q])=>{ q=+q||0; if(q) put(pt.d,nm,{구분:q>0?'출고':'입고',수량:Math.abs(q),증감:q,시각:j.완료일||'',내용:label+(q>0?'':' 반품'),기록자:'',출처:'정산'}); });
   });
   // [재고량 수정]으로 넣은 입고·출고·설정
   stockLogList(ym).forEach(e=>{
@@ -9879,6 +9891,7 @@ function exportStock(){
     const 이월=+(p['이월']||0), 조정=+(p['조정']||0);
     let out=0,day='';
     for(let d=1;d<=days;d++){const v=+p[d]||0;out+=v;day+=','+v;}
+    Object.keys(p).forEach(k=>{ if(!isNaN(k)&&+k>days) out+=+p[k]||0; });
     const has=p.실사!==undefined&&p.실사!==null&&p.실사!=='';
     const cur=이월-out+조정;
     const par=parOf(it.품명);
@@ -10245,7 +10258,7 @@ const MANUAL=[
 <h4>정산완료하면 저절로 되는 일</h4>
 <ul>
 <li><b>결산서</b>가 1건 만들어집니다<span class="ma-nores"> (결산서 화면은 결산서 권한이 있는 계정만 봅니다)</span>.</li>
-<li><b>재고</b>에서 최종 주문량만큼 <b>발인일 날짜 칸</b>에 출고로 들어갑니다.</li>
+<li><b>재고</b>에서 최종 주문량만큼 <b>발인일 날짜 칸</b>에 출고로 들어갑니다. 반품이 더 많아 최종 주문량이 마이너스인 품목은 그만큼 <b>입고</b>로 들어갑니다.</li>
 <li class="ma-cost">그때의 <b>원가</b>가 정산서에 함께 저장되어 수익률 계산에 쓰입니다.</li>
 </ul>
 <div class="mwarn">⚠️ 결제방식을 잘못 골랐으면 <b>정산취소</b>를 한 뒤 다시 완료하십시오 (다음 장 참고).</div>
@@ -10313,7 +10326,7 @@ const MANUAL=[
 <tr><td>출고합계</td><td>이번 달 날짜 칸을 모두 더한 값</td></tr>
 <tr><td>분향실·매장 비치</td><td>사용 중인 분향실과 매장(잡화 세트·따로 비치)에 놓인 수량 (재고에 포함)</td></tr>
 <tr><td>실제 재고 (창고)</td><td>창고에서 직접 센 수량을 넣는 칸</td></tr>
-<tr><td>차이</td><td>실제 재고 − (현재재고 − 비치). 0이 아니면 장부와 실제가 다릅니다.</td></tr></table>
+<tr><td>차이</td><td>실제 재고 − (현재재고 − 비치). 0이 아니면 장부와 실제가 다릅니다. <b style="color:#217a3c">+</b>면 실제재고가 장부재고보다 많고, <b style="color:#c0392b">−</b>면 실제재고가 장부재고보다 적은 것입니다. 예) 장부 100개인데 세어 보니 95개이면 <b style="color:#c0392b">−5</b></td></tr></table>
 <div class="mtip">💡 날짜 칸이 많아 보기 불편하면 <b>일별 출고 숨기기</b>에 체크하십시오. 휴대폰에서는 처음에 숨겨져 있고, 체크를 끄면 보입니다.</div>
 <div class="mwarn">⚠️ 새 달을 열었는데 <b>「○월을 아직 마감하지 않아 이월량이 비어 있습니다」</b>가 보이면, 옆의 <span class="mb">○월 마감하기</span>를 눌러 지난달을 먼저 마감하십시오. 이월량이 비어 있으면 현재재고가 실제보다 적게 나옵니다.</div>
 <div class="mnote">물품등록에서 지웠거나 이름을 바꾼 품목에 재고가 남아 있으면 <b>물품등록에 없음</b> 구분으로 따로 보입니다.</div>
@@ -10384,6 +10397,7 @@ const MANUAL=[
 <li><span class="mb">✅ 마감하고 다음 달로 이월</span>을 누릅니다. 차이만큼 조정되고 실사 수량이 다음 달 이월량이 됩니다.</li>
 </ol>
 <ul>
+<li><b>마감하는 날 아직 진행중인 정산서가 있으면</b>, 추가 주문으로 이미 나간 물품은 정산완료할 때까지 장부에 출고로 잡히지 않습니다. 그 수량을 실사 수량에 더해 넣으십시오. 더하지 않으면 다음 달에 정산완료할 때 한 번 더 빠집니다.</li>
 <li>마감 창은 <b>열 때 고른 달</b>을 마감합니다. 창을 띄운 채 뒤 화면에서 다른 달을 봐도 바뀌지 않습니다 (창 위쪽에 「○월 → ○월 이월」이 적혀 있습니다).</li>
 <li>창을 띄워 둔 사이 정산완료나 입고가 있으면 장부 재고가 바로 바뀝니다. 넣던 실사 수량은 그대로입니다.</li>
 <li>다음 달에 이미 이월량이 들어 있으면 몇 개 품목이 새 값으로 바뀌는지 알려 주고 묻습니다.</li>
