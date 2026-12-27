@@ -191,6 +191,9 @@ body{font-family:'Malgun Gothic',sans-serif;background:#eef2f7;font-size:13px;co
 .rd-tbl{width:100%;border-collapse:collapse;font-size:14px}
 /* ── 사용법 ── */
 #manualModal{z-index:3600}
+#expEditModal .fg{min-width:0}
+#expEditModal .fg input,#expEditModal .fg select{width:100%;min-width:0;box-sizing:border-box}
+#netBar{position:fixed;left:12px;right:12px;bottom:14px;margin:0 auto;width:fit-content;z-index:9000;background:#c0392b;color:#fff;font-size:13px;line-height:1.5;padding:9px 16px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.28)}
 .man-modal{max-width:1100px;width:97%;height:90vh;display:flex;flex-direction:column;padding:14px 16px!important;margin-top:4vh!important}
 .man-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid #e0eaf5}
 .man-head h3{margin:0}
@@ -711,7 +714,7 @@ body.login #mobileNav{display:none!important}
     font-size:12px;font-weight:700;color:#1b3a5c;cursor:pointer;font-family:inherit;line-height:1.35}
   .ms-btn b{display:block;font-size:20px;font-weight:400;margin-bottom:4px}
 
-  #editOverlay{left:0!important;padding:8px!important;top:0!important}
+  #editOverlay{left:0!important;padding:8px!important;top:var(--mnh,86px)!important}   /* 위쪽 메뉴 높이만큼 내립니다 (제목·발인일이 가려지지 않게) */
   input,select,textarea{font-size:16px!important}
   .fg input,.fg select{padding:8px 9px}
   .btn{padding:9px 13px;font-size:14px;min-height:38px}
@@ -766,6 +769,12 @@ body.login #mobileNav{display:none!important}
   .ex-main{min-width:800px}
   .ex-use button{padding:5px 7px;white-space:nowrap}
   .extbl select{max-width:94px}
+  /* 재고량 수정 창 — 물품은 한 줄 전체, 그 아래 수량·방식·삭제 (예전에는 방식 칸이 화면 밖으로 잘렸습니다) */
+  .se-row{flex-wrap:wrap}
+  .se-row>div:first-child{flex:1 1 100%!important}
+  .se-row>div:nth-child(2) input{width:110px!important}
+  .se-row>div:nth-child(3){flex:1 1 auto}
+  .se-row>div:nth-child(3) select{width:100%!important}
   .ex-tile{flex:1 1 44%}
   .ex-tile .vl{font-size:15px}
   #exFile+.btn,.card-title .btn{margin-top:3px}
@@ -1288,6 +1297,7 @@ body.login #mobileNav{display:none!important}
         <tbody id="wageBody"></tbody>
       </table>
       </div>
+      <div id="wageHist" style="display:none;font-size:11.5px;color:#6b4c00;margin-top:8px;line-height:1.7"></div>
     </div>
     <!-- 공제 설정: 4대보험 + 근로소득세 -->
     <div style="background:#f8faff;border:1px solid #d0dff0;border-radius:8px;padding:10px 14px;margin-bottom:10px">
@@ -1544,8 +1554,8 @@ body.login #mobileNav{display:none!important}
       <button class="btn btn-gray btn-sm" onclick="clearCloseCount()">실사 입력 비우기</button>
       <span id="scDiffSum" style="font-size:12px;font-weight:700;align-self:center;margin-left:auto"></span>
     </div>
-    <div style="max-height:48vh;overflow:auto;border:1px solid #d0dff0;border-radius:6px">
-      <table class="dtbl" style="width:100%">
+    <div id="scWrap" style="max-height:48vh;overflow:auto;border:1px solid #d0dff0;border-radius:6px">
+      <table class="dtbl" style="width:100%;min-width:600px">
         <thead><tr>
           <th style="min-width:150px">품명</th>
           <th style="width:92px">장부 재고</th>
@@ -1744,8 +1754,9 @@ body.login #mobileNav{display:none!important}
     <h3>+ 근무 추가</h3>
     <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0">
       <div class="fg"><label>이름</label>
-        <input type="text" id="alba-name" placeholder="아르바이트 이름" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:4px;font-family:inherit">
+        <input type="text" id="alba-name" list="albaNameList" autocomplete="off" placeholder="아르바이트 이름" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:4px;font-family:inherit">
       </div>
+      <datalist id="albaNameList"></datalist>
       <div class="fg"><label>날짜</label>
         <input type="date" id="alba-date" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:4px;font-family:inherit">
       </div>
@@ -1774,7 +1785,7 @@ body.login #mobileNav{display:none!important}
   <div class="modal" style="max-width:560px;width:96%">
     <h3 id="eeTitle">지출 입력</h3>
     <div class="frow" style="gap:8px;flex-wrap:wrap">
-      <div class="fg" style="flex:0 0 118px"><label>날짜</label><input type="date" id="ee-날짜"></div>
+      <div class="fg" style="flex:0 0 130px"><label>날짜</label><input type="date" id="ee-날짜"></div>
       <div class="fg" style="flex:1 1 150px"><label>거래처·가맹점</label><input type="text" id="ee-거래처" lang="ko"></div>
       <div class="fg" style="flex:0 0 124px"><label>사업자번호</label><input type="text" id="ee-사업자" placeholder="000-00-00000"></div>
     </div>
@@ -1788,12 +1799,13 @@ body.login #mobileNav{display:none!important}
       합계만 넣으면 공급가액·부가세를 10%로 나눠 채웁니다. 면세품이 섞였으면 직접 고치십시오.
     </div>
     <div class="frow" style="gap:8px;flex-wrap:wrap">
-      <div class="fg" style="flex:0 0 100px"><label>용도</label>
+      <div class="fg" style="flex:0 0 92px"><label>용도</label>
         <select id="ee-용도" onchange="eeAcc()"><option value="">확인필요</option><option value="사업">사업용</option><option value="개인">개인</option></select></div>
-      <div class="fg" style="flex:0 0 130px"><label>계정과목</label><select id="ee-계정" onchange="eeAcc()"></select></div>
-      <div class="fg" style="flex:0 0 118px"><label>부가세 공제</label>
+      <div class="fg" style="flex:0 0 116px"><label>계정과목</label><select id="ee-계정" onchange="eeAcc()"></select></div>
+      <div class="fg" style="flex:0 0 84px"><label>부가세 공제</label>
         <select id="ee-공제"><option value="1">공제</option><option value="0">불공제</option></select></div>
-      <div class="fg" style="flex:1 1 110px"><label>결제수단</label>
+      <div class="fg" style="flex:0 0 104px"><label>증빙</label><select id="ee-증빙" onchange="eeProof()"></select></div>
+      <div class="fg" style="flex:1 1 86px"><label>결제수단</label>
         <select id="ee-수단"><option>계좌이체</option><option>현금</option><option>카드</option><option>기타</option></select></div>
     </div>
     <div id="eeHint" style="font-size:11px;color:#1f6b9a;background:#eef6fc;border-radius:5px;padding:6px 8px;margin-bottom:8px"></div>
@@ -1991,7 +2003,7 @@ body.login #mobileNav{display:none!important}
       </div>
       <div id="bizRecoAlert" style="display:none;font-size:11px;padding:7px 11px;border-radius:6px;margin-bottom:7px"></div>
       <div style="overflow:auto;border:1px solid #d0dff0;border-radius:6px">
-        <table class="dtbl" style="width:100%">
+        <table class="dtbl" style="width:100%;min-width:880px">
           <thead><tr>
             <th style="width:62px">월</th>
             <th style="width:112px">결산서 합계</th>
@@ -2101,6 +2113,7 @@ body.login #mobileNav{display:none!important}
       <button class="btn btn-sm" style="background:#5b4a8a;color:#fff" onclick="openRoomPar()">🏠 분향실·매장 비치</button>
       <button class="btn btn-sm" style="background:#8e6f2a;color:#fff" onclick="openStockClose()">📦 월 마감·이월</button>
       <button class="btn btn-success btn-sm" onclick="saveStock()">💾 저장</button>
+      <span id="stockDirtyInfo" style="display:none;font-size:12px;color:#c0392b;font-weight:700;align-self:center"></span>
       <button class="btn btn-info btn-sm" onclick="exportStock()">📥 CSV</button>
       <span id="stockCloseInfo" style="font-size:11px;color:#888;align-self:center">📌 이월량 직접 입력 후 저장</span>
     </div>
@@ -2131,6 +2144,7 @@ body.login #mobileNav{display:none!important}
       </div>
       <button class="btn btn-primary btn-sm" onclick="openPriceEdit(-1)">+ 추가</button>
       <button class="btn btn-success btn-sm" onclick="savePrice()">💾 저장</button>
+      <span id="priceDirty" style="display:none;font-size:12px;color:#c0392b;font-weight:700;align-self:center"></span>
     </div>
     <div class="tbl-wrap">
       <table class="ptbl">
@@ -2294,7 +2308,7 @@ body.login #mobileNav{display:none!important}
       </div>
     </div>
     <div id="seRows" style="display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto;margin-bottom:12px"></div>
-    <button class="btn btn-primary btn-sm" onclick="addSeRow()" style="width:100%;margin-bottom:10px">+ 물품 추가</button>
+    <button class="btn btn-primary btn-sm" onclick="addSeRow()" style="width:100%;margin-bottom:10px;justify-content:center">+ 물품 추가</button>
     <div class="btn-group" style="justify-content:flex-end">
       <button class="btn btn-gray" onclick="closeModal('stockEditModal')">취소</button>
       <button class="btn btn-success" onclick="saveStockEdit()">💾 저장</button>
@@ -2430,6 +2444,11 @@ document.addEventListener('focusin',e=>{
   _uiDlg.prev=e.target; _uiDlgFocus();
 },true);
 window.alert=function(m){ uiAlert(m); };   // 혹시 남은 기본 알림창도 팝업으로
+// 숫자 칸에 커서를 둔 채 화면을 넘기려고 마우스 휠을 돌리면 숫자가 저절로 바뀌는 것을 막습니다 (커서를 빼고 화면만 넘깁니다)
+document.addEventListener('wheel',e=>{
+  const a=document.activeElement;
+  if(a&&a===e.target&&a.tagName==='INPUT'&&a.type==='number'&&!a.hasAttribute('onwheel')) a.blur();
+},{passive:true,capture:true});
 
 // ══ 떠 있는 창 — 모든 창(.overlay)을 끌어서 옮기고, 창을 띄운 채 뒤 화면을 보며(누르고 넘기며) 입력합니다 ══
 //   · 창 맨 위 제목 줄(창 이름)을 끌면 옮겨지고, 그 줄을 두 번 누르면 가운데로 돌아갑니다. 옮긴 자리는 이 컴퓨터에 기억합니다.
@@ -2853,6 +2872,7 @@ function initFirebase(){
     window._fbApp=appM; window._fbDb=dbM;
     window._fbRef=dbM.ref; window._fbSet=dbM.set; window._fbGet=dbM.get;
     window._fbRemove=dbM.remove; window._fbUpdate=dbM.update; window._fbOnValue=dbM.onValue;
+    window._fbTx=dbM.runTransaction;       // 한 정산서를 두 컴퓨터가 같은 순간에 완료하지 못하게 차례를 잡는 데 씁니다
     window._fbIncrement=dbM.increment;     // 재고 수량을 서버에서 더하고 빼는 데 씁니다 (동시에 저장해도 서로 지우지 않음)
     // 로그인 인증 — 이메일/비밀번호 방식만 씁니다 (팝업·리디렉션 기능은 불러오지 않습니다)
     _au=authM; window._au=authM;
@@ -3086,12 +3106,12 @@ function startRealtimeSync(){
   if(!window._fbOnValue)return;
   if(_rtStarted)return;            // 다시 로그인해도 실시간 수신을 겹쳐 걸지 않습니다
   _rtStarted=true;
+  onSync('.info/connected',snap=>{ const v=snap.val(); if(v===true||v===false) netState(v); },true);   // 인터넷 연결 상태
   onSync('jungs',snap=>{
     const data=snap.exists()?snap.val():null;
-    const mine=editingId&&editDirty()?jungs.find(x=>x.id===editingId):null;   // 고치고 아직 저장 안 한 정산서
+    const cur=editingId?jungs.find(x=>x.id===editingId)||null:null, dirty=!!cur&&editDirty();   // 지금 열어 둔 정산서
     jungs=data?Object.entries(data).map(([k,j])=>normalizeJung({...j,id:j.id||k})):[];
-    if(mine){ const i=jungs.findIndex(x=>x.id===mine.id); if(i>=0) jungs[i]=mine; }
-    else if(editingId) markEditBase();      // 고치지 않은 채 열어 둔 정산서는 받은 내용을 기준으로 삼습니다
+    if(cur) syncOpenJung(cur,dirty);        // 고치던 내용은 지키고, 고치지 않은 화면은 받은 내용으로 맞춥니다
     renderJungList();
     stockRefreshForJungs();                 // 정산서 출고가 바뀌었으면 재고표의 일별 내역 표시도 맞춥니다
     if(document.getElementById('page-결산')?.classList.contains('on')) renderResults();   // 결산서의 수익은 정산서 품목으로 계산합니다
@@ -3101,6 +3121,7 @@ function startRealtimeSync(){
     results=data?Object.entries(data).map(([k,r])=>({...r,id:String(r.id||k),날짜:normalizeDate(r.날짜),금액:+r.금액||0})):[];
     renderResults();
     if(typeof buildCharts==='function')buildCharts();
+    bizRefresh();
   });
   // 재고 — 다른 컴퓨터에서 정산을 완료하면 재고관리장에 바로 반영됩니다
   onSync('stockData',snap=>{
@@ -3116,30 +3137,59 @@ function startRealtimeSync(){
       if(!typing){ _stockRenderSkipped=false; renderStock(); }
       else { _stockRenderSkipped=true; saSoftRefresh(); updateSaSummary(); }   // 입력 중인 줄은 건드리지 않습니다
     }
+    scLive();                               // 열려 있는 월 마감 창의 장부 재고도 맞춥니다
+  },true);
+  // 물품등록 — 다른 컴퓨터에서 바꾼 단가·품목을 바로 씁니다 (표에서 입력하는 중이면 손을 뗀 뒤에)
+  onSync('priceDB',snap=>{
+    if(!snap.exists()) return;
+    const rows=priceRows(snap.val()), a=document.activeElement;
+    if(a&&a.closest&&a.closest('#priceBody')){ _pricePending=rows; return; }
+    priceFromServer(rows);
   },true);
   // 월 마감 기록 — 다른 컴퓨터에서 마감하면 이 화면의 '마감 완료'·'마감 뒤 바뀐 품목'도 맞춥니다
   onSync('stockClose',snap=>{
     stockClose=snap.exists()?(snap.val()||{}):{};
     const pg=document.getElementById('page-재고');
     const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#page-재고 .stbl');
-    if(pg&&pg.classList.contains('on')&&!typing&&!document.getElementById('stockCloseModal')?.classList.contains('show')) renderStock();
+    if(pg&&pg.classList.contains('on')&&!typing) renderStock();
+    scLive();
   },true);
   // 알바 근무기록 — 관리자가 승인·취소하면 알바 화면(달력·내 근무시간)에도 바로 반영됩니다
   onSync('albaWorkLog',snap=>{
     albaWorkLog=snap.exists()?normalizeWorkLog(snap.val()):{};
-    syncWorkLogToAlba();
+    syncWorkLogToAlba(); bizRefresh();
     renderMiniCal();
     if(document.getElementById('myWorkModal')?.classList.contains('show')) renderMyWork();
+  },true);
+  // 관리자가 직접 넣은 근무·시급 설정 — 다른 관리자가 바꾼 것을 받습니다
+  onSync('albaData',snap=>{
+    albaData=(snap.exists()?Object.values(snap.val()||{}):[]).filter(r=>r&&typeof r==='object'&&!r.fromLog);
+    syncWorkLogToAlba();
+    bizRefresh();
+  },true);
+  onSync('albaConfig',snap=>{
+    if(!snap.exists()||albaDirty) return;                       // 이 화면에서 고치고 저장하지 않았으면 그대로 둡니다
+    const a=document.activeElement; if(a&&a.closest&&a.closest('#page-알바 input,#page-알바 select')) return;
+    albaCfgLoad(snap.val()); applyAlbaConfig(); renderAlba(); bizRefresh();
   },true);
   // 지출·거래처 — 관리자만 받습니다 (일반 직원은 연말결산 자료를 읽을 수 없습니다)
   if(isAdmin()) onSync('expenses',snap=>{
     const d=snap.exists()?snap.val():null;
     expenses=d?Object.entries(d).map(([k,e])=>normalizeExp({...e,id:e&&e.id||k})):[];
-    const open=document.getElementById('page-경영')?.classList.contains('on');
-    const typing=document.activeElement&&document.activeElement.closest
-      &&document.activeElement.closest('#expEditModal,#impModal,#page-경영 input,#page-경영 select');
-    if(open&&!typing) renderBiz(); else updateExpBadge();
+    updateExpBadge(); bizRefresh();
   });
+  // 연말결산 설정·POS 매출 — 다른 관리자가 바꾼 값을 받습니다 (이 화면에서 방금 고쳐 저장을 기다리는 칸은 그대로 둡니다)
+  if(isAdmin()) onSync('bizConfig',snap=>{
+    if(!snap.exists()||_bizTimers.cfg) return;
+    bizConfig=Object.assign({},BIZ_DEFAULT,snap.val());
+    if(!bizTyping()) applyBizConfig();
+    bizRefresh();
+  },true);
+  if(isAdmin()) onSync('posSales',snap=>{
+    const v=snap.exists()?(snap.val()||{}):{};
+    Object.keys(_bizTimers).forEach(k=>{ if(k.startsWith('pos-')&&posSales[k.slice(4)]) v[k.slice(4)]=posSales[k.slice(4)]; });
+    posSales=v; bizRefresh();
+  },true);
   if(isAdmin()) onSync('vendors',snap=>{
     vendors=snap.exists()?(snap.val()||{}):{};
   });
@@ -3219,7 +3269,7 @@ function applyResultPerm(){
   const pg=document.getElementById('page-결산');
   if(!on){
     closeModal('resultModal'); closeModal('chartBigModal');
-    if(pg&&pg.classList.contains('on')){ showPage('관리',ntabOf('관리')); markMobileTab('관리'); }   // 권한이 꺼지면 결산서 화면을 닫습니다
+    if(pg&&pg.classList.contains('on')){ showPage('관리',ntabOf('관리'),{keepEdit:true}); }   // 권한이 꺼지면 결산서 화면을 닫습니다
   } else if(pg&&pg.classList.contains('on')){ renderResults(); buildCharts(); }
 }
 // 관리자가 내 원가 권한·결산서 권한을 바꾸면 다시 로그인하지 않아도 바로 맞춥니다
@@ -3394,21 +3444,25 @@ async function doLogout(){
 // 묻지 않고 바로 로그아웃합니다 (자동 로그아웃, 다른 창에서 로그아웃한 경우)
 function forceLogout(msg,opt){
   const lastId=currentUser?.id||'';
+  if(_myNoteTimer) myNoteSave();             // 쓰던 내 메모는 저장하고 나갑니다
   localStorage.removeItem('hm_user');localStorage.removeItem('hm_expire');localStorage.removeItem('hm_legacy');
-  currentUser=null;
+  currentUser=null; _dataLoaded=false;
   stopRealtimeSync();
+  clearTimeout(netState._t); netShow(false);
   // 다른 창이 이미 로그아웃했거나 다른 계정으로 바뀐 경우에는 그 로그인을 건드리지 않습니다
   if(AUTH&&AUTH.currentUser&&!(opt&&opt.keepAuth)) _au.signOut(AUTH).catch(()=>{});
   _legacyMode=false; _authIssue='';
   expenses=[]; vendors={}; posSales={}; _usersCache={};           // 관리자 전용 자료는 메모리에서도 비웁니다
   schedules={}; myMemos={}; memoScope='shared'; memoBoard=null; _memoBoardBy.shared=null; _memoBoardBy.mine=null;   // 개인 일정·개인메모도 비웁니다
-  bizConfig={과세:'일반',매출기준:'pos',부양:1,연금:0,기타공제:0,세액공제:0};
+  bizConfig={...BIZ_DEFAULT};
   if(_basicTemp){ BASIC.length=0; (_basicSaved||BASIC_DEFAULT).forEach(b=>BASIC.push(b)); _basicTemp=null; _basicSaved=null; updateBasicTempNotes(); }   // '이번만' 목록은 로그아웃하면 버립니다
   const chip=document.getElementById('ubSec'); if(chip) chip.style.display='none';
   hideIdleWarn();
   if(typeof bkBar==='function') bkBar(false);   // 백업 폴더 허용 띠는 로그인한 뒤에 다시 보입니다
   document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
   const eo=document.getElementById('editOverlay'); if(eo) eo.style.display='none';
+  editingId=null; _editBase=null; _editHead=null;
+  clearScreens();
   closeMore&&closeMore();
   document.getElementById('loginScreen').style.display='flex';
   document.getElementById('mainLayout').style.display='none';
@@ -3421,6 +3475,21 @@ function forceLogout(msg,opt){
     showLoginErr(msg);
     setTimeout(()=>document.getElementById('li-pw').focus(),50);
   }
+}
+
+// 로그아웃하면 화면에 그려진 자료를 지우고 첫 화면(마트관리)으로 돌립니다
+// (예전에는 관리자가 연말결산·시간계산을 보다가 로그아웃하면, 다음에 로그인한 직원에게 그 화면이 그대로 보였습니다)
+const PRIVATE_BOXES=['exBody','exTiles','exMonths','exFoot','exCount','bizTodo','bizSummary','bizPL','bizVat','bizTax','bizTaxCfg','bizRecoBody','bizRecoTotal','bizRecoAlert',
+  'albaBody','albaTotals','albaSummary','wageBody','wageHist','resultBody','sumGrid','pfNote','rdBody','rdProfit','cbTiles','cbBody','cbFoot','priceBody','umList','logList','vdBody','impBody','impSummary','mwBody','mwSummary','schWork','schDayList','mmList'];
+function clearScreens(){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-관리'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.toggle('on',t.dataset.pg==='관리'));
+  const al=document.getElementById('tab-알바'); if(al) al.style.background='#e8821a';
+  PRIVATE_BOXES.forEach(id=>{ const e=document.getElementById(id); if(e) e.innerHTML=''; });
+  const nt=document.getElementById('myNote'); if(nt) nt.value='';
+  clearTimeout(_myNoteTimer); _myNoteTimer=null; _myNoteSaved=null; _myNoteShown='';
+  if(chartCombo){ try{ chartCombo.destroy(); }catch(_){} chartCombo=null; }
+  if(chartBig){ try{ chartBig.destroy(); }catch(_){} chartBig=null; }
 }
 
 // ══ 자동 로그아웃 — 1시간 동안 사용하지 않으면 ══
@@ -3473,7 +3542,9 @@ function showIdleWarn(left){
 function hideIdleWarn(){ const el=document.getElementById('idleWarn'); if(el) el.style.display='none'; }
 
 // ── 데이터 로드 ──
+let _dataLoaded=false;       // 서버 자료를 끝까지 읽었는지 — 읽지 못했으면 빈 자료로 백업하지 않습니다
 async function loadAllData(){
+  _dataLoaded=false;
   try{
     if(!DB) await initFirebase();
     document.getElementById('ubSync').style.color='#f39c12';
@@ -3496,7 +3567,7 @@ async function loadAllData(){
           .catch(e=>console.error('재고 키 정리 오류:',e));
       }
     } else stockData={};
-    priceDB  =pData?Object.values(pData):DEF_PRICE;
+    if(pData) priceReplace(pData); else priceDB=DEF_PRICE.map(p=>({...p}));
     albaData =aData?Object.values(aData):[];
     albaWorkLog=wData?normalizeWorkLog(wData):{};
     expenses=eData?Object.entries(eData).map(([k,e])=>normalizeExp({...e,id:e&&e.id||k})):[];
@@ -3509,9 +3580,10 @@ async function loadAllData(){
     updateExpBadge();
     formMeta=mData||{};
     renderMetaBadges();
-    if(cData) albaConfig=Object.assign(albaConfig,cData);
+    albaCfgLoad(cData);
     applyAlbaConfig();
     await loadBasicList();
+    _dataLoaded=true;
     document.getElementById('ubSync').style.color='#52be80';
     renderJungList();renderResults();renderStock();renderPrice();
     if(typeof buildCharts==='function')buildCharts();
@@ -4028,10 +4100,166 @@ async function stockUpdate(map){
   if(!Object.keys(map).length) return;
   await window._fbUpdate(window._fbRef(DB),map);      // 여러 칸을 한 번에, 다른 칸은 건드리지 않고 씁니다
 }
-async function price_save(){
+// ── 저장이 서버에 들어갔는지 확인합니다 ──
+// 'ok' 저장됨 · 'late' 인터넷이 느리거나 끊겨 아직 보내는 중(연결되면 저장됩니다) · Error 저장하지 못함
+// (예전에는 서버의 답을 기다리지 않고 "저장 완료"·"정산 완료"라고 먼저 알려, 저장하지 못한 것을 모르고 지나갈 수 있었습니다)
+let _sending=0;              // 아직 서버의 답을 받지 못한 저장 수
+async function saveAck(pr,what){
+  _sending++; pr.catch(()=>{}).finally(()=>{ _sending--; });
+  let t, late=false; const wait=new Promise(r=>{ t=setTimeout(()=>{ late=true; r('late'); },_netDown?1200:8000); });
+  pr.catch(e=>{ if(late) uiAlert(`⚠️ ${what||'저장'}을 서버에 저장하지 못했습니다: ${e&&e.message||e}\n새로고침(F5)해 지금 상태를 확인한 뒤 다시 하십시오.`); });
+  try{ return await Promise.race([pr.then(()=>'ok'),wait]); }
+  catch(e){ return e instanceof Error?e:new Error(String(e)); }
+  finally{ clearTimeout(t); }
+}
+// 저장 단추를 두 번 눌러도(더블클릭) 한 번만 저장합니다 — 저장하는 동안 다시 누른 것은 무시합니다
+// (예전에는 [재고량 수정]의 저장을 빠르게 두 번 누르면 입고 30이 60으로 들어갔습니다)
+const _onceOn=new Map();
+async function once(key,fn){
+  if(_onceOn.has(key)){ if(Date.now()-_onceOn.get(key)>1200) expToast('⏳ 앞서 누른 것을 아직 저장하는 중입니다. 잠시 기다리십시오.'); return; }
+  _onceOn.set(key,Date.now()); try{ return await fn(); } finally{ _onceOn.delete(key); }
+}
+const LATE_NOTE='\n\n⏳ 인터넷이 느리거나 끊겨 아직 서버에 보내는 중입니다. 연결되면 저장되니 이 창을 닫거나 새로고침하지 마십시오.';
+// ── 한 정산서를 두 컴퓨터에서 같은 순간에 완료·취소·저장하지 못하게 서버에서 차례를 잡습니다 ──
+// 서버의 지금 상태를 보고 저장하기까지의 짧은 사이에 다른 컴퓨터가 끼어들면 결산서와 재고 출고가 두 번 잡힙니다.
+// 차례를 잡으면 푸는 함수를, 인터넷이 끊겨 잡지 못하면 null을 돌려줍니다 (그때는 차례 없이 진행합니다)
+async function jungLock(id){
+  if(!window._fbTx||_netDown) return null;
+  const key='meta/lock_'+id, me=(currentUser?.id||'')+'_'+Math.random().toString(36).slice(2), free=()=>fbRemove(key).catch(()=>{});
+  showSaving(true);
+  try{
+    for(let k=0;k<8;k++){                    // 5초쯤 기다려도 풀리지 않으면 앞사람이 창을 닫은 것으로 보고 이어받습니다
+      let late=false; const tx=window._fbTx(fbRef(key),cur=>cur&&k<7?undefined:me,{applyLocally:false});
+      tx.then(r=>{ if(late&&r&&r.committed) free(); }).catch(()=>{});
+      const r=await withTimeout(tx,8000).catch(e=>{ late=true; throw e; });
+      if(r&&r.committed) return free;
+      await new Promise(r=>setTimeout(r,700));
+    }
+  }catch(e){ console.warn('차례를 잡지 못해 그대로 진행합니다:',e&&e.message); }
+  finally{ showSaving(false); }
+  return null;
+}
+// 저장하지 못했을 때 정산서 내용을 되돌립니다 (was: 고치기 전 사본)
+function jungRestore(j,was){ Object.keys(j).forEach(k=>delete j[k]); Object.assign(j,JSON.parse(JSON.stringify(was))); }
+// ── 인터넷 연결 표시 ── 5초 넘게 끊기면 맨 위 ●를 빨갛게 하고 띠로 알립니다 (예전에는 끊겨도 초록색 그대로였습니다)
+let _netDown=false;
+function netState(on){
+  clearTimeout(netState._t);
+  if(on){ if(_netDown){ netShow(false); expToast('✅ 인터넷에 다시 연결됐습니다.'); } return; }
+  netState._t=setTimeout(()=>{ if(currentUser) netShow(true); },5000);
+}
+function netShow(down){
+  _netDown=down;
+  const el=document.getElementById('ubSync');
+  if(el){ el.style.color=down?'#e74c3c':'#52be80'; el.title=down?'인터넷 연결이 끊겼습니다':'서버에 연결되어 있습니다'; }
+  let bar=document.getElementById('netBar');
+  if(!bar&&down){ bar=document.createElement('div'); bar.id='netBar'; bar.setAttribute('role','alert'); document.body.appendChild(bar);
+    bar.innerHTML='⚠️ <b>인터넷 연결이 끊겼습니다.</b> 지금 넣는 내용은 연결되면 저장됩니다. 이 창을 닫거나 새로고침하지 마십시오.'; }
+  if(bar) bar.style.display=down?'':'none';
+}
+// ══ 물품등록 — 다른 컴퓨터가 바꾼 단가·품목을 바로 받고, 저장할 때는 서버의 지금 목록에 내가 고친 칸만 얹습니다 ══
+// 예전에는 화면이 들고 있던 목록을 통째로 저장해서, 다른 컴퓨터에서 그사이 바꾼 단가나 새로 넣은 품목이 없어졌고
+// 다른 컴퓨터에서 바꾼 단가는 새로고침하기 전까지 이 화면(정산서·재고)에 쓰이지 않았습니다.
+const PRICE_F=['구분','품명','단위','가격','원가'];
+const _priceOrig=new WeakMap();            // 품목 → 서버에서 받은 그대로의 값 (이것과 다르면 '고치고 저장하지 않은 품목')
+let _pricePending=null;                    // 물품등록 표에서 입력하는 동안 미뤄 둔 서버 목록
+function priceRows(v){ return (v?Object.values(v):[]).filter(p=>p&&typeof p==='object'); }
+function priceMark(p){ _priceOrig.set(p,{...p}); return p; }
+function priceSame(a,b,f){ return (f==='가격'||f==='원가')?(+a[f]||0)===(+b[f]||0):String(a[f]??'')===String(b[f]??''); }
+function priceEdited(p){ const o=_priceOrig.get(p); return !!o&&PRICE_F.some(f=>!priceSame(p,o,f)); }
+function priceUnsaved(){ return priceDB.filter(p=>p&&priceEdited(p)); }
+function priceReplace(list){ priceDB=priceRows(list).map(p=>priceMark({...p})); return priceDB; }   // 목록 전체를 새로 받았을 때 (처음 열기·복원)
+// 서버 목록(rows)에 화면에서 고친 칸과 새로 넣은 품목을 얹습니다. 같은 이름이 둘 이상 있어도 순서대로 짝을 맞춥니다
+function priceMerge(rows){
+  const key=(m,nm)=>{ const n=(m.get(nm)||0)+1; m.set(nm,n); return nm+'\u0001'+n; };
+  const c1=new Map(), mine=new Map(), out=[], used=new Set();
+  priceDB.forEach(p=>{ const o=_priceOrig.get(p); if(o) mine.set(key(c1,o.품명),p); });
+  const c2=new Map();
+  rows.forEach(s=>{
+    const p=mine.get(key(c2,s.품명));
+    if(!p){ out.push(priceMark({...s})); return; }
+    used.add(p);
+    const o=_priceOrig.get(p), keep={};
+    PRICE_F.forEach(f=>{ if(!priceSame(p,o,f)) keep[f]=p[f]; });       // 내가 고치고 아직 저장하지 않은 칸
+    Object.keys(p).forEach(k=>{ if(!(k in s)) delete p[k]; });
+    Object.assign(p,s); priceMark(p); Object.assign(p,keep);
+    out.push(p);
+  });
+  priceDB.forEach(p=>{
+    if(used.has(p)) return;
+    if(!_priceOrig.has(p)) out.push(p);                                // 새로 넣고 아직 저장하지 않은 품목
+    else if(priceEdited(p)){ _priceOrig.delete(p); out.push(p); }      // 다른 컴퓨터에서 지웠지만 여기서 고치던 품목은 남깁니다
+  });
+  priceDB=out;
+}
+async function priceWrite(){
   sortPriceDB();
-  const obj={};priceDB.forEach((p,i)=>obj[i]=p);
-  fbSet('priceDB',obj).catch(e=>console.error('물품등록 저장 오류:',e));
+  const obj={}; priceDB.forEach((p,i)=>obj[i]=p);
+  const back=priceDB.map(p=>[p,_priceOrig.get(p)]);
+  priceDB.forEach(priceMark);              // 저장하는 순간 실시간 수신으로 되돌아오므로 먼저 '저장한 값'으로 표시합니다
+  try{ await fbSet('priceDB',obj); }
+  catch(e){ back.forEach(([p,o])=>{ if(o) _priceOrig.set(p,o); else _priceOrig.delete(p); }); throw e; }
+}
+// 서버의 지금 목록을 다시 읽어 내가 고친 것만 얹어 저장합니다
+async function priceCommit(){
+  const srv=priceRows(await fbGet('priceDB'));
+  _pricePending=null;
+  if(srv.length) priceMerge(srv);
+  await priceWrite();
+}
+// 품목 하나를 서버의 지금 목록에서 지웁니다 (고치고 저장하지 않은 다른 칸은 그대로 둡니다)
+async function priceRemove(p){
+  const o=_priceOrig.get(p);
+  if(!o){ priceDB=priceDB.filter(x=>x!==p); if(!(await fbGet('priceDB'))) await priceWrite(); return; }   // 아직 저장하지 않은 품목
+  const srv=priceRows(await fbGet('priceDB'));
+  let i=srv.findIndex(s=>PRICE_F.every(f=>priceSame(s,o,f))); if(i<0) i=srv.findIndex(s=>s.품명===o.품명&&s.구분===o.구분); if(i<0) i=srv.findIndex(s=>s.품명===o.품명);
+  priceDB=priceDB.filter(x=>x!==p);
+  if(i>=0){
+    srv.splice(i,1);
+    const obj={}; srv.forEach((x,k)=>obj[k]=x);
+    await fbSet('priceDB',obj);
+  }
+  _pricePending=null;
+  priceMerge(srv); sortPriceDB();
+}
+// 다른 컴퓨터에서 물품등록이 바뀌었을 때
+function priceFromServer(rows){
+  const sig=()=>stableStr(priceDB.map(p=>PRICE_F.map(f=>p[f]??'')));
+  const before=sig();
+  priceMerge(rows); sortPriceDB();
+  if(sig()!==before) priceApplied();
+  if(document.getElementById('page-원가')?.classList.contains('on')) renderPrice();
+}
+// 단가가 바뀌면 정산서 금액·재고 품목에도 바로 씁니다
+function priceApplied(){
+  renderJungList();
+  const j=editingId&&jungs.find(x=>x.id===editingId);
+  if(j&&editOverlayOpen()&&j.상태!=='완료'){
+    const dirty=editDirty();
+    if(freshPrices(j)){ if(!dirty) markEditBase(); showEditPrices(j); }
+  }
+  const pg=document.getElementById('page-재고'), a=document.activeElement;
+  if(pg&&pg.classList.contains('on')){ if(a&&a.closest&&a.closest('#page-재고 .stbl')) _stockRenderSkipped=true; else renderStock(); }
+}
+// 편집 화면을 다시 그리지 않고 기본물품의 단위·단가·금액 칸만 고칩니다 (입력하던 칸과 커서는 그대로)
+function showEditPrices(j){
+  document.querySelectorAll('#editBody tr.br').forEach(tr=>{
+    const it=(j.items||[])[+tr.dataset.i]; if(!it||it.isAdd) return;
+    const f=(+it.주문량||0)+(+it.추가||0)-(+it.반품||0);
+    tr.cells[2].textContent=it.단위||''; tr.cells[3].textContent=fmt(it.단가); tr.cells[8].textContent=fmt(f*(+it.단가||0));
+  });
+  updTotal();
+}
+// 물품등록 화면을 떠날 때 저장하지 않은 것이 있으면 묻습니다 (이 컴퓨터에만 바뀐 단가로 정산서가 계산되지 않게)
+async function priceLeaveAsk(){
+  if(!currentUser||priceLeaveAsk._on) return;
+  const L=priceUnsaved(); if(!L.length) return;
+  priceLeaveAsk._on=true;
+  try{
+    const names=L.slice(0,6).map(p=>'· '+(p.품명||'')).join('\n')+(L.length>6?`\n· 외 ${L.length-6}개`:'');
+    if(await uiConfirm(`물품등록에서 고치고 저장하지 않은 품목이 ${L.length}개 있습니다.\n\n${names}\n\n저장하시겠습니까?`,{title:'💾 물품등록',ok:'💾 저장',cancel:'저장하지 않음',danger:false})) await savePrice({quiet:true});
+    else { L.forEach(p=>{ const o=_priceOrig.get(p); if(o) Object.assign(p,o); }); priceApplied(); expToast('물품등록에서 고친 내용을 저장하지 않고 되돌렸습니다.'); }
+  }finally{ priceLeaveAsk._on=false; }
 }
 
 
@@ -4124,6 +4352,9 @@ function toggleVMode(){
 
 // ══ 모바일 상단 메뉴 ══
 function isMobile(){ return window.matchMedia('(max-width:860px)').matches; }
+// 정산서 편집 화면이 위쪽 메뉴 바로 아래부터 시작하도록 메뉴 높이를 알려 둡니다
+function fitMobileNav(){ const h=document.getElementById('mobileNav')?.offsetHeight||0; if(h) document.documentElement.style.setProperty('--mnh',h+'px'); }
+window.addEventListener('resize',fitMobileNav);
 function closeDrawer(){ closeMore(); }        // 이전 이름 호환
 
 // 권한에 맞춰 가로 메뉴를 만듭니다
@@ -4145,6 +4376,7 @@ function buildMobileNav(){
   updateSchBadge();
   const u=document.getElementById('mnUser');
   if(u&&currentUser) u.textContent=`${currentUser.이름}(${currentUser.id})`;
+  fitMobileNav();
   markMobileTab(document.querySelector('.page.on')?.id.replace('page-','')||'관리');
 }
 function markMobileTab(name){
@@ -4155,7 +4387,6 @@ function markMobileTab(name){
 function ntabOf(name){ return document.querySelector(`.ntab[data-pg="${name}"]`)||null; }
 function goMobile(name){
   showPage(name, ntabOf(name));
-  markMobileTab(name);
   window.scrollTo(0,0);
 }
 function openMore(){
@@ -4180,13 +4411,20 @@ function openMore(){
 }
 function closeMore(){ document.getElementById('moreSheet')?.classList.remove('on'); }
 
-function showPage(name,btn){
+function showPage(name,btn,opt){
+  if(editOverlayOpen()&&!(opt&&opt.keepEdit)){
+    // 정산서 편집 화면이 위에 덮여 있으면 먼저 닫습니다 (저장하지 않은 내용이 있으면 묻습니다) — 예전에는 메뉴를 눌러도 화면이 그대로였습니다
+    closeEditOverlay().then(()=>{ if(!editOverlayOpen()) showPage(name,btn); });
+    return;
+  }
   if(name==='지출'){            // 지출관리는 연말결산 안의 탭이 됐습니다
     try{ localStorage.setItem('hm_biztab','지출'); }catch(e){}
     if(typeof bizTab!=='undefined') bizTab='지출';
     name='경영'; btn=ntabOf('경영');
   }
   if(name==='결산'&&!canResult()){ name='관리'; btn=ntabOf('관리'); }   // 결산서 권한이 없으면 마트관리로
+  if((name==='경영'||name==='알바')&&!isAdmin()){ name='관리'; btn=ntabOf('관리'); }   // 연말결산·시간계산은 관리자만
+  const wasPrice=name!=='원가'&&document.getElementById('page-원가')?.classList.contains('on');
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
   const pg=document.getElementById('page-'+name);
@@ -4196,7 +4434,7 @@ function showPage(name,btn){
   if(name==='결산'){renderResults();buildCharts();}
   if(name==='원가') renderPrice();
   if(name==='일정'){ renderSchedule(); renderMyNote(); }
-  if(name==='알바'){initAlbaMonth();applyAlbaConfig();renderAlba();}
+  if(name==='알바'){ initAlbaMonth(); if(!albaDirty) applyAlbaConfig(); renderAlba(); }   // 고치고 저장하지 않은 시급은 그대로 둡니다
   if(name==='경영') initBiz();
   // 알바 버튼 색상 (ntab 아닌 별도 버튼)
   const albaBtn=document.getElementById('tab-알바');
@@ -4204,6 +4442,7 @@ function showPage(name,btn){
   const eDate=document.getElementById('e-날짜');
   if(name==='편집'&&eDate&&!eDate.value) eDate.value=todayStr();
   markMobileTab(name);                    // 모바일 가로 메뉴 표시 갱신
+  if(wasPrice) setTimeout(priceLeaveAsk,0);   // 물품등록에서 고치고 저장하지 않은 것이 있으면 묻습니다
 }
 function goTab(name,idx){showPage(name,ntabOf(name)||document.querySelectorAll('.ntab')[idx]);}
 function backToList(){
@@ -4458,9 +4697,9 @@ function renderJungList(){
     } else {
       total=(j.items||[]).reduce((s,it)=>{
         const f=(it.주문량||0)+(it.추가||0)-(it.반품||0);
-        // 기본물품은 priceDB 최신 단가 적용
-        const 단가=it.isAdd?it.단가:(priceDB.find(p=>p.품명===it.품명)?.가격||it.단가||0);
-        return s+f*단가;
+        // 기본물품은 물품등록의 지금 단가 (편집 화면·정산완료와 같은 기준)
+        const db=it.isAdd?null:priceDB.find(p=>p&&p.품명===it.품명);
+        return s+f*(db?(+db.가격||0):(+it.단가||0));
       },0);
     }
     const div=document.createElement('div');
@@ -4508,11 +4747,70 @@ function renderJungList(){
 // 편집: 진행중 상태 → 수량·추가물품 모두 수정 가능
 // 보기: 완료 상태 → 읽기 전용. 수정 버튼 클릭 시에만 편집 활성화
 // 수정 화면에서 고친 내용이 있는지 — 열 때·저장할 때의 내용과 비교합니다
-let _editBase=null;
+let _editBase=null, _editHead=null;        // 품목·수량(정산서 자료)과 위쪽 입력칸(발인일·분향실·고인 등)의 처음 값
+const EDIT_HEAD_IDS=['e-날짜','e-발인시간','e-분향실','e-고인','e-상주','e-연락처'];
+function editHeadVals(){ return JSON.stringify(EDIT_HEAD_IDS.map(id=>{ const v=document.getElementById(id)?.value||''; return id==='e-발인시간'?parseTime(v):v; })); }
+function editOverlayOpen(){ const o=document.getElementById('editOverlay'); return !!(o&&o.style.display&&o.style.display!=='none'); }
 function markEditBase(){ const j=editingId&&jungs.find(x=>x.id===editingId); _editBase=j?JSON.stringify(j):null; }
-function editDirty(){ const j=editingId&&jungs.find(x=>x.id===editingId); return !!(j&&_editBase!==null&&JSON.stringify(j)!==_editBase); }
+function editHeadDirty(){ return editOverlayOpen()&&_editHead!==null&&editHeadVals()!==_editHead; }
+function editDirty(){ const j=editingId&&jungs.find(x=>x.id===editingId); return !!(j&&_editBase!==null&&(JSON.stringify(j)!==_editBase||editHeadDirty())); }
+// 진행중 정산서의 기본물품 단가·단위를 물품등록의 지금 값으로 맞춥니다 (완료한 정산서는 그대로). 바뀌었으면 true
+function freshPrices(j){
+  if(!j||j.상태==='완료') return false;
+  let ch=false;
+  (j.items||[]).forEach(it=>{
+    if(!it||it.isAdd||!it.품명) return;
+    const db=priceDB.find(p=>p&&p.품명===it.품명); if(!db) return;
+    const pr=+db.가격||0, un=String(db.단위||'');
+    if(it.단가!==pr||it.단위!==un){ it.단가=pr; it.단위=un; ch=true; }
+  });
+  return ch;
+}
+function stableStr(o){ return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v); }
+// 정산서를 열어 둔 채 다른 컴퓨터에서 정산서가 바뀌었을 때 — cur: 지금 화면의 정산서, dirty: 고치고 저장 안 한 내용이 있는지
+function syncOpenJung(cur,dirty){
+  const i=jungs.findIndex(x=>x.id===cur.id), open=editOverlayOpen();
+  if(i<0){                                  // 다른 컴퓨터에서 삭제한 정산서
+    if(!open) return;
+    if(dirty){ jungs.push(cur); return; }   // 고치던 내용은 남겨 두고, 저장할 때 다시 묻습니다
+    document.getElementById('editOverlay').style.display='none'; editingId=null; _editBase=null;
+    uiAlert(`다른 컴퓨터에서 이 정산서를 삭제해 편집 화면을 닫았습니다.\n\n📋 ${cur.파일명}`);
+    return;
+  }
+  if(dirty){ jungs[i]=cur; return; }        // 고치고 아직 저장 안 한 정산서는 그대로 둡니다
+  const nu=jungs[i]; freshPrices(nu); markEditBase();
+  if(!open||stableStr(nu)===stableStr(cur)) return;
+  // 받은 내용이 화면과 다르면 화면도 다시 그립니다 (예전에는 화면은 옛 내용, 저장·정산완료는 새 내용으로 처리됐습니다)
+  const doneNow=nu.상태==='완료'&&cur.상태!=='완료', wr=document.getElementById('editTableWrap'), top=wr?wr.scrollTop:0;
+  loadForm(nu, nu.상태==='완료'?(doneNow||_jfReadOnly):false, nu.상태==='완료'&&!doneNow&&!_jfReadOnly);
+  if(wr) wr.scrollTop=top;
+  if(doneNow) expToast('다른 컴퓨터에서 이 정산서를 정산 완료했습니다.');
+}
+// 저장·정산완료 전에 서버의 지금 기록을 봅니다 — 다른 컴퓨터에서 완료·삭제했거나 그사이 고쳐 저장했으면 묻거나 멈춥니다
+//   돌려주는 값: {ok, sv}  (sv: 서버 기록, 읽지 못하면 undefined)
+async function jungServerCheck(j,before,what){
+  showSaving(true);                         // 인터넷이 느리면 몇 초 걸리므로 '저장 중'을 보여 둡니다
+  let sv; try{ sv=await withTimeout(fbGet('jungs/'+j.id),8000); }catch(_){ sv=undefined; } finally{ showSaving(false); }
+  if(sv===undefined) return {ok:true};      // 인터넷이 느리거나 끊겼으면 예전처럼 진행합니다
+  if(sv===null){
+    const ok=await uiConfirm(`다른 컴퓨터에서 이미 삭제한 정산서입니다.\n\n📋 ${j.파일명}\n\n계속하면 이 정산서가 목록에 되살아납니다. ${what}하시겠습니까?`,{ok:what,cancel:'취소'});
+    return {ok,sv:null};
+  }
+  if(j.상태!=='완료'&&sv.상태==='완료'){
+    uiAlert(`다른 컴퓨터에서 이미 정산 완료한 정산서라 ${what}하지 않았습니다.\n결산서와 재고는 한 번만 반영되어 있습니다.\n\n화면을 완료된 내용으로 바꿨습니다. 고칠 것이 있으면 [✏️ 수정]을 누르십시오.`);
+    const i=jungs.findIndex(x=>x.id===j.id); if(i>=0){ jungs[i]=normalizeJung({...sv,id:j.id}); if(editingId===j.id){ loadForm(jungs[i],true); markEditBase(); } }
+    renderJungList();
+    return {ok:false,sv};
+  }
+  if(before&&String(sv.수정일||'')!==String(before.수정일||'')&&(sv.수정자id||sv.수정자)){
+    const ok=await uiConfirm(`이 정산서를 고치는 동안 다른 컴퓨터에서 ${sv.수정자||sv.수정자id} 님이 먼저 고쳐 저장했습니다. (${localDateTimeOf(sv.수정일)})\n\n지금 화면의 내용으로 ${what}하면 그 내용은 없어집니다. 계속하시겠습니까?\n\n[취소]를 누른 뒤 목록으로 돌아가 [저장하지 않고 돌아가기]를 고르고 다시 열면 그 내용이 보입니다.`,{ok:`이 화면 내용으로 ${what}`,cancel:'취소'});
+    return {ok,sv};
+  }
+  return {ok:true,sv};
+}
 function openEdit(id){
   const j=jungs.find(x=>x.id===id);if(!j)return;
+  fitMobileNav();
   if(editingId!==id) jFilter=null;          // 다른 정산서를 열면 자동필터를 풉니다
   if(j.상태==='완료'){openView(id);return;}
   editingId=id;
@@ -4522,6 +4820,7 @@ function openEdit(id){
 }
 function openView(id){
   const j=jungs.find(x=>x.id===id);if(!j)return;
+  fitMobileNav();
   if(editingId!==id) jFilter=null;
   editingId=id;
   document.getElementById('editOverlay').style.display='flex';
@@ -4547,9 +4846,10 @@ function loadForm(j,readOnly,forceEdit=false){
   document.getElementById('e-상주').value=j.상주||'';
   document.getElementById('e-연락처').value=j.연락처||'';
   document.getElementById('e-인원수').value=j.인원수;
-  ['e-날짜','e-분향실','e-고인','e-상주','e-연락처','e-인원수'].forEach(id=>{
+  ['e-날짜','e-발인시간','e-분향실','e-고인','e-상주','e-연락처','e-인원수'].forEach(id=>{
     document.getElementById(id).disabled=readOnly;
   });
+  _editHead=editHeadVals();
   document.getElementById('edit-stamp').style.display=j.상태==='완료'?'':'none';
   document.getElementById('edit-pay').textContent=j.결제?'/ '+j.결제+' 완료!':'';
 
@@ -4572,18 +4872,9 @@ function buildTable(j,readOnly){
   const items=j.items||[];
   const opts=priceDB.map(p=>`<option value="${esc(p.품명)}" data-u="${esc(p.단위)}" data-p="${+p.가격||0}">${esc(p.품명)}</option>`).join('');
   let bNo=1,aNo=BASIC.length+1;
-  const isDone=j.상태==='완료';
+  freshPrices(j);        // 진행중 정산서는 물품등록의 지금 단가로, 완료한 정산서는 저장된 단가 그대로
   items.forEach((item,idx)=>{
     const isA=item.isAdd||false;
-    // ★ 진행중 정산서: priceDB에서 최신 단가 실시간 적용
-    // ★ 완료 정산서: 저장된 단가 그대로 유지
-    if(!isDone&&!isA){
-      const dbItem=priceDB.find(p=>p.품명===item.품명);
-      if(dbItem){
-        item.단가=dbItem.가격;
-        item.단위=dbItem.단위;
-      }
-    }
     const f=(item.주문량||0)+(item.추가||0)-(item.반품||0);
     const g=f*(item.단가||0);
     if(isA&&!item.품명&&readOnly) return;
@@ -4920,52 +5211,66 @@ async function closeEditOverlay(){
 let _saveBusy=false;
 async function saveEditing(){
   if(!editingId||_saveBusy)return false;
-  const j=jungs.find(x=>x.id===editingId);if(!j)return false;
+  let j=jungs.find(x=>x.id===editingId);
+  if(!j){ uiAlert('이 정산서를 찾지 못했습니다. 다른 컴퓨터에서 삭제했을 수 있습니다.\n목록으로 돌아가 다시 확인하십시오.'); return false; }
   const v=id=>(document.getElementById(id).value||'').trim();
   if(!v('e-분향실')||!v('e-고인')||!v('e-날짜')){ uiAlert('분향실·고인·발인일은 비워 둘 수 없습니다.'); return false; }
   const before=_editBase?JSON.parse(_editBase):null;     // 마지막으로 저장한 내용 (완료한 정산서의 재고·결산서를 맞출 때 씁니다)
-  // 완료한 정산서는 서버의 지금 기록을 먼저 봅니다 — 다른 컴퓨터에서 고쳤거나 정산취소했을 수 있습니다
-  let srvPost=null;
-  if(j.상태==='완료'){
-    _saveBusy=true;
-    let sv;
-    try{ sv=await withTimeout(fbGet('jungs/'+j.id),8000); }catch(_){ sv=undefined; }
-    finally{ _saveBusy=false; }
-    if(sv&&sv.상태&&sv.상태!=='완료'){ uiAlert('다른 컴퓨터에서 이미 정산취소한 정산서라 저장하지 않았습니다.\n목록으로 돌아가 정산서를 다시 여십시오.'); return false; }
-    if(sv) srvPost=postingLoad(sv.재고반영);
-  }
-  j.날짜=document.getElementById('e-날짜').value;
-  j.분향실=document.getElementById('e-분향실').value;
-  j.고인=document.getElementById('e-고인').value;
-  j.상주=document.getElementById('e-상주').value;
-  j.연락처=document.getElementById('e-연락처').value;
-  j.발인시간=parseTime(document.getElementById('e-발인시간').value);
-  const mm=(j.날짜||'').slice(5,7),dd=(j.날짜||'').slice(8,10);
-  j.파일명=`최종정산서(${j.인원수})-${j.분향실}-${j.고인}-${mm}${dd}`;
-  j.수정자=currentUser?.이름||'';
-  j.수정자id=currentUser?.id||'';
-  j.수정일=nowISO();
-  const doneNote=j.상태==='완료'?syncDoneJung(j,before,srvPost):'';   // 완료한 정산서면 재고 출고·결산서도 함께 맞춥니다
-  if(j.상태==='완료'&&j.원가기록){ const cs=jungCostSnapshot(j,true); if(cs) j.원가기록=cs; }   // 새로 넣은 품목의 원가만 채웁니다
-  markEditBase();
+  _saveBusy=true; let free=null;
+  try{
+    if(j.상태==='완료') free=await jungLock(j.id);        // 완료한 정산서는 재고·결산서도 함께 고치므로 차례를 잡습니다
+    // 서버의 지금 기록을 먼저 봅니다 — 다른 컴퓨터에서 완료·정산취소·삭제했거나 그사이 고쳐 저장했을 수 있습니다
+    let srvPost=null;
+    const ck=await jungServerCheck(j,before,'저장');
+    if(!ck.ok) return false;
+    if(j.상태==='완료'&&ck.sv){
+      if(ck.sv.상태&&ck.sv.상태!=='완료'){ uiAlert('다른 컴퓨터에서 이미 정산취소한 정산서라 저장하지 않았습니다.\n목록으로 돌아가 정산서를 다시 여십시오.'); return false; }
+      srvPost=postingLoad(ck.sv.재고반영);
+    }
+    if(editingId!==j.id) return false;                   // 기다리는 사이 다른 정산서를 열었으면 그만둡니다
+    j=jungs.find(x=>x.id===j.id)||j;
+    const was=JSON.parse(JSON.stringify(j));             // 저장하지 못하면 되돌릴 내용 (고친 수량은 그대로 남습니다)
+    freshPrices(j);
+    j.날짜=document.getElementById('e-날짜').value;
+    j.분향실=document.getElementById('e-분향실').value;
+    j.고인=document.getElementById('e-고인').value;
+    j.상주=document.getElementById('e-상주').value;
+    j.연락처=document.getElementById('e-연락처').value;
+    j.발인시간=parseTime(document.getElementById('e-발인시간').value);
+    const mm=(j.날짜||'').slice(5,7),dd=(j.날짜||'').slice(8,10);
+    j.파일명=`최종정산서(${j.인원수})-${j.분향실}-${j.고인}-${mm}${dd}`;
+    j.수정자=currentUser?.이름||'';
+    j.수정자id=currentUser?.id||'';
+    j.수정일=nowISO();
+    const dn=j.상태==='완료'?syncDoneJung(j,before,srvPost):null;   // 완료한 정산서면 재고 출고·결산서도 함께 맞춥니다
+    if(j.상태==='완료'&&j.원가기록){ const cs=jungCostSnapshot(j,true); if(cs) j.원가기록=cs; }   // 새로 넣은 품목의 원가만 채웁니다
 
-  // 저장을 먼저 시작하고 화면을 갱신합니다
-  fbSet('jungs/'+j.id,j).then(()=>addLog(currentUser?.이름||'','정산서저장',j.파일명))
-    .catch(e=>{ console.error('저장 오류:',e); uiAlert('⚠️ 저장 중 오류가 생겼습니다: '+e.message); });
-  try{ renderJungList(); }catch(e){ console.error('목록 갱신 오류:',e); }
-  uiAlert(`✅ 저장 완료!\n\n📋 ${j.파일명}\n정산액: ${fmt(calcTotal(j.items))}원\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`+doneNote);
-  return true;
+    // 정산서(완료한 것이면 재고·결산서까지)를 한 번에 저장하고, 서버에 들어간 것을 확인한 뒤 알립니다
+    const st=await saveAck(stockUpdate({['jungs/'+j.id]:j,...(dn?dn.map:{})}),'정산서');
+    if(st instanceof Error){
+      console.error('저장 오류:',st);
+      if(dn) dn.undo(); jungRestore(j,was);
+      try{ renderJungList(); if(dn){ renderResults(); if(document.getElementById('page-재고')?.classList.contains('on')) renderStock(); } }catch(e){ console.error(e); }
+      uiAlert(`⚠️ 저장하지 못했습니다: ${st.message}\n\n고친 내용은 화면에 그대로 있습니다. 인터넷 연결을 확인한 뒤 다시 [💾 저장]을 누르십시오.`);
+      return false;
+    }
+    if(editingId===j.id){ markEditBase(); _editHead=editHeadVals(); }
+    addLog(currentUser?.이름||'','정산서저장',j.파일명);
+    if(dn){ if(dn.nStock) touchMeta('stock'); if(dn.rChanged) touchMeta('results'); }
+    try{ renderJungList(); }catch(e){ console.error('목록 갱신 오류:',e); }
+    uiAlert(`✅ 저장 완료!\n\n📋 ${j.파일명}\n정산액: ${fmt(calcTotal(j.items))}원\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`+(dn?dn.note:'')+(st==='late'?LATE_NOTE:''));
+    return true;
+  }finally{ _saveBusy=false; if(free) free(); }
 }
 // 완료한 정산서를 고쳐 저장할 때 — 재고 출고는 차이만큼만 맞추고, 연결된 결산서의 금액·발인일 등도 고칩니다
+// 돌려주는 값: {map 함께 저장할 칸, note 안내, undo 되돌리기}
 function syncDoneJung(j,before,srvPost){
   // 지금 재고에 들어가 있는 출고: 서버 기록 → 이 화면의 기록 → (예전 정산서) 저장 전 내용
   const oldP=srvPost||postingLoad(j.재고반영)||(before?jungPosting(before):null);
   const newP=jungPosting(j);
-  let map={}, months=[];
-  if(oldP){ ({map,months}=postingApply(oldP,newP)); j.재고반영=postingSave(newP); }
+  let map={}, months=[], undoStock=()=>{}, undoRes=()=>{};
+  if(oldP){ ({map,months,undo:undoStock}=postingApply(oldP,newP)); j.재고반영=postingSave(newP); }
   const nStock=Object.keys(map).length;
-  if(nStock) stockUpdate(map).then(()=>touchMeta('stock'))
-    .catch(e=>{ console.error('완료 정산서 재고 반영:',e); uiAlert('⚠️ 재고 반영 중 오류가 생겼습니다: '+e.message+'\n재고관리장을 확인하십시오.'); });
   if(nStock&&document.getElementById('page-재고')?.classList.contains('on')) renderStock();
   // 결산서 — 연결된 것, 없으면 저장 전 발인일·분향실·고인으로 찾습니다 (예전 정산서)
   let r=j.결산id?results.find(x=>String(x.id)===String(j.결산id)):null;
@@ -4976,16 +5281,18 @@ function syncDoneJung(j,before,srvPost){
     const upd={분향실:j.분향실,고인:j.고인,날짜:j.날짜,금액:calcTotal(j.items),인원수:j.인원수,상주:j.상주||'',연락처:j.연락처||''};
     rChanged=Object.keys(upd).some(k=>String(r[k]??'')!==String(upd[k]??''));
     if(rChanged){
+      const rw={...r}; undoRes=()=>{ Object.keys(r).forEach(k=>delete r[k]); Object.assign(r,rw); };
       Object.assign(r,upd);
-      fbSet('results/'+r.id,r).then(()=>touchMeta('results')).catch(e=>{ console.error('결산서 반영:',e); uiAlert('⚠️ 결산서 반영 중 오류가 생겼습니다: '+e.message); });
+      map={...map,['results/'+r.id]:r};
       try{ renderResults(); if(typeof buildCharts==='function') buildCharts(); }catch(e){ console.error(e); }
     }
   }
   const what=[nStock?'재고 출고':'',rChanged?'결산서':''].filter(Boolean).join('와 ');
-  return (what?`\n\n완료된 정산서라 ${what}도 고친 내용에 맞췄습니다.`:'')
+  const note=(what?`\n\n완료된 정산서라 ${what}도 고친 내용에 맞췄습니다.`:'')
     +(!oldP?'\n※ 이 정산서는 재고에 무엇이 반영됐는지 알 수 없어 재고는 맞추지 않았습니다. 재고관리장을 확인하십시오.':'')
     +(!r&&j.결산id?'\n(연결된 결산서가 지워져 있어 결산서는 고치지 않았습니다)':'')
     +closedMonthNote(months);
+  return {map,note,nStock,rChanged,undo:()=>{ undoStock(); undoRes(); }};
 }
 // ── 메모 ──
 async function openMemo(id){
@@ -4995,7 +5302,7 @@ async function openMemo(id){
   const j=jungs.find(x=>x.id===id)||j0;   // 입력하는 사이 목록이 새로 들어왔으면 새 목록의 그 정산서에 넣습니다
   j.메모=memo.trim();
   renderJungList();
-  fbSet('jungs/'+j.id+'/메모',j.메모).catch(e=>console.error(e));
+  fbSet('jungs/'+j.id+'/메모',j.메모).catch(e=>uiAlert('메모를 저장하지 못했습니다: '+e.message));
 }
 async function delJung(id){
   const dj=jungs.find(x=>x.id===id);
@@ -5007,7 +5314,7 @@ async function delJung(id){
   if(dj&&dj.상태==='완료') keepDeletedJungPosting(dj);   // 남는 재고 출고가 어느 정산서 것인지 일별 내역에 적어 둡니다
   if(editingId===id){editingId=null;document.getElementById('editOverlay').style.display='none';}
   renderJungList();
-  fbRemove('jungs/'+id).catch(()=>{});
+  fbRemove('jungs/'+id).catch(e=>uiAlert('정산서를 삭제하지 못했습니다: '+e.message+'\n새로고침한 뒤 다시 시도하십시오.'));
 }
 
 // ══ 인쇄 ══
@@ -5023,11 +5330,14 @@ function doPrint(){
   const today=new Date();
   const dStr=`${today.getFullYear()}년 ${String(today.getMonth()+1).padStart(2,'0')}월 ${String(today.getDate()).padStart(2,'0')}일`;
   const isDone=j.상태==='완료';
+  freshPrices(j);                           // 진행중 정산서는 화면·목록과 같은 지금 단가로 인쇄합니다
+  // 편집 화면에서 고치고 아직 저장하지 않은 위쪽 칸(분향실·고인 등)도 화면에 보이는 대로 인쇄합니다
+  const ev=id=>(document.getElementById(id)?.value||'').trim();
+  const H=editOverlayOpen()&&!document.getElementById('e-고인').disabled?{분향실:ev('e-분향실')||j.분향실,고인:ev('e-고인')||j.고인,상주:ev('e-상주'),연락처:ev('e-연락처')}:j;
   // 진행중/완료 모두 동일한 형식: 빈 행 제외, 수량 있는 항목만 표시
   const pItems=j.items.filter(it=>{
     const f=(it.주문량||0)+(it.추가||0)-(it.반품||0);
-    if(it.isAdd) return it.품명&&f!==0; // 추가물품: 품명있고 수량있는 것만
-    return f>0; // 기본물품: 수량 있는 것만
+    return !!it.품명&&f!==0;            // 수량 있는 것만 (반품이 더 많아 마이너스인 줄도 넣어야 줄 합계와 총액이 같습니다)
   });
   let no=1,rows='';
   pItems.forEach(it=>{
@@ -5071,13 +5381,13 @@ th{padding:4px 3px;font-size:10.5pt;line-height:1.25;white-space:nowrap}
 <div class="ph2">${dStr}${j.결제?' &nbsp;&nbsp; <span style="background:#333;color:#fff;padding:2px 10px;border-radius:10px;font-size:10pt;font-weight:700">'+esc(j.결제)+'</span>':''}</div>
 <table class="phead" style="margin-bottom:3px">
   <tr>
-    <td class="lbl" style="width:60px">분향실</td><td style="width:140px">${esc(roomHo(j.분향실))}</td>
-    <td class="lbl" style="width:60px">고인</td><td>故 ${esc(j.고인)} 님</td>
+    <td class="lbl" style="width:60px">분향실</td><td style="width:140px">${esc(roomHo(H.분향실))}</td>
+    <td class="lbl" style="width:60px">고인</td><td>故 ${esc(H.고인)} 님</td>
     <td style="text-align:right;font-weight:700;width:80px">혼길마트</td>
   </tr>
   <tr>
-    <td class="lbl" style="width:60px">상주</td><td style="width:140px">${j.상주?esc(j.상주)+' 님':''}</td>
-    <td class="lbl" style="width:60px">연락처</td><td>${esc(j.연락처||'')}</td>
+    <td class="lbl" style="width:60px">상주</td><td style="width:140px">${H.상주?esc(H.상주)+' 님':''}</td>
+    <td class="lbl" style="width:60px">연락처</td><td>${esc(H.연락처||'')}</td>
     <td style="text-align:right;width:80px">742-0077</td>
   </tr>
 </table>
@@ -5157,7 +5467,8 @@ function renderMetaBadges(){
 // ══ 연말결산 ══
 // expenses: [{id,날짜,구분,항목,거래처,공급가액,부가세,증빙}]
 let expenses=[];
-let bizConfig={과세:'일반',매출기준:'pos',부양:1,연금:0,기타공제:0,세액공제:0};
+const BIZ_DEFAULT={과세:'일반',매출기준:'pos',부양:1,연금:0,기타공제:0,세액공제:0};
+let bizConfig={...BIZ_DEFAULT};
 let posSales={};   // {'YYYY-MM':{카드,현금영수증,현금,메모}}
 let bizDirty=false;
 // 계정과목 — vat:true면 부가세 매입세액 공제가 되는 것이 보통입니다.
@@ -5299,11 +5610,21 @@ function jungOfMonth(ym){
 function bizSales(pr){
   return results.filter(r=>inPeriod(r.날짜,pr)).reduce((s,r)=>s+(+r.금액||0),0);
 }
-// 기간 내 인건비(승인된 근무 기준 총급여)
+// 기간 내 인건비 — 승인된 근무와 관리자가 [+ 근무 추가]로 직접 넣은 근무의 총급여 (그 날짜에 쓰던 시급으로)
+// (직접 넣은 근무는 승인 단계가 없어 예전에는 인건비에서 빠졌습니다)
+function laborCounts(r){ return !!r&&(!!r.승인||!r.fromLog); }
 function bizLabor(pr){
-  return albaData.filter(r=>r.승인&&inPeriod(r.날짜,pr))
-    .reduce((s,r)=>s+Math.round(calcHours(r.출근,r.퇴근)*getWageFor(r.이름,r.업무)),0);
+  const live=albaConfig; if(albaDirty&&_albaSaved) albaConfig=_albaSaved;      // 시간계산에서 고치고 아직 저장하지 않은 시급은 쓰지 않습니다
+  try{
+    return albaData.filter(r=>laborCounts(r)&&inPeriod(r.날짜,pr))
+      .reduce((s,r)=>s+Math.round(calcHours(r.출근,r.퇴근)*getWageFor(r.이름,r.업무,r.날짜)),0);
+  }finally{ albaConfig=live; }
 }
+// 지출 한 건이 비용(필요경비)으로 들어가는 금액 = 공급가액 + 비과세 + 공제받지 못하는 부가세
+//  · 일반과세자: 부가세 공제를 끈 건(접대비·승용차 유지비 등)의 부가세는 돌려받지 못하므로 비용에 넣습니다 (소득세법 제33조 제1항 제9호 단서)
+//  · 간이·면세사업자: 매입 부가세를 매출세액에서 빼지 않으므로 모두 비용입니다
+function expVatLost(e,tax){ return (tax||bizConfig.과세||'일반')==='일반'&&e.부가세공제!==false?0:(+e.부가세||0); }
+function expCost(e,tax){ return (+e.공급가액||0)+(+e.비과세||0)+expVatLost(e,tax); }
 function bizExpenses(pr){
   // 사업용으로 정한 건만 경비로 봅니다.
   // '개인'은 물론, 아직 사업·개인을 정하지 않은 건도 빼고 요약 위에 따로 알려 줍니다.
@@ -5315,7 +5636,8 @@ function bizCalc(){
   const cfg=readBizConfig();
   const 결산서합계=bizSales(pr);
   const POS합계=bizPosTotal(pr);
-  const 대사차액 = POS합계 - 결산서합계;
+  // 대사 차액은 POS를 넣은 달만 맞춰 봅니다 (넣지 않은 달까지 빼면 그 달 매출 전체가 차액으로 보입니다)
+  const 대사차액 = bizMonths(pr).reduce((s,ym)=>{ const p=posOf(ym).합계; return p?s+p-jungOfMonth(ym):s; },0);
   // 세무신고는 POS가 기준입니다.
   // 다만 POS를 입력하지 않은 달은 매출이 0으로 잡혀 손익이 왜곡되므로
   // 그 달만 결산서 금액으로 대체하고, 어느 달이 비었는지 따로 알려 줍니다.
@@ -5333,10 +5655,11 @@ function bizCalc(){
   const 매출공급가 = cfg.과세==='일반' ? Math.round(매출총액/1.1) : 매출총액;
   const 매출세액   = 매출총액-매출공급가;
   const exp=bizExpenses(pr);
-  const 매입공급가=exp.filter(e=>e.구분==='매입(상품)').reduce((s,e)=>s+(+e.공급가액||0),0);
+  const 매입공급가=exp.filter(e=>e.구분==='매입(상품)').reduce((s,e)=>s+expCost(e,cfg.과세),0);      // 면세 매입(비과세)도 들어갑니다
   // 부가세는 '공제'로 표시한 건만 더합니다 (접대비·여객운송 등은 경비이지만 공제 대상이 아닙니다)
-  const 매입세액  =exp.reduce((s,e)=>s+((e.부가세공제===false)?0:(+e.부가세||0)),0);
-  const 경비공급가=exp.filter(e=>e.구분!=='매입(상품)').reduce((s,e)=>s+(+e.공급가액||0)+(+e.비과세||0),0);
+  const 매입세액  =cfg.과세==='일반'?exp.reduce((s,e)=>s+((e.부가세공제===false)?0:(+e.부가세||0)),0):0;
+  const 경비공급가=exp.filter(e=>e.구분!=='매입(상품)').reduce((s,e)=>s+expCost(e,cfg.과세),0);
+  const 불공제세액=exp.reduce((s,e)=>s+expVatLost(e,cfg.과세),0);                                    // 매입·경비에 들어간 부가세
   const 인건비=bizLabor(pr);
   const 영업이익=매출공급가-매입공급가-인건비-경비공급가;
   // 종합소득세
@@ -5349,8 +5672,17 @@ function bizCalc(){
   return {pr,cfg,결산서합계,POS합계,usePos,대사차액,미입력월,매출총액,매출공급가,매출세액,매입공급가,매입세액,경비공급가,인건비,
           영업이익,소득공제,과세표준,세율:br.rate,산출세액,결정세액,지방세,
           총부담세액:결정세액+지방세,
-          납부부가세:Math.max(0,매출세액-매입세액)};
+          불공제세액,납부부가세:Math.max(0,매출세액-매입세액),환급부가세:Math.max(0,매입세액-매출세액)};
 }
+// 결산서·근무·지출·POS·설정이 다른 컴퓨터에서 바뀌면 연말결산 화면도 다시 계산합니다 (입력하는 중이면 손을 뗀 뒤에)
+let _bizRenderSkipped=false;
+function bizTyping(){ const a=document.activeElement; return !!(a&&a.closest&&a.closest('#expEditModal,#impModal,#page-경영 input,#page-경영 select,#page-경영 textarea')); }
+function bizRefresh(){
+  if(!isAdmin()||!document.getElementById('page-경영')?.classList.contains('on')) return;
+  if(bizTyping()){ _bizRenderSkipped=true; return; }
+  _bizRenderSkipped=false; renderBiz();
+}
+document.addEventListener('focusout',()=>{ if(_bizRenderSkipped) setTimeout(()=>{ if(_bizRenderSkipped&&!bizTyping()) bizRefresh(); },0); });
 function renderBiz(){
   if(!document.getElementById('bizPL')) return;
   const d=bizCalc();
@@ -5359,14 +5691,14 @@ function renderBiz(){
       <div style="font-size:15px;font-weight:700;color:${c}">${fmt(v)}원</div>
       ${sub?`<div style="font-size:10px;color:#888;margin-top:2px">${sub}</div>`:''}</div>`;
   const 이익률=d.매출공급가?((d.영업이익/d.매출공급가)*100).toFixed(1):'0.0';
+  const 기준=d.usePos?'POS 기준'+(d.미입력월.length?` (${d.미입력월.join('·')}월은 결산서)`:''):'결산서 기준';
   document.getElementById('bizSummary').innerHTML=
-      card('매출액 (공급가액)',d.매출공급가,'#217a3c',
-           d.pr.label+' · '+(d.usePos?'POS 기준':'결산서 기준'))
+      card('매출액 (공급가액)',d.매출공급가,'#217a3c',d.pr.label+' · '+기준)
     + card('매입액',d.매입공급가,'#c0392b')
-    + card('인건비',d.인건비,'#c0392b','승인된 근무 기준')
-    + card('경비',d.경비공급가,'#c0392b')
+    + card('인건비',d.인건비,'#c0392b','승인된 근무 + 직접 넣은 근무')
+    + card('경비',d.경비공급가,'#c0392b',d.불공제세액?`공제 못 받는 부가세 ${fmt(d.불공제세액)}원 포함`:'')
     + card('순이익',d.영업이익,d.영업이익>=0?'#1b3a5c':'#c0392b','이익률 '+이익률+'%')
-    + card('예상 세금',d.총부담세액,'#8e44ad','소득세+지방소득세');
+    + card('예상 세금',d.총부담세액,'#8e44ad','소득세+지방소득세'+(d.pr.from===1&&d.pr.to===12?'':' · 이 기간 소득만으로 계산'));
 
   const row=(l,v,opt={})=>`<tr${opt.bg?` style="background:${opt.bg}"`:''}>
       <td style="text-align:left;padding-left:10px;${opt.b?'font-weight:700':''}">${l}</td>
@@ -5385,10 +5717,10 @@ function renderBiz(){
     ? `<div style="font-size:12px;font-weight:700;color:#1b3a5c;margin-bottom:6px">💳 부가가치세</div>
        <table class="dtbl" style="width:100%"><tbody>
        ${row('매출세액',d.매출세액)}${row('(−) 매입세액',d.매입세액,{c:'#217a3c'})}
-       ${row('납부할 부가세',d.납부부가세,{b:1,bg:'#fff8e7',c:'#8e44ad'})}
+       ${d.환급부가세?row('돌려받을 부가세 (환급)',d.환급부가세,{b:1,bg:'#eefaf3',c:'#217a3c'}):row('납부할 부가세',d.납부부가세,{b:1,bg:'#fff8e7',c:'#8e44ad'})}
        </tbody></table>
        <div style="font-size:11px;color:#888;margin-top:5px">판매가에 부가세가 포함된 것으로 보고 매출액을 1.1로 나눠 환산했습니다.</div>`
-    : `<div style="font-size:11px;color:#888;margin-top:10px">${d.cfg.과세}사업자로 설정되어 매출액을 그대로 공급가액으로 봅니다.</div>`;
+    : `<div style="font-size:11px;color:#888;margin-top:10px">${d.cfg.과세}사업자로 설정되어 매출액을 그대로 공급가액으로 보고, 매입 부가세는 비용에 넣었습니다.</div>`;
 
   document.getElementById('bizTax').innerHTML=
       row('사업소득금액',d.영업이익)
@@ -5414,19 +5746,21 @@ function renderBizTodo(d){
   if(!el) return;
   const inP=expenses.filter(e=>inPeriod(e.날짜,d.pr));
   const 미정=inP.filter(e=>!expUse(e));
-  const pg=inP.filter(e=>isPG(e)&&!e.실판매자&&expUse(e)!=='개인');
-  const 무증빙=inP.filter(e=>expUse(e)==='사업'&&!(e.영수증&&e.영수증.length));
-  const 엇=inP.filter(e=>!!expUse(e)&&!!e.국세청공제&&((e.국세청공제==='공제')!==!!e.부가세공제));
-  if(!inP.length){ el.innerHTML=''; return; }
+  const pg=inP.filter(needSeller);
+  const 무증빙=inP.filter(needProof);
+  const 엇=inP.filter(ntsDiffers);
+  const 미승인=albaData.filter(r=>r.fromLog&&!r.승인&&inPeriod(r.날짜,d.pr)).length;
+  const work=미승인?`<div class="bz-todo"><span>⏳ 승인하지 않은 근무 <b>${미승인}건</b>이 인건비에서 빠져 있습니다.</span><button onclick="showPage('알바',document.getElementById('tab-알바'))">⏱️ 시간계산에서 승인하기</button></div>`:'';
+  if(!inP.length){ el.innerHTML=work; return; }
   if(!미정.length&&!pg.length){
-    el.innerHTML=`<div class="bz-todo ok">✅ ${d.pr.label} 지출 ${inP.length}건의 사업·개인 구분이 모두 끝났습니다.`
+    el.innerHTML=work+`<div class="bz-todo ok">✅ ${d.pr.label} 지출 ${inP.length}건의 사업·개인 구분이 모두 끝났습니다.`
       +(무증빙.length?` <button onclick="goExpFilter('무증빙')">📷 영수증 없음 ${무증빙.length}건</button>`:'')
       +(엇.length?` <button onclick="goExpFilter('엇갈림')">🔀 국세청과 다름 ${엇.length}건</button>`:'')+'</div>';
     return;
   }
   const 미정금액=미정.reduce((s,e)=>s+(+e.공급가액||0)+(+e.비과세||0),0);
-  el.innerHTML='<div class="bz-todo">⚠️ '
-    +(미정.length?`사업·개인을 정하지 않은 <b>${미정.length}건 ${fmt(미정금액)}원</b>이 경비에서 빠져 있습니다. 정리하면 순이익과 세금이 바뀝니다. `:'')
+  el.innerHTML=work+'<div class="bz-todo"><span>⚠️ '
+    +(미정.length?`사업·개인을 정하지 않은 <b>${미정.length}건 ${fmt(미정금액)}원</b>이 경비에서 빠져 있습니다. 정리하면 순이익과 세금이 바뀝니다.`:'확인할 지출이 있습니다.')+'</span>'
     +(미정.length?`<button onclick="goExpFilter('확인')">⬜ 확인필요 ${미정.length}건</button>`:'')
     +(pg.length?`<button onclick="goExpFilter('pg')">⚠️ 실판매자 확인 ${pg.length}건</button>`:'')
     +(무증빙.length?`<button onclick="goExpFilter('무증빙')">📷 영수증 없음 ${무증빙.length}건</button>`:'')
@@ -5464,24 +5798,33 @@ function renderReco(d){
   const body=document.getElementById('bizRecoBody');
   if(!body) return;
   const inp='padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-family:inherit;font-size:12px;text-align:right';
-  let tJ=0,tC=0,tR=0,tH=0;
-  body.innerHTML=bizMonths(d.pr).map(ym=>{
-    const j=jungOfMonth(ym), p=posOf(ym), gap=p.합계-j;
-    tJ+=j; tC+=p.카드; tR+=p.현금영수증; tH+=p.현금;
-    const gapColor = gap===0 ? '#888' : (Math.abs(gap)<10000 ? '#e8821a' : '#c0392b');
-    return `<tr>
+  const months=bizMonths(d.pr), key=months.join();
+  // 표는 기간이 바뀔 때만 새로 만들고, 그 밖에는 값만 고칩니다 — 입력하고 다음 칸으로 가도 커서와 친 숫자가 그대로 있게
+  if(body.dataset.key!==key||!body.rows.length){
+    body.dataset.key=key;
+    const num=(ym,k,w)=>`<td><input type="number" data-f="${k}" inputmode="numeric" placeholder="0" onfocus="this.select()" style="${inp};width:${w}px" onchange="updPos('${ym}','${k}',this.value)"></td>`;
+    body.innerHTML=months.map(ym=>`<tr data-ym="${ym}">
       <td style="font-weight:700">${+ym.slice(5,7)}월</td>
-      <td style="text-align:right;padding-right:8px;color:#1b3a5c">${fmt(j)}</td>
-      <td><input type="number" value="${p.카드||0}" style="${inp};width:100px" onchange="updPos('${ym}','카드',this.value)"></td>
-      <td><input type="number" value="${p.현금영수증||0}" style="${inp};width:108px" onchange="updPos('${ym}','현금영수증',this.value)"></td>
-      <td><input type="number" value="${p.현금||0}" style="${inp};width:100px" onchange="updPos('${ym}','현금',this.value)"></td>
-      <td style="text-align:right;padding-right:8px;font-weight:700;color:#217a3c">${fmt(p.합계)}</td>
-      <td style="text-align:right;padding-right:8px;font-weight:700;color:${gapColor}">${p.합계?(gap>0?'+':'')+fmt(gap):(j>0?'<span style="color:#e8821a;font-size:11px">POS 미입력</span>':'-')}</td>
-      <td><input type="text" value="${esc(p.메모||'')}" lang="ko" placeholder="예: 조문객 개별구매, 외상 미수"
+      <td class="rc-j" style="text-align:right;padding-right:8px;color:#1b3a5c"></td>
+      ${num(ym,'카드',100)}${num(ym,'현금영수증',108)}${num(ym,'현금',100)}
+      <td class="rc-p" style="text-align:right;padding-right:8px;font-weight:700;color:#217a3c"></td>
+      <td class="rc-g" style="text-align:right;padding-right:8px;font-weight:700"></td>
+      <td><input type="text" data-f="메모" lang="ko" placeholder="예: 조문객 개별구매, 외상 미수"
         style="${inp};text-align:left;width:96%" onchange="updPos('${ym}','메모',this.value)"></td>
-    </tr>`;
-  }).join('');
-  const tP=tC+tR+tH, gap=tP-tJ;
+    </tr>`).join('');
+  }
+  let tJ=0,tC=0,tR=0,tH=0;
+  [...body.rows].forEach(tr=>{
+    const ym=tr.dataset.ym, j=jungOfMonth(ym), p=posOf(ym), gap=p.합계-j;
+    tJ+=j; tC+=p.카드; tR+=p.현금영수증; tH+=p.현금;
+    tr.querySelector('.rc-j').textContent=fmt(j);
+    tr.querySelector('.rc-p').textContent=fmt(p.합계);
+    const g=tr.querySelector('.rc-g');
+    g.style.color=gap===0?'#888':(Math.abs(gap)<10000?'#e8821a':'#c0392b');
+    g.innerHTML=p.합계?(gap>0?'+':'')+fmt(gap):(j>0?'<span style="color:#e8821a;font-size:11px">POS 미입력</span>':'-');
+    tr.querySelectorAll('input').forEach(i=>{ if(i===document.activeElement) return; const v=i.dataset.f==='메모'?p.메모:(p[i.dataset.f]?String(p[i.dataset.f]):''); if(i.value!==v) i.value=v; });
+  });
+  const tP=tC+tR+tH, gap=d.대사차액;            // POS를 넣은 달끼리만 맞춘 차액
   document.getElementById('bizRecoTotal').innerHTML=
     `<td>합계</td>
      <td style="text-align:right;padding-right:8px">${fmt(tJ)}</td>
@@ -5490,7 +5833,7 @@ function renderReco(d){
      <td style="text-align:right;padding-right:8px">${fmt(tH)}</td>
      <td style="text-align:right;padding-right:8px;color:#217a3c">${fmt(tP)}</td>
      <td style="text-align:right;padding-right:8px;color:${gap===0?'#888':'#c0392b'}">${tP?(gap>0?'+':'')+fmt(gap):'-'}</td>
-     <td></td>`;
+     <td style="font-weight:400;font-size:11px;color:#6b7f92;text-align:left">${tP&&d.미입력월.length?'POS를 넣은 달만 맞춘 차액입니다':''}</td>`;
 
   // 안내 문구
   const al=document.getElementById('bizRecoAlert');
@@ -5499,7 +5842,8 @@ function renderReco(d){
     al.style.display='';
     al.style.background='#fff8e7'; al.style.border='1px solid #f0d090'; al.style.color='#8a6d3b';
     al.innerHTML=`⚠️ <b>${d.미입력월.join('·')}월</b>은 POS 매출이 비어 있어 그 달만 <b>결산서 금액으로 대체</b>했습니다. `
-      +'해당 월의 POS 마감금액을 넣어야 손익과 세액이 정확해집니다.';
+      +'해당 월의 POS 마감금액을 넣어야 손익과 세액이 정확해집니다.'
+      +(gap?` POS를 넣은 달의 차액은 <b>${(gap>0?'+':'')+fmt(gap)}원</b>입니다. 사유를 메모에 남겨 두십시오.`:'');
   } else if(!tP){
     al.style.display='';
     al.style.background='#fff8e7'; al.style.border='1px solid #f0d090'; al.style.color='#8a6d3b';
@@ -5525,9 +5869,10 @@ const _bizTimers={};
 function bizSaveLater(key,fn){
   clearTimeout(_bizTimers[key]);
   setBizSaved('저장 중…');
-  _bizTimers[key]=setTimeout(async()=>{
+  const t=_bizTimers[key]=setTimeout(async()=>{
     try{ await fn(); touchMeta('biz'); setBizSaved('✓ 자동 저장됨 '+new Date().toTimeString().slice(0,5)); }
     catch(e){ setBizSaved('⚠ 저장 실패 — '+e.message,true); }
+    finally{ if(_bizTimers[key]===t) delete _bizTimers[key]; }
   },600);
 }
 function setBizSaved(t,err){
@@ -5549,29 +5894,35 @@ function exportBiz(){
    ['매출액(공급가액)',d.매출공급가],['매출세액',d.매출세액],['상품매입',d.매입공급가],
    ['인건비',d.인건비],['경비',d.경비공급가],['순이익',d.영업이익],
    ['과세표준',d.과세표준],['결정세액',d.결정세액],['지방소득세',d.지방세],
-   ['총부담세액',d.총부담세액],['납부할부가세',d.납부부가세]]
+   ['총부담세액',d.총부담세액],['매입세액(공제)',d.매입세액],[d.환급부가세?'환급부가세':'납부할부가세',d.환급부가세||d.납부부가세]]
    .forEach(([k,v])=>{csv+=`요약,${k},${v}\n`;});
   csv+='\n월,결산서합계,POS카드,POS현금영수증,POS현금,POS합계,차액,메모\n';
   bizMonths(d.pr).forEach(ym=>{
     const j=jungOfMonth(ym), p=posOf(ym);
-    csv+=`${ym},${j},${p.카드},${p.현금영수증},${p.현금},${p.합계},${p.합계-j},${(p.메모||'').replace(/,/g,' ')}\n`;
+    csv+=[ym,j,p.카드,p.현금영수증,p.현금,p.합계,p.합계?p.합계-j:(j?'POS 미입력':''),p.메모||''].map(csvCell).join(',')+'\n';
   });
-  csv+='\n날짜,구분,항목,거래처,공급가액,부가세,증빙\n';
-  bizExpenses(d.pr).forEach(e=>{
-    csv+=[e.날짜,e.구분,e.항목||e.메모||'',e.거래처||'',e.공급가액||0,e.부가세||0,e.증빙||''].map(csvCell).join(',')+'\n';
+  csv+='\n날짜,구분,항목,거래처,사업자번호,공급가액,비과세,부가세,부가세공제,비용(매입·경비에 넣은 금액),증빙\n';
+  const el=bizExpenses(d.pr).sort((a,b)=>(a.날짜||'').localeCompare(b.날짜||'')), sum=k=>el.reduce((s,e)=>s+(+e[k]||0),0);
+  el.forEach(e=>{
+    csv+=[e.날짜,e.구분,e.항목||e.메모||'',e.거래처||'',e.사업자번호||'',e.공급가액||0,e.비과세||0,e.부가세||0,e.부가세공제===false?'불공제':'공제',expCost(e,d.cfg.과세),e.증빙||''].map(csvCell).join(',')+'\n';
   });
+  csv+=['합계','','','','',sum('공급가액'),sum('비과세'),sum('부가세'),'',el.reduce((s,e)=>s+expCost(e,d.cfg.과세),0),''].map(csvCell).join(',')+'\n';
   dl(csv,`연말결산_${d.pr.label.replace(/[^0-9가-힣]/g,'')}.csv`,'text/csv');
 }
 
+// 여러 장이 될 수 있는 인쇄물의 크기 — 글자를 72%보다 작게 줄이지 않는 선에서 장수가 가장 적게 맞춥니다
+// (예전에는 무조건 한 장에 넣으려고 55%까지 줄여, 지출이 수백 건인 연말결산이나 품목이 많은 마감표는 글자를 읽기 어려웠습니다)
+const PRINT_FIT="var A=1054,h=document.body.scrollHeight;if(h>A){var n=Math.ceil(h*0.72/A),t=Math.min(1,n*(n>1?1010:A)/h);if(t<1)document.body.style.zoom=Math.floor(t*100)+'%';}";
+const PRINT_ROWS='thead{display:table-header-group}tfoot{display:table-row-group}tr{page-break-inside:avoid}';   // 다음 장에도 머리글을, 합계는 끝에 한 번만
 function printBiz(){
   const d=bizCalc();
   const r=(l,v,b)=>`<tr><td class="l"${b?' style="font-weight:700"':''}>${l}</td>
     <td class="r"${b?' style="font-weight:700"':''}>${fmt(v)}</td></tr>`;
   const exp=bizExpenses(d.pr).sort((a,b)=>(a.날짜||'').localeCompare(b.날짜||''));
-  const expRows=exp.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.날짜||'')}</td><td>${esc(e.구분||'')}</td>
+  const expRows=exp.map((e,i)=>`<tr><td>${i+1}</td><td class="n">${esc(e.날짜||'')}</td><td class="n">${esc(e.구분||'')}</td>
     <td class="l">${esc(e.항목||e.메모||'')}</td><td class="l">${esc(e.거래처||'')}</td>
-    <td class="r">${fmt(e.공급가액||0)}</td><td class="r">${fmt(e.부가세||0)}</td>
-    <td>${esc(e.증빙||'')}</td></tr>`).join('');
+    <td class="r">${fmt(e.공급가액||0)}</td><td class="r">${e.비과세?fmt(e.비과세):''}</td><td class="r">${fmt(e.부가세||0)}</td><td class="n">${e.부가세공제===false?'불공제':'공제'}</td>
+    <td class="r">${fmt(expCost(e,d.cfg.과세))}</td><td class="n">${esc(e.증빙||'')}</td></tr>`).join('');
   const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>연말결산</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -5585,6 +5936,8 @@ th{background:#f0f0f0;font-size:10pt}
 h2{font-size:11.5pt;margin:8px 0 4px;color:#1b3a5c}
 .note{font-size:8.5pt;color:#555;margin-top:6px;line-height:1.5}
 .two{display:flex;gap:10px}.two>div{flex:1}
+.ex th,.ex td{font-size:9.5pt;padding:2px 4px}.ex td.n{white-space:nowrap}
+${PRINT_ROWS}
 @media print{@page{margin:8mm;size:A4 portrait}}
 <\/style></head><body>
 <h1>연 말 결 산 서</h1>
@@ -5601,7 +5954,7 @@ h2{font-size:11.5pt;margin:8px 0 4px;color:#1b3a5c}
     </table>
     ${d.cfg.과세==='일반'?`<h2>부가가치세</h2><table>
       ${r('매출세액',d.매출세액)}${r('(−) 매입세액',d.매입세액)}
-      ${r('납부할 부가세',d.납부부가세,1)}</table>`:''}
+      ${d.환급부가세?r('돌려받을 부가세 (환급)',d.환급부가세,1):r('납부할 부가세',d.납부부가세,1)}</table>`:''}
   </div>
   <div>
     <h2>종합소득세 추정</h2>
@@ -5638,23 +5991,25 @@ h2{font-size:11.5pt;margin:8px 0 4px;color:#1b3a5c}
     <td><\/td></tr></tfoot>
 </table>
 <h2>매입·경비 내역 (${exp.length}건)</h2>
-<table>
-  <thead><tr><th style="width:26px">NO</th><th style="width:70px">날짜</th><th style="width:78px">구분</th>
-  <th>항목·적요</th><th style="width:92px">거래처</th><th style="width:74px">공급가액</th>
-  <th style="width:64px">부가세</th><th style="width:70px">증빙</th></tr></thead>
-  <tbody>${expRows||'<tr><td colspan="8">내역 없음<\/td><\/tr>'}<\/tbody>
+<table class="ex">
+  <thead><tr><th style="width:26px">NO</th><th style="width:66px">날짜</th><th style="width:66px">구분</th>
+  <th>항목·적요</th><th>거래처</th><th style="width:66px">공급가액</th><th style="width:50px">비과세</th>
+  <th style="width:58px">부가세</th><th style="width:42px">공제</th><th style="width:68px">비용</th><th style="width:52px">증빙</th></tr></thead>
+  <tbody>${expRows||'<tr><td colspan="11">내역 없음<\/td><\/tr>'}<\/tbody>
   <tfoot><tr><td colspan="5" class="r" style="font-weight:700">합계</td>
   <td class="r" style="font-weight:700">${fmt(exp.reduce((s,e)=>s+(+e.공급가액||0),0))}</td>
-  <td class="r" style="font-weight:700">${fmt(exp.reduce((s,e)=>s+(+e.부가세||0),0))}</td><td><\/td></tr></tfoot>
+  <td class="r" style="font-weight:700">${fmt(exp.reduce((s,e)=>s+(+e.비과세||0),0))}</td>
+  <td class="r" style="font-weight:700">${fmt(exp.reduce((s,e)=>s+(+e.부가세||0),0))}</td><td><\/td>
+  <td class="r" style="font-weight:700">${fmt(exp.reduce((s,e)=>s+expCost(e,d.cfg.과세),0))}</td><td><\/td></tr></tfoot>
 </table>
-<div class="note">※ 매출은 ${d.usePos?'POS 실매출':'완료된 정산서'}, 인건비는 승인된 알바 근무를 기준으로 집계했습니다.<br>
+<div class="note">※ 매출은 ${d.usePos?'POS 실매출'+(d.미입력월.length?`(${d.미입력월.join('·')}월은 POS가 없어 결산서 금액)`:''):'완료된 정산서'}, 인건비는 승인된 근무와 관리자가 직접 넣은 근무를 그때 시급으로 집계했습니다.<br>
+※ 비용 = 공급가액 + 비과세 + 공제받지 못하는 부가세. 비용 합계는 손익계산서의 상품매입과 판매관리비·경비를 더한 금액과 같습니다.<br>
 ※ 세무신고 매출은 POS(카드·현금영수증) 집계가 기준이므로 대사 차액의 사유를 반드시 확인하십시오.<br>
 ※ 종합소득세는 <b>추정치</b>이며 다른 소득 합산·감가상각·세액감면에 따라 달라집니다. 신고 전 세무대리인과 확인하십시오.<br>
 ※ 출력 ${new Date().toLocaleString('ko-KR')} · 출력자 ${currentUser?.id||''}</div>
 <script>
 window.onload=function(){
-  var A4=1054,h=document.body.scrollHeight;
-  if(h>A4){var t=A4/h; if(t<0.55)t=0.55; document.body.style.zoom=Math.floor(t*100)+'%';}
+  ${PRINT_FIT}
   setTimeout(function(){window.print();setTimeout(function(){window.close();},1500);},400);
 };
 <\/script></body></html>`;
@@ -5781,7 +6136,7 @@ async function saveMyWorkSlot(dateKey,slotIdx,who){
   s.출근=start; s.퇴근=end;
   s.수정일=nowISO(); s.수정자=currentUser?.이름||'';
   try{
-    await writeWorkSlots(dateKey,me,slots);
+    if(!await writeWorkSlots(dateKey,me,slots)) return;
     document.getElementById('mwEditPop')?.remove();
     syncWorkLogToAlba();
     renderMiniCal();
@@ -5816,6 +6171,7 @@ th,td{border:1px solid #333;padding:3px 6px;text-align:center;line-height:1.35}
 td.l{text-align:left}td.r{text-align:right}
 th{background:#f0f0f0}
 .note{font-size:8.5pt;color:#555;margin-top:7px}
+${PRINT_ROWS}
 @media print{@page{margin:8mm;size:A4 portrait}}
 <\/style></head><body>
 <h1>근 무 시 간 확 인 서</h1>
@@ -5830,8 +6186,7 @@ th{background:#f0f0f0}
 <td class="r" style="font-weight:700">${hrs.toFixed(1)}</td><td><\/td></tr></tfoot></table>
 <div class="note">※ 승인 대기 중인 근무는 관리자 확인 후 확정됩니다.<br>
 ※ 출력 ${new Date().toLocaleString('ko-KR')}</div>
-<script>window.onload=function(){var A=1054,h=document.body.scrollHeight;
-if(h>A){var t=A/h;if(t<0.55)t=0.55;document.body.style.zoom=Math.floor(t*100)+'%';}
+<script>window.onload=function(){${PRINT_FIT}
 setTimeout(function(){window.print();setTimeout(function(){window.close();},1500);},400);};<\/script>
 </body></html>`);
   w2.document.close();
@@ -5843,6 +6198,9 @@ let stockClose={};
 let scCount={};   // 마감 화면에서 입력 중인 실사 수량 {품명:수량}
 let scReason={};  // {품명:사유}
 let scPrefilled=0; // 재고표의 실제 재고로 미리 채운 품목 수
+let scYM='';       // 마감하는 달 — 창을 열 때 정합니다. 창을 띄운 채 뒤 화면에서 다른 달을 골라도 바뀌지 않습니다
+let scTouched=false;   // 이 창에서 실사·사유를 넣거나 고쳤는지
+let scDoneAt='';       // 창을 열 때의 마감 시각 (그사이 다른 컴퓨터에서 마감했는지 알아보려고)
 
 // 해당 월의 품목별 장부 재고
 function bookStock(ym){
@@ -5855,9 +6213,15 @@ function bookStock(ym){
     return {품명:it.품명, 이월, 조정, 출고:out, 장부:이월-out+조정};
   });
 }
-function openStockClose(){
+async function openStockClose(){
   const ym=stockYM();
+  if(winIsOpen('stockCloseModal')){
+    if(scYM===ym){ winFlash('stockCloseModal'); return; }              // 이미 열려 있으면 넣던 값은 그대로 두고 앞으로
+    if(scTouched&&!await uiConfirm(`${ymLabel(scYM)} 마감 창에 넣던 실사 수량이 있습니다.\n\n그 내용을 버리고 ${ymLabel(ym)} 마감 창으로 바꾸시겠습니까?`,{ok:`${ymLabel(ym)}로 바꾸기`,cancel:'그대로 두기'})){ winFlash('stockCloseModal'); return; }
+  }
+  scYM=ym; scTouched=false;
   const done=stockClose[ym];
+  scDoneAt=(done&&done.확정일)||'';
   scCount={}; scReason={};
   if(done&&done.항목){                       // 이미 마감한 달이면 그때 값을 보여 줍니다
     Object.keys(done.항목).forEach(k=>{
@@ -5865,6 +6229,10 @@ function openStockClose(){
       scCount[n]=done.항목[k].실사;
       scReason[n]=done.항목[k].사유||'';
     });
+    // 마감한 뒤 다음 달 이월량을 고쳤으면(마감 뒤 변경 반영·직접 수정) 그 값을 실사로 둡니다
+    // — 그대로 다시 마감해도 다음 달 이월량이 옛 값으로 되돌아가지 않게
+    const nx=stockData[nextYM(ym)]||{};
+    bookStock(ym).forEach(r=>{ const p=stockRowOf(nx,r.품명); if(p&&p.이월!==undefined&&p.이월!==null&&p.이월!=='') scCount[r.품명]=+p.이월||0; });
   }
   scPrefilled=0;
   if(!(done&&done.항목)){
@@ -5879,44 +6247,75 @@ function openStockClose(){
   document.getElementById('stockCloseModal').classList.add('show');
 }
 function renderStockClose(){
-  const ym=stockYM();
+  const ym=scYM||stockYM();
   const rows=bookStock(ym);
-  const done=stockClose[ym];
   const inp='padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-family:inherit;font-size:12px';
-  let diffCnt=0, diffSum=0;
   document.getElementById('scBody').innerHTML=rows.map(r=>{
     const has=scCount[r.품명]!==undefined && scCount[r.품명]!=='';
-    const 실사=has?+scCount[r.품명]:null;
-    const diff=has?실사-r.장부:0;
-    if(has&&diff!==0){ diffCnt++; diffSum+=diff; }
-    const c=diff>0?'#217a3c':diff<0?'#c0392b':'#888';
-    return `<tr${has&&diff!==0?' style="background:#fffaf0"':''}>
+    return `<tr data-nm="${esc(r.품명)}" data-book="${r.장부}">
       <td class="nm" style="text-align:left;padding-left:8px">${esc(r.품명)}</td>
-      <td style="text-align:right;padding-right:8px;font-weight:700;color:${r.장부<0?'#c0392b':'#1b3a5c'}">${r.장부}</td>
-      <td><input type="number" value="${has?실사:''}" placeholder="—"
-        style="${inp};width:86px;text-align:center" onchange="updClose(${jsq(r.품명)},this.value)"></td>
-      <td style="text-align:right;padding-right:8px;font-weight:700;color:${c}">${has?(diff>0?'+':'')+diff:'-'}</td>
-      <td><input type="text" value="${esc(scReason[r.품명]||'')}" lang="ko"
-        placeholder="${has&&diff!==0?'예: 파손, 시식, 계수 착오':''}"
-        style="${inp};width:96%;text-align:left" onchange="updCloseReason(${jsq(r.품명)},this.value)"></td>
+      <td class="sc-book" style="text-align:right;padding-right:8px;font-weight:700">${r.장부}</td>
+      <td><input type="number" class="sc-in" value="${has?+scCount[r.품명]:''}" placeholder="—" inputmode="numeric" onfocus="this.select()"
+        style="${inp};width:86px;text-align:center" oninput="updClose(this)"></td>
+      <td class="sc-diff" style="text-align:right;padding-right:8px;font-weight:700"></td>
+      <td><input type="text" class="sc-why" value="${esc(scReason[r.품명]||'')}" lang="ko"
+        style="${inp};width:96%;text-align:left" oninput="updCloseReason(this)"></td>
     </tr>`;
   }).join('');
+  document.querySelectorAll('#scBody tr').forEach(scRow);
+  scSummary();
+}
+// 한 줄의 차이·색을 지금 값으로 맞춥니다 (표를 다시 그리지 않으므로 넣던 칸과 커서가 그대로 있습니다)
+function scRow(tr){
+  const nm=tr.dataset.nm, book=+tr.dataset.book, v=scCount[nm], has=v!==undefined&&v!=='', diff=has?+v-book:0;
+  tr.style.background=has&&diff?'#fffaf0':'';
+  const b=tr.querySelector('.sc-book'); b.textContent=book; b.style.color=book<0?'#c0392b':'#1b3a5c';
+  const c=tr.querySelector('.sc-diff'); c.textContent=has?(diff>0?'+':'')+diff:'-'; c.style.color=diff>0?'#217a3c':diff<0?'#c0392b':'#888';
+  tr.querySelector('.sc-why').placeholder=has&&diff?'예: 파손, 시식, 계수 착오':'';
+}
+// 창 위쪽 안내와 차이 합계
+function scSummary(){
+  const ym=scYM||stockYM(), done=stockClose[ym], nxt=nextYM(ym);
+  let diffCnt=0, diffSum=0, neg=0;
+  document.querySelectorAll('#scBody tr').forEach(tr=>{
+    const v=scCount[tr.dataset.nm], book=+tr.dataset.book, has=v!==undefined&&v!=='';
+    if(has&&+v!==book){ diffCnt++; diffSum+=+v-book; }
+    if((has?+v:book)<0) neg++;
+  });
   const ds=document.getElementById('scDiffSum');
   ds.textContent = diffCnt ? `차이 ${diffCnt}개 품목 · 순차이 ${diffSum>0?'+':''}${diffSum}` : '';
   ds.style.color = diffCnt ? '#c0392b' : '#888';
-
   const al=document.getElementById('scAlert');
+  const minus=neg?`<br><b style="color:#c0392b">⚠️ 마이너스로 이월되는 품목이 ${neg}개 있습니다.</b> 빠뜨린 입고가 없는지 확인하거나 실사 수량을 넣으십시오.`:'';
   if(done){
     al.style.background='#f0fff4'; al.style.border='1px solid #52be80'; al.style.color='#1e8449';
     al.innerHTML=`✅ 이미 마감된 달입니다. 확정 ${esc(done.확정자||'')} · ${esc(localDateTimeOf(done.확정일))}<br>`
-      +`다시 마감하면 ${ymLabel(nextYM(ym))} 이월량을 덮어씁니다.`;
+      +`실사 칸에는 지금 ${ymLabel(nxt)} 이월량이 들어 있습니다. 다시 마감하면 ${ymLabel(nxt)} 이월량을 실사 칸의 수량으로 바꿉니다.`+minus;
   } else {
     al.style.background='#fff8e7'; al.style.border='1px solid #f0d090'; al.style.color='#8a6d3b';
     al.innerHTML='실사 수량을 비워 두면 그 품목은 <b>장부 재고</b>가 그대로 이월됩니다. '
       +'값을 넣으면 차이만큼 이번 달에 조정으로 기록되고 실사 수량이 이월됩니다.'
-      +(scPrefilled?`<br>📋 재고관리장에 넣어 둔 <b>실제 재고 ${scPrefilled}개 품목</b>을 실사 칸에 채웠습니다${esc(saRecNote(ym))}. 분향실·매장 비치분을 더한 수량입니다.`:'');
+      +(scPrefilled?`<br>📋 재고관리장에 넣어 둔 <b>실제 재고 ${scPrefilled}개 품목</b>을 실사 칸에 채웠습니다${esc(saRecNote(ym))}. 분향실·매장 비치분을 더한 수량입니다.`:'')+minus;
   }
 }
+// 창을 띄워 둔 사이 재고가 바뀌면(다른 컴퓨터의 정산완료·입고 등) 장부와 차이만 새로 고칩니다
+function scLive(){
+  if(!winIsOpen('stockCloseModal')||!scYM) return;
+  const rows=bookStock(scYM), trs=[...document.querySelectorAll('#scBody tr')], by=new Map(trs.map(t=>[t.dataset.nm,t]));
+  if(rows.length!==trs.length||rows.some(r=>!by.has(r.품명))){ const m=document.getElementById('stockCloseModal'); keepFocus(m,renderStockClose); return; }
+  rows.forEach(r=>{ const tr=by.get(r.품명); if(+tr.dataset.book!==r.장부){ tr.dataset.book=r.장부; scRow(tr); } });
+  scSummary();
+}
+// 실사 칸: Enter·↓ = 아래 품목, Shift+Enter·↑ = 위 품목 (화살표로 숫자가 바뀌지 않게)
+document.addEventListener('keydown',e=>{
+  const el=e.target; if(!el||!el.classList||!(el.classList.contains('sc-in')||el.classList.contains('sc-why'))||e.isComposing||e.altKey||e.ctrlKey||e.metaKey) return;
+  const d=e.key==='Enter'?(e.shiftKey?-1:1):e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return;
+  e.preventDefault();
+  const tr=el.closest('tr'), to=d>0?tr.nextElementSibling:tr.previousElementSibling;
+  const n=to&&to.querySelector(el.classList.contains('sc-in')?'.sc-in':'.sc-why'); if(!n) return;
+  n.focus(); n.select&&n.select();
+  revealInWrap(n,document.getElementById('scWrap'));
+},true);
 // 마감한 달의 재고가 마감 뒤에 바뀐 품목 — 마감 때 장부는 실사와 같게 맞춰졌으므로, 지금 장부가 다르면 그 뒤에 바뀐 것입니다
 // (다음 달 이월량에는 저절로 들어가지 않습니다). 확인한 차이는 항목.후변경에 더해 두어 다시 묻지 않습니다
 function closeDrift(ym){
@@ -5930,20 +6329,22 @@ function closeDrift(ym){
   });
   return out;
 }
-async function resolveCloseDrift(){
+async function resolveCloseDrift(){ return once('resolveCloseDrift',()=>resolveCloseDriftRun()); }
+async function resolveCloseDriftRun(){
   const ym=stockYM(), nxt=nextYM(ym), list=closeDrift(ym);
   if(!list.length){ renderStock(); return; }
   const lines=list.slice(0,15).map(x=>`· ${x.품명}: ${x.차이>0?'+':''}${x.차이}`).join('\n')+(list.length>15?`\n· 외 ${list.length-15}개 품목`:'');
   let apply=await uiConfirm(`${ymLabel(ym)}은 마감한 뒤에 재고가 바뀌었습니다.\n(늦게 들어온 정산완료·정산취소·재고 수정 등)\n\n${lines}\n\n이 차이를 ${ymLabel(nxt)} 이월량에도 반영하시겠습니까?\n\n※ 마감할 때 센 실제 재고에 이 물품이 이미 빠져(더해져) 있었다면 반영하지 마십시오. 두 번 잡힙니다.`);
   if(!apply&&!await uiConfirm(`${ymLabel(nxt)} 이월량은 그대로 두고 이 알림만 끄시겠습니까?`)) return;
-  const map={};
+  const map={}, undo=[];
   list.forEach(x=>{
     const k=toFbKey(x.품명);
     const e=stockClose[ym].항목[k]||(stockClose[ym].항목[k]={장부:0,실사:0,차이:0,사유:''});
+    undo.push([e,'후변경',e.후변경]);
     e.후변경=(+e.후변경||0)+x.차이;
     map[`stockClose/${ym}/항목/${k}/후변경`]=e.후변경;
     if(apply){
-      const it=stockItem(nxt,x.품명); it['이월']=(+it['이월']||0)+x.차이;
+      const it=stockItem(nxt,x.품명); undo.push([it,'이월',it['이월']]); it['이월']=(+it['이월']||0)+x.차이;
       map[stockCellPath(nxt,x.품명,'이월')]=stockInc(x.차이);
     }
   });
@@ -5953,32 +6354,54 @@ async function resolveCloseDrift(){
     addLog(currentUser?.이름||'',apply?'마감 후 변경 이월 반영':'마감 후 변경 확인',`${ymLabel(ym)} · ${list.length}개 품목`);
     renderStock();
     expToast(apply?`✅ ${ymLabel(nxt)} 이월량에 ${list.length}개 품목을 반영했습니다.`:'알림을 껐습니다. 이월량은 그대로입니다.');
-  }catch(e){ uiAlert('저장하지 못했습니다: '+e.message); }
+  }catch(e){
+    undo.reverse().forEach(([o,k,v])=>{ if(v===undefined) delete o[k]; else o[k]=v; }); renderStock();      // 저장하지 못했으면 화면도 되돌립니다
+    uiAlert('저장하지 못했습니다: '+e.message);
+  }
 }
-function updClose(품명,v){ scCount[품명]=v; renderStockClose(); }
-function updCloseReason(품명,v){ scReason[품명]=v; }
+// inp: 입력칸 (또는 품명과 값)
+function updClose(inp,v){
+  const byName=typeof inp==='string', tr=byName?[...document.querySelectorAll('#scBody tr')].find(t=>t.dataset.nm===inp):inp.closest('tr');
+  const nm=byName?inp:tr.dataset.nm;
+  scCount[nm]=byName?v:inp.value; scTouched=true;
+  if(tr){ if(byName) tr.querySelector('.sc-in').value=v; scRow(tr); scSummary(); }
+}
+function updCloseReason(inp,v){ scReason[typeof inp==='string'?inp:inp.closest('tr').dataset.nm]=typeof inp==='string'?v:inp.value; scTouched=true; }
 function fillCloseWithBook(){
-  bookStock(stockYM()).forEach(r=>{ scCount[r.품명]=r.장부; });
+  bookStock(scYM||stockYM()).forEach(r=>{ scCount[r.품명]=r.장부; });
+  scTouched=true;
   renderStockClose();
 }
 async function clearCloseCount(){
   if(!await uiConfirm('입력한 실사 수량을 모두 비우시겠습니까?')) return;
-  scCount={}; scReason={};
+  scCount={}; scReason={}; scTouched=true;
   renderStockClose();
 }
+let _scBusy=false;
 async function confirmStockClose(){
-  const ym=stockYM(), nxt=nextYM(ym);
-  const rows=bookStock(ym);
+  if(_scBusy) return; _scBusy=true;                       // 두 번 눌러도 한 번만 마감합니다
+  try{ await confirmStockCloseRun(); } finally{ _scBusy=false; }
+}
+async function confirmStockCloseRun(){
+  const ym=scYM||stockYM(), nxt=nextYM(ym);
+  const now=stockClose[ym];
+  if(now&&now.확정일&&now.확정일!==scDoneAt&&!await uiConfirm(`${ymLabel(ym)}은 이 창을 열어 둔 사이 ${now.확정자||'다른 컴퓨터'}에서 이미 마감했습니다. (${localDateTimeOf(now.확정일)})\n\n이 창의 실사 수량으로 다시 마감하시겠습니까?\n[취소]하고 창을 다시 열면 마감된 내용이 보입니다.`,{ok:'다시 마감',cancel:'취소'})) return;
+  let rows=bookStock(ym);
   const diffs=rows.filter(r=>scCount[r.품명]!==undefined&&scCount[r.품명]!==''&&(+scCount[r.품명]-r.장부)!==0);
   const noReason=diffs.filter(r=>!(scReason[r.품명]||'').trim());
   if(noReason.length && !await uiConfirm(`차이가 있는데 사유가 비어 있는 품목이 ${noReason.length}개 있습니다.\n그대로 마감하시겠습니까?`)) return;
+  // 다음 달에 이미 넣어 둔 이월량이 바뀌는 품목
+  const nd=stockData[nxt]||{}, over=rows.filter(r=>{ const p=stockRowOf(nd,r.품명), c=+(p&&p.이월)||0; const has=scCount[r.품명]!==undefined&&scCount[r.품명]!==''; return c&&c!==(has?+scCount[r.품명]:r.장부); });
   if(!await uiConfirm(`${ymLabel(ym)}을 마감하고 ${ymLabel(nxt)}로 이월합니다.\n\n`
     +`차이 ${diffs.length}개 품목\n`
+    +(over.length?`※ ${ymLabel(nxt)}에 이미 들어 있는 이월량 ${over.length}개 품목이 새 값으로 바뀝니다.\n`:'')
     +`${ymLabel(nxt)}의 이월량이 새로 설정됩니다. 계속하시겠습니까?`)) return;
+  rows=bookStock(ym);                                     // 묻는 동안 바뀐 재고(다른 컴퓨터의 정산완료 등)까지 넣어 다시 셉니다
 
   // ※ 예전 코드는 차이가 있는 품목의 그 달 출고 기록을 통째로 지우는 버그가 있었습니다
   //   (저장용 이름과 원래 이름이 같으면 '옛 이름 지우기'가 방금 고친 기록을 지움). 칸 단위로 바꿨습니다.
-  const 항목={}, closeMap={};
+  const 항목={}, closeMap={}, undo=[], oldClose=stockClose[ym];
+  const put=(item,k,v)=>{ undo.push([item,k,Object.prototype.hasOwnProperty.call(item,k),item[k]]); item[k]=v; };
   rows.forEach(r=>{
     const has=scCount[r.품명]!==undefined&&scCount[r.품명]!=='';
     const 실사=has?+scCount[r.품명]:r.장부;
@@ -5987,11 +6410,11 @@ async function confirmStockClose(){
     // 차이가 있으면 이번 달에 조정으로 남겨 장부와 실사를 맞춥니다
     if(diff!==0){
       const item=stockItem(ym,r.품명);
-      item['조정']=(+item['조정']||0)+diff;
+      put(item,'조정',(+item['조정']||0)+diff);
       closeMap[stockCellPath(ym,r.품명,'조정')]=stockInc(diff);
     }
     // 다음 달 이월량 = 실사(없으면 장부)
-    stockItem(nxt,r.품명)['이월']=실사;
+    put(stockItem(nxt,r.품명),'이월',실사);
     closeMap[stockCellPath(nxt,r.품명,'이월')]=실사;
     항목[k]={장부:r.장부, 실사, 차이:diff, 사유:(scReason[r.품명]||'')};   // 다시 마감하면 '마감 뒤 변경'도 새로 셉니다
   });
@@ -6000,19 +6423,27 @@ async function confirmStockClose(){
 
   showSaving(true);
   try{
-    await stockUpdate(closeMap);
-    await fbSet('stockClose/'+ym,rec);
+    // 이월량·조정과 마감 기록을 한 번에 저장합니다 (중간에 끊겨 한쪽만 들어가지 않게)
+    closeMap['stockClose/'+ym]=rec;
+    const st=await saveAck(stockUpdate(closeMap),'월 마감'); if(st instanceof Error) throw st;
     touchMeta('stock');
+    addLog(currentUser?.이름||'','월 마감',`${ymLabel(ym)} · 차이 ${diffs.length}개 품목`);
+    scTouched=false;
     closeModal('stockCloseModal');
     renderStock();
     uiAlert(`✅ ${ymLabel(ym)} 마감 완료!\n\n`
       +`차이 조정 ${diffs.length}개 품목\n`
-      +`${ymLabel(nxt)} 이월량이 설정됐습니다.`);
-  }catch(e){ uiAlert('마감 저장 실패: '+e.message); }
+      +`${ymLabel(nxt)} 이월량이 설정됐습니다.`+(st==='late'?LATE_NOTE:''));
+  }catch(e){
+    undo.reverse().forEach(([it,k,had,v])=>{ if(had) it[k]=v; else delete it[k]; });      // 저장하지 못했으면 화면 자료도 되돌립니다
+    if(oldClose) stockClose[ym]=oldClose; else delete stockClose[ym];
+    renderStock();
+    uiAlert('마감을 저장하지 못했습니다: '+e.message+'\n이월량은 바뀌지 않았습니다. 인터넷 연결을 확인한 뒤 다시 누르십시오.');
+  }
   finally{ showSaving(false); }
 }
 function printStockClose(){
-  const ym=stockYM();
+  const ym=scYM||stockYM();
   const rows=bookStock(ym);
   const body=rows.map((r,i)=>{
     const has=scCount[r.품명]!==undefined&&scCount[r.품명]!=='';
@@ -6035,6 +6466,7 @@ th,td{border:1px solid #333;padding:3px 6px;text-align:center;line-height:1.35}
 td.l{text-align:left}td.r{text-align:right}
 th{background:#f0f0f0}
 .sign{margin-top:14px;font-size:10.5pt;text-align:right}
+${PRINT_ROWS}
 @media print{@page{margin:8mm;size:A4 portrait}}
 <\/style></head><body>
 <h1>월 재 고 마 감</h1>
@@ -6044,8 +6476,7 @@ th{background:#f0f0f0}
 <th style="width:62px">차이</th><th style="width:190px">사유</th></tr></thead>
 <tbody>${body}<\/tbody></table>
 <div class="sign">확인자 : ______________ (서명) &nbsp;&nbsp; 출력 ${new Date().toLocaleString('ko-KR')}</div>
-<script>window.onload=function(){var A=1054,h=document.body.scrollHeight;
-if(h>A){var t=A/h;if(t<0.55)t=0.55;document.body.style.zoom=Math.floor(t*100)+'%';}
+<script>window.onload=function(){${PRINT_FIT}
 setTimeout(function(){window.print();setTimeout(function(){window.close();},1500);},400);};<\/script>
 </body></html>`);
   w.document.close();
@@ -6274,7 +6705,7 @@ function rpExtraSet(i,f,v){
   const st=rpWork.store||(rpWork.store=storeDefault()); st.extra=storeExtraList(st.extra);
   const x=st.extra[i]; if(!x) return;
   if(f==='품명') x.품명=String(v); else x.qty=Math.max(0,Math.round(+v||0));
-  renderRoomPar();
+  rpRedraw();
 }
 function rpExtraAdd(){
   const st=rpWork.store||(rpWork.store=storeDefault()); st.extra=storeExtraList(st.extra);
@@ -6286,15 +6717,17 @@ function rpExtraAdd(){
   if(last){ last.focus(); last.select(); }                // 새 줄의 수량 칸에 바로 넣을 수 있게
 }
 function rpExtraDel(i){ const st=rpWork.store; if(!st) return; st.extra=storeExtraList(st.extra); st.extra.splice(i,1); renderRoomPar(); }
-function rpKit(cap,v){ const st=rpWork.store||(rpWork.store=storeDefault()); st.kits=st.kits||{}; st.kits['c'+cap]=Math.max(0,Math.round(+v||0)); renderRoomPar(); }
-function rpStoreItem(nm,on){ const st=rpWork.store||(rpWork.store=storeDefault()); const a=(st.items||[]).filter(x=>x!==nm); if(on) a.push(nm); st.items=a; renderRoomPar(); }
-function rpSet(k,f,v){ rpWork.rooms[k][f]=v; renderRoomPar(); }
+// 창의 값을 고치면 다음 칸으로 커서가 옮겨 간 뒤에 다시 그리고, 그 칸에 커서를 둡니다
+function rpRedraw(){ clearTimeout(rpRedraw._t); rpRedraw._t=setTimeout(()=>{ if(rpWork&&winIsOpen('roomParModal')) keepFocus(document.getElementById('roomParModal'),renderRoomPar); },0); }
+function rpKit(cap,v){ const st=rpWork.store||(rpWork.store=storeDefault()); st.kits=st.kits||{}; st.kits['c'+cap]=Math.max(0,Math.round(+v||0)); rpRedraw(); }
+function rpStoreItem(nm,on){ const st=rpWork.store||(rpWork.store=storeDefault()); const a=(st.items||[]).filter(x=>x!==nm); if(on) a.push(nm); st.items=a; rpRedraw(); }
+function rpSet(k,f,v){ rpWork.rooms[k][f]=v; rpRedraw(); }
 function rpStd(k,f,v){
   const r=rpWork.rooms[k], st=roomStd(k,r); st[f]=v;
   if(f==='min'&&st.max<v) st.max=v; if(f==='max'&&st.min>v) st.min=v;
-  r.min=st.min; r.max=st.max; renderRoomPar();
+  r.min=st.min; r.max=st.max; rpRedraw();
 }
-function rpItem(nm,on){ const a=rpWork.items.filter(x=>x!==nm); if(on) a.push(nm); rpWork.items=a; renderRoomPar(); }
+function rpItem(nm,on){ const a=rpWork.items.filter(x=>x!==nm); if(on) a.push(nm); rpWork.items=a; rpRedraw(); }
 function rpDefault(){ rpWork=roomDefault(); renderRoomPar(); }
 async function saveRoomPar(){
   const store=rpWork.store||storeDefault();
@@ -6426,7 +6859,7 @@ async function roomAskOn(분향실){
   const k='r'+String(분향실||'').replace(/호$/,'').trim(); const c=roomCfg(); const r=c.rooms[k];
   if(!r||!r.가변||r.on) return;
   if(!await uiConfirm(`${k.slice(1)}호는 가변 분향실입니다. 주류·음료를 배치해 「사용」으로 바꾸시겠습니까?\n(재고관리 › 🏠 분향실·매장 비치에서 언제든 바꿀 수 있습니다)`)) return;
-  const nc={items:c.items, rooms:{...c.rooms,[k]:{...r,on:true}}, store:c.store, 수정자:currentUser?.이름||'', 수정일:nowISO()};
+  const nc={items:c.items, rooms:{...c.rooms,[k]:{...r,on:true}}, store:{...c.store,extra:(c.store.extra&&c.store.extra.length)?c.store.extra:0}, 수정자:currentUser?.이름||'', 수정일:nowISO()};
   try{ await stockUpdate({['stockData/'+ROOM_KEY]:nc}); stockData[ROOM_KEY]=nc; expToast(`🏠 ${k.slice(1)}호 비치를 「사용」으로 바꿨습니다.`); }
   catch(e){ uiAlert('비치 설정을 바꾸지 못했습니다: '+e.message); }
 }
@@ -6650,6 +7083,7 @@ function basicItemsFor(cap){
   });
 }
 function openBasicSheet(){
+  if(winIsOpen('basicModal')){ winFlash('basicModal'); return; }           // 이미 열려 있으면 넣던 내용은 그대로 두고 앞으로
   // 날짜는 기본으로 비워 둡니다 (인쇄 후 손으로 적음). [금일 날짜]를 체크하면 오늘로 채웁니다.
   const chk=document.getElementById('bs-날짜사용');
   if(chk) chk.checked=false;
@@ -6947,16 +7381,18 @@ function postingApply(oldP,newP){
     Object.entries(pt.items).forEach(([nm,q])=>{ const k=JSON.stringify([pt.ym,pt.d,nm]); acc.set(k,(acc.get(k)||0)+sign*(+q||0)); });
   };
   add(oldP,-1); add(newP,1);
-  const map={}, months=new Set();
+  const map={}, months=new Set(), was=[];
   acc.forEach((v,k)=>{
     if(!v) return;
     const [ym,d,nm]=JSON.parse(k);
     const item=stockItem(ym,nm);
+    was.push([item,d,Object.prototype.hasOwnProperty.call(item,d),item[d]]);
     item[d]=(+item[d]||0)+v;
     map[stockCellPath(ym,nm,d)]=stockInc(v);
     months.add(ym);
   });
-  return {map,months:[...months].sort()};
+  // undo: 서버에 저장하지 못했을 때 화면 자료를 되돌립니다 (그사이 서버 자료로 바뀌었으면 옛 객체만 고쳐지므로 두 번 되돌려지지 않습니다)
+  return {map,months:[...months].sort(),undo:()=>was.forEach(([it,d,had,v])=>{ if(had) it[d]=v; else delete it[d]; })};
 }
 // 이미 마감한 달의 재고가 바뀌었으면 알려 줍니다 (다음 달 이월량에는 저절로 들어가지 않습니다)
 function closedMonthNote(months){
@@ -6979,6 +7415,7 @@ async function 정산완료(){
   j.발인시간=parseTime(document.getElementById('e-발인시간').value)||j.발인시간;
   const mm=(j.날짜||'').slice(5,7),dd=(j.날짜||'').slice(8,10);
   j.파일명=`최종정산서(${j.인원수})-${j.분향실}-${j.고인}-${mm}${dd}`;
+  if(freshPrices(j)) buildTable(j,false);    // 그사이 물품등록의 단가가 바뀌었으면 화면과 금액을 지금 단가로 맞춥니다
   const total=calcTotal(j.items);
   if(!await uiConfirm(`정산완료 처리를 진행하시겠습니까?\n\n분향실: ${j.분향실}\n고  인: ${j.고인}\n정산액: ${fmt(total)}원`))return;
   pendingId=j.id;
@@ -6992,83 +7429,110 @@ async function confirmPay(){
   if(!pay){uiAlert('결제방식을 선택하십시오.');return;}
   if(_payBusy) return;
   closeModal('payModal');
-  const j=jungs.find(x=>x.id===pendingId);if(!j)return;
+  let j=jungs.find(x=>x.id===pendingId);
+  if(!j){ uiAlert('이 정산서를 찾지 못했습니다. 다른 컴퓨터에서 삭제했을 수 있습니다.'); return; }
   if(j.상태==='완료'){ uiAlert('이미 정산 완료된 건입니다.'); return; }
-  _payBusy=true;
+  _payBusy=true; let free=null;
   try{
-  // 다른 컴퓨터에서 먼저 완료했으면 멈춥니다 (두 번 완료하면 결산서와 재고 출고가 두 번 잡힙니다)
-  let srvSt=null; try{ srvSt=await withTimeout(fbGet('jungs/'+j.id+'/상태'),8000); }catch(_){}
-  if(srvSt==='완료'){ uiAlert('다른 컴퓨터에서 이미 정산 완료한 정산서입니다.\n결산서와 재고는 한 번만 반영되어 있습니다. 목록에서 다시 열어 확인하십시오.'); return; }
+  // 다른 컴퓨터에서 먼저 완료했으면 멈춥니다 (두 번 완료하면 결산서와 재고 출고가 두 번 잡힙니다). 삭제·수정했으면 묻습니다
+  free=await jungLock(j.id);
+  const before=editingId===j.id&&_editBase?JSON.parse(_editBase):null;
+  if(!(await jungServerCheck(j,before,'정산완료')).ok) return;
+  j=jungs.find(x=>x.id===j.id)||j;
+  if(!jungs.includes(j)) jungs.push(j);
+  const was=JSON.parse(JSON.stringify(j));
+  freshPrices(j);
 
-  // 1. 로컬 상태 즉시 반영
+  // 1. 화면 자료에 먼저 반영합니다
   j.상태='완료';j.결제=pay;j.완료일=nowISO();
   const total=calcTotal(j.items);
   const newResult={id:Date.now().toString(),분향실:j.분향실,고인:j.고인,날짜:j.날짜,금액:total,결제:pay,인원수:j.인원수,상주:j.상주||'',연락처:j.연락처||'',비고:'',time:nowISO()};
   results.push(newResult);
   const post=jungPosting(j);
-  const {map:stockMap,months}=postingApply(null,post);
+  const ap=postingApply(null,post);
   j.재고반영=postingSave(post);              // 재고에 무엇을 반영했는지 적어 둡니다 (고치거나 취소할 때 씁니다)
   j.결산id=newResult.id;                     // 이 정산서의 결산서
   const cs=jungCostSnapshot(j,false,'정산완료');   // 완료하는 순간의 원가 (수익률 계산용 — 나중에 물품등록의 원가를 고쳐도 그대로)
   if(cs) j.원가기록=cs; else delete j.원가기록;
 
-  // 2. 서버 저장을 먼저 시작합니다 (화면 그리기에서 문제가 생겨도 저장은 반드시 되도록)
-  const saveErr=e=>{ console.error('정산완료 저장 오류:',e); uiAlert('⚠️ 정산완료 저장 중 오류가 생겼습니다: '+e.message+'\n새로고침 후 정산서 상태를 확인하십시오.'); };
-  fbSet('jungs/'+j.id,j).catch(saveErr);
-  fbSet('results/'+newResult.id,newResult).catch(saveErr);
-  stockUpdate(stockMap).catch(e=>{ console.error('재고 저장:',e); uiAlert('⚠️ 재고 반영 중 오류가 생겼습니다: '+e.message+'\n재고관리장을 확인하십시오.'); });
-  try{ touchMeta('results'); addLog(currentUser?.이름||'','정산완료',j.파일명); }catch(e){ console.error(e); }
+  // 2. 정산서·결산서·재고 출고를 한 번에 저장합니다 (중간에 끊겨 한쪽만 들어가지 않게)
+  const saving=stockUpdate({['jungs/'+j.id]:j,['results/'+newResult.id]:newResult,...ap.map});
 
-  // 3. 화면 갱신 + 완료 메시지
-  try{
-    document.getElementById('edit-stamp').style.display='';
-    document.getElementById('edit-pay').textContent='/ '+pay+' 완료!';
-    loadForm(j,true);renderJungList();renderResults();if(typeof buildCharts==='function')buildCharts();
-  }catch(e){ console.error('정산완료 화면 갱신 오류:',e); }
-  if(editingId===j.id) markEditBase();       // 방금 저장한 내용을 기준으로 삼습니다 (목록으로 갈 때 '저장 안 함'으로 묻지 않게)
-  uiAlert(`정산 완료!\n\n분향실: ${j.분향실} / ${j.고인}\n정산액: ${fmt(total)}원\n결제: ${pay}`+closedMonthNote(months));
-  }finally{ _payBusy=false; }
+  // 3. 화면 갱신
+  const show=done=>{ try{
+    const cur=jungs.find(x=>x.id===j.id)||j;
+    document.getElementById('edit-stamp').style.display=done?'':'none';
+    document.getElementById('edit-pay').textContent=done?'/ '+pay+' 완료!':'';
+    if(editingId===j.id) loadForm(cur,done); renderJungList();renderResults();if(typeof buildCharts==='function')buildCharts();
+  }catch(e){ console.error('정산완료 화면 갱신 오류:',e); } };
+  show(true);
+
+  // 4. 서버에 들어간 것을 확인한 뒤 알립니다
+  const st=await saveAck(saving,'정산완료');
+  if(st instanceof Error){
+    console.error('정산완료 저장 오류:',st);
+    ap.undo(); results=results.filter(x=>x!==newResult); jungRestore(j,was);
+    show(false);
+    uiAlert(`⚠️ 정산완료를 저장하지 못했습니다: ${st.message}\n\n결산서와 재고에도 반영되지 않았습니다. 인터넷 연결을 확인한 뒤 다시 [✅ 정산완료]를 누르십시오.`);
+    return;
+  }
+  if(editingId===j.id){ markEditBase(); _editHead=editHeadVals(); }   // 방금 저장한 내용을 기준으로 삼습니다 (목록으로 갈 때 '저장 안 함'으로 묻지 않게)
+  try{ touchMeta('results'); addLog(currentUser?.이름||'','정산완료',j.파일명); }catch(e){ console.error(e); }
+  uiAlert(`정산 완료!\n\n분향실: ${j.분향실} / ${j.고인}\n정산액: ${fmt(total)}원\n결제: ${pay}`+closedMonthNote(ap.months)+(st==='late'?LATE_NOTE:''));
+  }finally{ _payBusy=false; if(free) free(); }
 }
 
 // ══ 정산취소 ══
 async function 정산취소(){
-  const j=jungs.find(x=>x.id===editingId);if(!j||j.상태!=='완료')return;
+  let j=jungs.find(x=>x.id===editingId);if(!j||j.상태!=='완료'||_payBusy)return;
   if(!await uiConfirm(
     `정산을 취소하시겠습니까?\n\n분향실: ${j.분향실} / ${j.고인}\n\n` +
     `⚠️ 결산서에서 해당 건이 삭제되고\n재고관리장에서 반영된 수량이 원복됩니다.`
   )) return;
-
+  if(_payBusy) return;
+  _payBusy=true; let free=null;
+  try{
+  free=await jungLock(j.id);
   // 서버의 지금 기록을 봅니다 — 다른 컴퓨터에서 이미 정산취소했으면 멈춥니다 (두 번 되돌리면 재고가 두 번 늘어납니다)
   let sv=null; try{ sv=await withTimeout(fbGet('jungs/'+j.id),8000); }catch(_){}
   if(sv&&sv.상태&&sv.상태!=='완료'){ uiAlert('다른 컴퓨터에서 이미 정산취소한 정산서입니다.\n목록에서 다시 열어 확인하십시오.'); return; }
+  j=jungs.find(x=>x.id===j.id)||j;
+  const was=JSON.parse(JSON.stringify(j));
   const linkId=(sv&&sv.결산id)||j.결산id;
 
   // 1. 결산서에서 해당 건 제거 — 정산완료 때 연결해 둔 결산서를 지웁니다 (예전 정산서는 발인일·분향실·고인으로 찾습니다)
   const removedIds=linkId?[String(linkId)]
     :results.filter(r=>r.날짜===j.날짜&&r.분향실===j.분향실&&r.고인===j.고인).map(r=>String(r.id));
-  const before=results.length;
+  const gone=results.filter(r=>removedIds.includes(String(r.id)));
   results=results.filter(r=>!removedIds.includes(String(r.id)));
-  const removed=before-results.length;
 
   // 2. 재고관리장 수량 원복 — 정산완료 때 반영한 출고를 그대로 되돌립니다 (서버 기록 → 이 화면 기록 → 예전 정산서는 지금 수량)
   const post=postingLoad(sv&&sv.재고반영)||postingLoad(j.재고반영)||jungPosting(j);
-  const {map:stockMap,months}=postingApply(post,null);
+  const ap=postingApply(post,null);
 
   // 3. 정산서 상태 → 진행중
   j.상태='진행중';j.결제='';j.완료일='';
   delete j.재고반영; delete j.결산id; delete j.원가기록;
 
-  // 4. 서버 저장을 먼저 시작합니다
-  pauseSync();
-  fbSet('jungs/'+j.id,j).catch(e=>{ console.error('정산취소 jung:',e); uiAlert('⚠️ 정산취소 저장 중 오류가 생겼습니다: '+e.message); });
-  stockUpdate(stockMap).catch(e=>{ console.error('정산취소 재고:',e); uiAlert('⚠️ 재고 원복 중 오류가 생겼습니다: '+e.message+'\n재고관리장을 확인하십시오.'); });
-  removedIds.forEach(id=>fbRemove('results/'+id).catch(e=>console.error('정산취소 결산서:',e)));
-  try{ addLog(currentUser?.이름||'','정산취소',j.파일명); }catch(e){ console.error(e); }
+  // 4. 정산서·재고·결산서를 한 번에 저장합니다 (중간에 끊겨 한쪽만 되돌려지지 않게)
+  const map={['jungs/'+j.id]:j,...ap.map}; removedIds.forEach(id=>{ map['results/'+id]=null; });
+  const saving=stockUpdate(map);
 
-  // 5. 화면 갱신 + 메시지
-  try{ renderJungList();renderResults(); if(typeof buildCharts==='function')buildCharts(); loadForm(j,false); }catch(e){ console.error('정산취소 화면 갱신 오류:',e); }
-  if(editingId===j.id) markEditBase();
-  uiAlert(`🔄 정산 취소 완료!\n\n결산서 ${removed}건 삭제\n재고 수량 원복 완료\n\n이제 정산서를 수정할 수 있습니다.`+closedMonthNote(months));
+  // 5. 화면 갱신
+  const show=ro=>{ try{ const cur=jungs.find(x=>x.id===j.id)||j; renderJungList();renderResults(); if(typeof buildCharts==='function')buildCharts(); if(editingId===j.id) loadForm(cur,ro); }catch(e){ console.error('정산취소 화면 갱신 오류:',e); } };
+  show(false);
+  const st=await saveAck(saving,'정산취소');
+  if(st instanceof Error){
+    console.error('정산취소 저장 오류:',st);
+    ap.undo(); gone.forEach(r=>{ if(!results.some(x=>String(x.id)===String(r.id))) results.push(r); }); jungRestore(j,was);
+    show(true);
+    uiAlert(`⚠️ 정산취소를 저장하지 못했습니다: ${st.message}\n\n결산서와 재고는 그대로입니다. 인터넷 연결을 확인한 뒤 다시 하십시오.`);
+    return;
+  }
+  if(editingId===j.id){ markEditBase(); _editHead=editHeadVals(); }
+  try{ addLog(currentUser?.이름||'','정산취소',j.파일명); }catch(e){ console.error(e); }
+  uiAlert(`🔄 정산 취소 완료!\n\n결산서 ${gone.length}건 삭제\n재고 수량 원복 완료\n\n이제 정산서를 수정할 수 있습니다.`+closedMonthNote(ap.months)+(st==='late'?LATE_NOTE:''));
+  }finally{ _payBusy=false; if(free) free(); }
 }
 
 // ══ 알바 관리 ══
@@ -7201,7 +7665,8 @@ function openCalInput(dateKey,td){
   document.getElementById('calStart').focus();
 }
 
-async function saveCalInput(dateKey){
+async function saveCalInput(dateKey){ return once('saveCalInput',()=>saveCalInputRun(dateKey)); }
+async function saveCalInputRun(dateKey){
   const start=document.getElementById('calStart').value;
   const end=document.getElementById('calEnd').value;
   if(!start||!end){uiAlert('출퇴근 시간을 입력하십시오.');return;}
@@ -7213,7 +7678,7 @@ async function saveCalInput(dateKey){
   // 다른 기기에서 그사이 승인·추가된 회차를 지우지 않도록 최신 기록에 이어 붙입니다
   const logs=await freshWorkSlots(dateKey,myName);
   logs.push({출근:start,퇴근:end,업무:job,승인:false,입력자:myName,입력일:nowISO()});
-  await writeWorkSlots(dateKey,myName,logs);
+  if(!await writeWorkSlots(dateKey,myName,logs)) return;
   document.getElementById('calPopup').remove();
   renderMiniCal();
   syncWorkLogToAlba();
@@ -7280,9 +7745,11 @@ function openAlbaModal(){
   document.getElementById('alba-start').value='09:00';
   document.getElementById('alba-end').value='18:00';
   document.getElementById('alba-memo').value='';
+  document.getElementById('albaNameList').innerHTML=getAlbaNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
   document.getElementById('albaModal').classList.add('show');
 }
-async function addAlbaRecord(){
+async function addAlbaRecord(){ return once('addAlbaRecord',()=>addAlbaRecordRun()); }
+async function addAlbaRecordRun(){
   const name=document.getElementById('alba-name').value.trim();
   const date=document.getElementById('alba-date').value;
   const start=document.getElementById('alba-start').value;
@@ -7292,9 +7759,15 @@ async function addAlbaRecord(){
   if(start===end){uiAlert('출근과 퇴근 시간이 같습니다.');return;}
   if(start>end && !await uiConfirm(`퇴근(${end})이 출근(${start})보다 이릅니다.\n\n`
     +`익일 퇴근(야간근무)으로 처리하면 ${calcHours(start,end).toFixed(1)}시간이 됩니다.\n계속하시겠습니까?`)) return;
-  albaData.push({id:Date.now().toString(),이름:name,날짜:date,출근:start,퇴근:end,메모:memo});
+  // 바로 저장합니다 (예전에는 [💾 저장]을 따로 누르지 않으면 새로고침할 때 없어졌습니다)
+  const rec={id:Date.now().toString(),이름:name,날짜:date,출근:start,퇴근:end,메모:memo,입력자:currentUser?.이름||'',입력일:nowISO()};
+  try{ await fbSet('albaData/'+rec.id,rec); touchMeta('alba'); }
+  catch(e){ uiAlert('근무를 저장하지 못했습니다: '+e.message); return; }
+  if(!albaData.some(r=>r.id===rec.id)) albaData.push(rec);
   closeModal('albaModal');
+  const am=document.getElementById('albaMonth'); if(am&&am.value&&!date.startsWith(am.value)) am.value=date.slice(0,7);   // 넣은 근무가 목록에 보이게
   renderAlba();
+  expToast(`✅ ${name} ${+date.slice(5,7)}월 ${+date.slice(8,10)}일 근무(${start}~${end})를 넣었습니다.`);
 }
 function calcHours(start,end){
   if(!start||!end) return 0;
@@ -7306,9 +7779,56 @@ function calcHours(start,end){
 }
 // ══ 알바 설정(기본시급·보험요율·시급표) ══
 // wages: [{이름,업무,시급}] — 이름/업무를 비우면 공통 적용됩니다
-let albaConfig={wage:10030,pension:4.5,health:3.545,care:0.4591,employ:0.9,wages:[],
+const ALBA_DEFAULT={wage:10030,pension:4.5,health:3.545,care:0.4591,employ:0.9,wages:[],
   taxMode:'none',taxDeduct:150000,taxRate:6,taxCredit:55,taxMin:1000};
+let albaConfig={...ALBA_DEFAULT,wages:[]};
 let albaDirty=false;
+// ── 지난 시급·공제율 ── albaConfig.이력 = [{until:'2027-01-01', wage, wages, pension, …}, …]
+//   until 전날까지의 근무는 그때 설정으로 계산합니다. 시급을 올려도 지난달 급여와 지난해 연말결산 인건비가 바뀌지 않게 하려고 둡니다.
+let _albaSaved=null;                       // 마지막으로 저장된 설정 (화면에서 고친 값과 비교합니다)
+const ALBA_CALC=['wage','pension','health','care','employ','taxMode','taxDeduct','taxRate','taxCredit','taxMin'];
+function albaCalcPart(c){                  // 급여 계산에 쓰는 값만
+  const o={}; ALBA_CALC.forEach(k=>o[k]=k==='taxMode'?(c[k]||'none'):(+c[k]||0));
+  o.wages=(Array.isArray(c.wages)?c.wages:Object.values(c.wages||{})).filter(w=>w&&+w.시급>0).map(w=>({이름:String(w.이름||'').trim(),업무:String(w.업무||'').trim(),시급:+w.시급||0}));
+  return o;
+}
+function albaCfgLoad(v){                   // 서버에서 읽은 설정을 넣습니다
+  albaConfig=Object.assign({},ALBA_DEFAULT,{wages:[]},v||{});
+  if(!Array.isArray(albaConfig.wages)) albaConfig.wages=Object.values(albaConfig.wages||{});
+  _albaSaved=v?JSON.parse(JSON.stringify(albaConfig)):null;      // 한 번도 저장한 적이 없으면 비교하지 않습니다
+}
+function albaHist(){
+  const h=albaConfig.이력;
+  return (Array.isArray(h)?h:Object.values(h||{})).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.until||'')).sort((a,b)=>a.until.localeCompare(b.until));
+}
+function albaCfgAt(date){ if(date){ const h=albaHist().find(x=>date<x.until); if(h) return h; } return albaConfig; }   // 그 날짜에 쓰던 설정
+// D일부터 새 설정을 쓸 때 — D 전날까지의 지난 설정 목록 (old: 지금까지 쓰던 설정)
+function albaHistCut(hist,old,D){
+  const out=[]; let from='';
+  [...hist,{...old,until:'9999-12-31'}].forEach(s=>{ if(from<D) out.push({...albaCalcPart(s),until:s.until<D?s.until:D}); from=s.until; });
+  return out;
+}
+function dayBefore(ds){ const d=schDate(ds); d.setDate(d.getDate()-1); return schStr(d); }
+function renderWageHist(){
+  const box=document.getElementById('wageHist'); if(!box) return;
+  const h=albaHist(); let from='';
+  box.style.display=h.length?'':'none';
+  box.innerHTML=h.length?'<b>지난 시급·공제율</b> — 이 기간의 근무는 그때 값으로 계산합니다'+h.map((x,i)=>{
+    const ins=(+x.pension||0)+(+x.health||0)+(+x.care||0)+(+x.employ||0);
+    const t=`${from?from+' ~ ':'~ '}${dayBefore(x.until)}`; from=x.until;
+    const w=(x.wages||[]).map(r=>`${r.이름||'공통'}${r.업무?'·'+r.업무:''} ${fmt(r.시급)}원`).join(', ');
+    return `<div style="margin-top:3px">📌 ${esc(t)} : 기본시급 <b>${fmt(x.wage)}원</b>${w?' · '+esc(w):''} · 4대보험 ${ins.toFixed(3)}% <button class="btn btn-gray btn-sm" style="padding:0 7px" onclick="delWageHist(${i})" title="이 기간의 근무를 다음 기간의 값으로 계산합니다">지우기</button></div>`;
+  }).join(''):'';
+}
+async function delWageHist(i){
+  const h=albaHist(), x=h[i]; if(!x) return;
+  if(!await uiConfirm(`${dayBefore(x.until)}까지 쓰던 지난 시급을 지우시겠습니까?\n\n그 기간 근무의 급여와 연말결산 인건비가 그다음 값으로 다시 계산됩니다.`)) return;
+  h.splice(i,1);
+  try{ await (h.length?fbSet('albaConfig/이력',h):fbRemove('albaConfig/이력')); }
+  catch(e){ uiAlert('지우지 못했습니다: '+e.message); return; }
+  albaConfig.이력=h; if(_albaSaved) _albaSaved.이력=JSON.parse(JSON.stringify(h));
+  touchMeta('alba'); renderWageHist(); renderAlba(); bizRefresh();
+}
 
 function markAlbaDirty(){
   albaDirty=true;
@@ -7351,7 +7871,7 @@ function applyAlbaConfig(){
   if(g('tax-credit'))  g('tax-credit').value  = albaConfig.taxCredit;
   if(g('tax-min'))     g('tax-min').value     = albaConfig.taxMin;
   updateTaxFields();
-  renderWageTable();
+  renderWageTable(); renderWageHist();
   clearAlbaDirty();
 }
 
@@ -7461,19 +7981,19 @@ async function delWageRow(i){
   renderWageTable();
   markAlbaDirty();
 }
-// 이름·업무에 맞는 시급을 찾습니다 (구체적인 항목이 우선합니다)
-function getWageFor(이름,업무){
-  const rows=albaConfig.wages||[];
+// 이름·업무에 맞는 시급을 찾습니다 (구체적인 항목이 우선합니다). 날짜를 주면 그 날짜에 쓰던 시급표에서 찾습니다
+function getWageFor(이름,업무,날짜){
+  const cfg=albaCfgAt(날짜), rows=cfg.wages||[];
   const nm=(이름||'').trim(), jb=(업무||'').trim();
   const hit = rows.find(w=>w.이름===nm && w.업무===jb && nm && jb)   // 이름+업무
            || rows.find(w=>w.이름===nm && !w.업무 && nm)              // 이름만
            || rows.find(w=>!w.이름 && w.업무===jb && jb)              // 업무만
            || rows.find(w=>!w.이름 && !w.업무);                       // 표의 공통행
-  return hit ? (+hit.시급||0) : (+albaConfig.wage||10030);
+  return hit ? (+hit.시급||0) : (+cfg.wage||10030);
 }
 // 시급표에 이 사람(또는 업무)에 해당하는 규칙이 있는지 확인합니다
-function hasWageRule(이름,업무){
-  const rows=albaConfig.wages||[];
+function hasWageRule(이름,업무,날짜){
+  const rows=albaCfgAt(날짜).wages||[];
   if(!rows.length) return true;               // 표가 비면 기본시급이 정상 동작입니다
   const nm=(이름||'').trim(), jb=(업무||'').trim();
   return rows.some(w=>
@@ -7516,6 +8036,9 @@ function getInsRates(){
   if(el)el.textContent=total.toFixed(4);
   return{pension,health,care,employ,total};
 }
+// 그 날짜의 4대보험율·소득세 설정 (live: 화면에 넣어 둔 지금 값)
+function insAt(date,live){ const c=albaCfgAt(date); return c===albaConfig?live:{pension:+c.pension||0,health:+c.health||0,care:+c.care||0,employ:+c.employ||0}; }
+function taxAt(date,live){ const c=albaCfgAt(date); return c===albaConfig?live:{mode:c.taxMode||'none',deduct:+c.taxDeduct||0,rate:+c.taxRate||0,credit:+c.taxCredit||0,min:+c.taxMin||0}; }
 function calcInsurance(pay,rates){
   const pension=Math.round(pay*rates.pension/100);
   const health=Math.round(pay*rates.health/100);
@@ -7532,7 +8055,8 @@ function currentAlbaRows(){
   return list.sort((a,b)=>(a.날짜||'').localeCompare(b.날짜||'')||(a.출근||'').localeCompare(b.출근||''));
 }
 // 목록의 미승인 건을 한 번에 승인합니다
-async function bulkApproveAlba(){
+async function bulkApproveAlba(){ return once('bulkApproveAlba',()=>bulkApproveAlbaRun()); }
+async function bulkApproveAlbaRun(){
   if(!isAdmin()){uiAlert('승인 권한이 없습니다.');return;}
   const pending=currentAlbaRows().filter(r=>r.fromLog&&!r.승인);
   if(!pending.length){uiAlert('승인할 미승인 근무가 없습니다.');return;}
@@ -7541,7 +8065,7 @@ async function bulkApproveAlba(){
   const names=new Set();
   pending.forEach(r=>{
     const h=calcHours(r.출근,r.퇴근);
-    hours+=h; pay+=Math.round(h*getWageFor(r.이름,r.업무)); names.add(r.이름);
+    hours+=h; pay+=Math.round(h*getWageFor(r.이름,r.업무,r.날짜)); names.add(r.이름);
   });
   const month=document.getElementById('albaMonth')?.value||'전체';
   if(!await uiConfirm(`${month} 미승인 근무를 일괄 승인합니다.\n\n`
@@ -7562,17 +8086,16 @@ async function bulkApproveAlba(){
   try{
     for(const k of Object.keys(groups)){
       const [dateKey,이름]=k.split('|');
-      const slots=getWorkSlots(dateKey,이름);
-      let touched=false;
+      const slots=await freshWorkSlots(dateKey,이름);
+      let touched=false, n=0;
       groups[k].forEach(si=>{
         if(slots[si]&&!slots[si].승인){
           slots[si].승인=true; slots[si].승인자=who; slots[si].승인일=now;
-          touched=true; done++;
+          touched=true; done++; n++;
         } else failed++;
       });
       if(touched){
-        try{ await writeWorkSlots(dateKey,이름,slots); }
-        catch(e){ console.error('일괄승인 저장 오류:',k,e); failed+=groups[k].length; done-=groups[k].length; }
+        if(!await writeWorkSlots(dateKey,이름,slots,true)){ failed+=n; done-=n; }
       }
     }
     syncWorkLogToAlba();
@@ -7595,7 +8118,7 @@ function renderAlba(){
   // 1단계: 건별 급여와 날짜·이름별 일급 합계를 구합니다
   const rowWage=[],rowPay=[],rowTax=[],dayTotal={},dayRows={};
   filtered.forEach((r,i)=>{
-    const w=getWageFor(r.이름,r.업무);
+    const w=getWageFor(r.이름,r.업무,r.날짜);
     const p=Math.round(calcHours(r.출근,r.퇴근)*w);
     rowWage[i]=w; rowPay[i]=p; rowTax[i]=0;
     const k=r.이름+'|'+r.날짜;
@@ -7605,7 +8128,7 @@ function renderAlba(){
   // 2단계: 일급 기준 세액을 계산해 회차별로 안분합니다
   const dayTaxInfo={};
   Object.keys(dayRows).forEach(k=>{
-    const tx=calcTax(dayTotal[k],taxCfg);
+    const tx=calcTax(dayTotal[k],taxAt(filtered[dayRows[k][0]].날짜,taxCfg));
     dayTaxInfo[k]=tx;
     const idxs=dayRows[k]; let acc=0;
     idxs.forEach((idx,n)=>{
@@ -7621,7 +8144,7 @@ function renderAlba(){
     const hrs=calcHours(r.출근,r.퇴근);
     const wage=rowWage[i];                    // 알바·업무별 시급
     const pay=rowPay[i];
-    const ins=calcInsurance(pay,rates);
+    const ins=calcInsurance(pay,insAt(r.날짜,rates));
     const tax=rowTax[i];
     const net=pay-ins.total-tax;
     totalHours+=hrs;totalPay+=pay;totalIns+=ins.total;totalTax+=tax;totalNet+=net;
@@ -7633,7 +8156,7 @@ function renderAlba(){
     const isApproved=r.승인;
     const si=(r.slotIdx!==undefined)?r.slotIdx:-1;
     const args=`${jsq(r.id)},${jsq(r.날짜)},${jsq(r.이름)},${+si}`;
-    let statusCell='<td style="color:#aaa;font-size:11px">-</td>';
+    let statusCell='<td style="color:#888;font-size:11px" title="관리자가 [+ 근무 추가]로 넣은 근무입니다. 승인 없이 급여와 연말결산 인건비에 들어갑니다">관리자 입력</td>';
     if(isFromLog){
       if(isApproved){
         statusCell=isAdmin()
@@ -7659,12 +8182,12 @@ function renderAlba(){
       <td>${esc(r.날짜)}</td>
       <td>${r.출근}</td><td>${r.퇴근}</td>
       <td style="color:#1b3a5c;font-weight:700">${hrs.toFixed(1)}h</td>
-      <td style="font-size:11px;color:${hasWageRule(r.이름,r.업무)?'#555':'#c0392b'}"
-        title="${hasWageRule(r.이름,r.업무)?'':'시급표에 등록되지 않아 기본시급이 적용됩니다'}">
-        ${fmt(wage)}${hasWageRule(r.이름,r.업무)?'':' ⚠'}</td>
+      <td style="font-size:11px;color:${hasWageRule(r.이름,r.업무,r.날짜)?'#555':'#c0392b'}"
+        title="${hasWageRule(r.이름,r.업무,r.날짜)?'':'시급표에 등록되지 않아 기본시급이 적용됩니다'}">
+        ${fmt(wage)}${hasWageRule(r.이름,r.업무,r.날짜)?'':' ⚠'}</td>
       <td style="color:#217a3c;font-weight:700">${fmt(pay)}원</td>
       <td style="color:#c0392b;font-size:11px">-${fmt(ins.total)}원</td>
-      <td style="color:#c0392b;font-size:11px" title="${taxCfg.mode==='none'?'공제 안 함':`일급 ${fmt(dayTotal[dk])}원 기준 · 소득세 ${fmt(dti.income)}원 + 지방소득세 ${fmt(dti.local)}원`}">${tax?'-'+fmt(tax)+'원':'-'}</td>
+      <td style="color:#c0392b;font-size:11px" title="${taxAt(r.날짜,taxCfg).mode==='none'?'공제 안 함':`일급 ${fmt(dayTotal[dk])}원 기준 · 소득세 ${fmt(dti.income)}원 + 지방소득세 ${fmt(dti.local)}원`}">${tax?'-'+fmt(tax)+'원':'-'}</td>
       <td style="color:#1b3a5c;font-weight:700;background:#f0fff4"
         title="총급여 ${fmt(pay)} − 4대보험 ${fmt(ins.total)}${tax?' − 소득세 '+fmt(tax):''} = ${fmt(net)}원">${fmt(net)}원</td>
       ${statusCell}
@@ -7763,21 +8286,26 @@ async function freshWorkSlots(dateKey,이름){
     const slots=normalizeSlots(v);
     if(slots.length){ if(!albaWorkLog[dateKey]) albaWorkLog[dateKey]={}; albaWorkLog[dateKey][이름]=slots; }
     else if(albaWorkLog[dateKey]) delete albaWorkLog[dateKey][이름];
-    return slots;
+    return JSON.parse(JSON.stringify(slots));    // 고칠 사본 — 저장하지 못하면 화면 자료는 그대로 있게
   }catch(e){
     console.error('근무기록 다시 읽기 오류:',e);
-    return getWorkSlots(dateKey,이름);          // 인터넷이 끊겼으면 이 기기의 기록으로
+    return JSON.parse(JSON.stringify(getWorkSlots(dateKey,이름)));          // 인터넷이 끊겼으면 이 기기의 기록으로
   }
 }
-function writeWorkSlots(dateKey,이름,slots){
-  const dk=toFbKey(dateKey), nk=toFbKey(이름);
-  if(slots.length===0){
-    if(albaWorkLog[dateKey]) delete albaWorkLog[dateKey][이름];
-    return fbRemove('albaWorkLog/'+dk+'/'+nk).catch(e=>console.error(e));
+// 저장하면 true, 저장하지 못하면 화면 자료를 되돌리고 알린 뒤 false (quiet: 알리지 않음)
+async function writeWorkSlots(dateKey,이름,slots,quiet){
+  const dk=toFbKey(dateKey), nk=toFbKey(이름), path='albaWorkLog/'+dk+'/'+nk;
+  const had=!!(albaWorkLog[dateKey]&&albaWorkLog[dateKey][이름]), prev=had?albaWorkLog[dateKey][이름]:null;
+  if(!slots.length){ if(albaWorkLog[dateKey]) delete albaWorkLog[dateKey][이름]; }
+  else { if(!albaWorkLog[dateKey]) albaWorkLog[dateKey]={}; albaWorkLog[dateKey][이름]=slots; }
+  try{ await (slots.length?fbSet(path,slots):fbRemove(path)); return true; }
+  catch(e){
+    console.error('근무기록 저장 오류:',e);
+    if(had){ if(!albaWorkLog[dateKey]) albaWorkLog[dateKey]={}; albaWorkLog[dateKey][이름]=prev; }
+    else if(albaWorkLog[dateKey]){ delete albaWorkLog[dateKey][이름]; if(!Object.keys(albaWorkLog[dateKey]).length) delete albaWorkLog[dateKey]; }
+    if(!quiet) uiAlert('근무시간을 저장하지 못했습니다: '+(e&&e.message||e)+'\n인터넷 연결을 확인한 뒤 다시 시도하십시오.');
+    return false;
   }
-  if(!albaWorkLog[dateKey]) albaWorkLog[dateKey]={};
-  albaWorkLog[dateKey][이름]=slots;
-  return fbSet('albaWorkLog/'+dk+'/'+nk,slots).catch(e=>console.error(e));
 }
 
 async function approveAlba(id,dateKey,이름,slotIdx){
@@ -7788,7 +8316,7 @@ async function approveAlba(id,dateKey,이름,slotIdx){
   s.승인=true;
   s.승인자=currentUser?.이름||'';
   s.승인일=nowISO();
-  await writeWorkSlots(dateKey,이름,slots);
+  if(!await writeWorkSlots(dateKey,이름,slots)) return;
   syncWorkLogToAlba();
   renderMiniCal();
 }
@@ -7800,7 +8328,7 @@ async function cancelApproveAlba(id,dateKey,이름,slotIdx){
   if(!await uiConfirm(`${이름} / ${dateKey} / ${slotIdx+1}회차 (${s.출근}~${s.퇴근})\n\n승인을 취소하시겠습니까?\n취소하면 다시 대기 상태가 되고 수정·삭제가 가능해집니다.`))return;
   s.승인=false;
   delete s.승인자; delete s.승인일;
-  await writeWorkSlots(dateKey,이름,slots);
+  if(!await writeWorkSlots(dateKey,이름,slots)) return;
   syncWorkLogToAlba();
   renderMiniCal();
   uiAlert(`↩️ 승인을 취소했습니다.\n${이름} / ${dateKey} / ${slotIdx+1}회차\n\n이제 ✏️ 수정으로 시간을 고칠 수 있습니다.`);
@@ -7812,40 +8340,55 @@ async function delAlba(id,dateKey,이름,slotIdx){
     const slots=await freshWorkSlots(dateKey,이름);
     if(slots[slotIdx]?.승인){uiAlert('승인된 기록입니다. 먼저 승인을 취소하십시오.');return;}
     slots.splice(slotIdx,1);
-    await writeWorkSlots(dateKey,이름,slots);
+    if(!await writeWorkSlots(dateKey,이름,slots)) return;
     syncWorkLogToAlba();
     renderMiniCal();
     return;
   }
+  // 관리자가 직접 넣은 근무 — 바로 서버에서도 지웁니다
+  try{ await fbRemove('albaData/'+id); touchMeta('alba'); }
+  catch(e){ uiAlert('삭제하지 못했습니다: '+e.message); return; }
   albaData=albaData.filter(r=>r.id!==id);
   renderAlba();renderMiniCal();
 }
-async function saveAlba(){
+async function saveAlba(){ return once('saveAlba',()=>saveAlbaRun()); }
+async function saveAlbaRun(){
+  const next=readAlbaConfigFromInputs(); next.이력=albaHist();
+  // 시급·공제율이 바뀌었으면 언제 근무부터 쓸지 정합니다 — 지난 급여와 지난해 인건비가 새 시급으로 다시 계산되지 않게
+  const old=_albaSaved?albaCalcPart(_albaSaved):null;
+  if(old&&stableStr(albaCalcPart(next))!==stableStr(old)&&albaData.length){
+    const ans=await uiPrompt('시급·공제율이 바뀌었습니다. 언제 근무부터 새 값으로 계산하시겠습니까?\n\n· 이 날짜보다 앞선 근무의 급여와 연말결산 인건비는 지금까지의 값으로 계산합니다.\n· 지난 근무까지 모두 새 값으로 바꾸려면 칸을 비우고 [저장]을 누르십시오.',todayStr().slice(0,8)+'01',{title:'💵 새 시급을 쓰는 첫날',ok:'저장'});
+    if(ans===null) return;
+    const D=String(ans).trim().replace(/[.\/]/g,'-').replace(/\s+/g,'').replace(/-$/,'');
+    const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(D), day=m?`${m[1]}-${_p2(+m[2])}-${_p2(+m[3])}`:'';
+    if(D&&(!m||schStr(schDate(day))!==day)){ uiAlert('날짜를 2027-01-01처럼 넣으십시오.'); return; }
+    next.이력=day?albaHistCut(albaHist(),old,day):[];
+  }
   showSaving(true);
   try{
-    const obj={};albaData.forEach(r=>obj[r.id]=r);
-    albaConfig=readAlbaConfigFromInputs();
-    await fbSet('albaData',obj);
-    await fbSet('albaConfig',albaConfig);
+    const send=JSON.parse(JSON.stringify(next)); if(!send.이력.length) delete send.이력;
+    clearAlbaDirty();                                     // 저장하는 순간 되돌아오는 값을 그대로 받게 합니다
+    await fbSet('albaConfig',send);
+    albaCfgLoad(send);
     touchMeta('alba');
-    clearAlbaDirty();
-    renderWageTable();
+    renderWageTable(); renderWageHist();
     renderAlba();
     const taxName={none:'공제 안 함',daily:'일용근로소득',rate33:'사업소득 3.3%',custom:'직접 입력'}[albaConfig.taxMode]||'공제 안 함';
-    uiAlert(`✅ 저장 완료!\n\n기본시급: ${fmt(albaConfig.wage)}원\n시급표: ${albaConfig.wages.length}건\n4대보험 공제율: ${(albaConfig.pension+albaConfig.health+albaConfig.care+albaConfig.employ).toFixed(3)}%\n근로소득세: ${taxName}\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`);
-  }catch(e){uiAlert('저장 실패: '+e.message);}
+    const lh=albaHist().pop();
+    uiAlert(`✅ 저장 완료!\n\n기본시급: ${fmt(albaConfig.wage)}원${lh?` (${lh.until} 근무부터)`:''}\n시급표: ${albaConfig.wages.length}건\n4대보험 공제율: ${(albaConfig.pension+albaConfig.health+albaConfig.care+albaConfig.employ).toFixed(3)}%\n근로소득세: ${taxName}\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`);
+  }catch(e){ markAlbaDirty(); uiAlert('저장 실패: '+e.message); }
   finally{showSaving(false);}
 }
 function exportAlba(){
   const month=document.getElementById('albaMonth')?.value||'';
   const rates=getInsRates(), taxCfg=getTaxCfg();
   const person=document.getElementById('albaPerson')?.value||'';
-  let filtered=month?albaData.filter(r=>r.날짜.startsWith(month)):[...albaData];
+  let filtered=month?albaData.filter(r=>String(r.날짜||'').startsWith(month)):[...albaData];
   if(person) filtered=filtered.filter(r=>r.이름===person);
   // 일급 합계로 세액을 구한 뒤 회차별로 안분합니다
   const pays=[],dayTotal={},dayRows={};
   filtered.forEach((r,i)=>{
-    const p=Math.round(calcHours(r.출근,r.퇴근)*getWageFor(r.이름,r.업무));
+    const p=Math.round(calcHours(r.출근,r.퇴근)*getWageFor(r.이름,r.업무,r.날짜));
     pays[i]=p;
     const k=r.이름+'|'+r.날짜;
     dayTotal[k]=(dayTotal[k]||0)+p;
@@ -7853,7 +8396,7 @@ function exportAlba(){
   });
   const taxes=[];
   Object.keys(dayRows).forEach(k=>{
-    const tx=calcTax(dayTotal[k],taxCfg), idxs=dayRows[k]; let acc=0;
+    const tx=calcTax(dayTotal[k],taxAt(filtered[dayRows[k][0]].날짜,taxCfg)), idxs=dayRows[k]; let acc=0;
     idxs.forEach((idx,n)=>{
       const t=(n===idxs.length-1)?tx.total-acc:Math.round(tx.total*pays[idx]/(dayTotal[k]||1));
       taxes[idx]=t; acc+=t;
@@ -7862,9 +8405,9 @@ function exportAlba(){
   let csv='\uFEFF이름,업무종류,날짜,출근,퇴근,근무시간(h),시급,총급여,4대보험,소득세,실수령액,상태\n';
   filtered.forEach((r,i)=>{
     const hrs=calcHours(r.출근,r.퇴근);
-    const w=getWageFor(r.이름,r.업무), pay=pays[i];
-    const ins=calcInsurance(pay,rates).total, tax=taxes[i]||0;
-    csv+=[r.이름,r.업무||'',r.날짜,r.출근,r.퇴근,hrs.toFixed(1),w,pay,ins,tax,pay-ins-tax,r.승인?'승인':'대기'].map(csvCell).join(',')+'\n';
+    const w=getWageFor(r.이름,r.업무,r.날짜), pay=pays[i];
+    const ins=calcInsurance(pay,insAt(r.날짜,rates)).total, tax=taxes[i]||0;
+    csv+=[r.이름,r.업무||'',r.날짜,r.출근,r.퇴근,hrs.toFixed(1),w,pay,ins,tax,pay-ins-tax,r.승인?'승인':r.fromLog?'대기':'관리자 입력'].map(csvCell).join(',')+'\n';
   });
   dl(csv,'알바근무_'+(month||'전체')+(person?'_'+person:'')+'.csv','text/csv');
 }
@@ -8272,10 +8815,12 @@ function renderStock(){
         +(dr.length?` <span style="color:#c0392b;font-weight:700">· ⚠️ 마감 뒤 바뀐 품목 ${dr.length}개</span> <button class="btn btn-sm" style="background:#c0392b;color:#fff;padding:2px 8px" onclick="resolveCloseDrift()">다음 달 이월 반영</button>`:'');
       ci.style.color='#1e8449';
     } else {
-      const pv=stockClose[prevYM(mKey)];
-      ci.innerHTML=pv?`📌 ${ymLabel(prevYM(mKey))} 마감분이 이월되어 있습니다`
-                     :'📌 이월량 직접 입력 후 저장 · 월말에는 [월 마감·이월]을 이용하십시오';
-      ci.style.color=pv?'#2a5298':'#888';
+      const pk=prevYM(mKey), pv=stockClose[pk], has=(o,t)=>Object.keys(o||{}).some(n=>n[0]!=='_'&&t(o[n]||{}));
+      const noCarry=!pv&&has(stockData[pk],stockHasData)&&!has(mData,p=>(+p.이월||0)!==0);     // 지난달 자료는 있는데 마감하지 않아 이월량이 비어 있음
+      ci.innerHTML=pv?`📌 ${ymLabel(pk)} 마감분이 이월되어 있습니다`
+        :noCarry?`⚠️ <b>${ymLabel(pk)}을 아직 마감하지 않아 이월량이 비어 있습니다.</b> 마감하면 ${ymLabel(mKey)} 이월량이 채워집니다 <button class="btn btn-sm" style="background:#c0392b;color:#fff;padding:2px 8px" onclick="saGoMonth(${jsq(pk)});openStockClose()">${+pk.slice(5,7)}월 마감하기</button>`
+        :'📌 이월량 직접 입력 후 저장 · 월말에는 [월 마감·이월]을 이용하십시오';
+      ci.style.color=pv?'#2a5298':noCarry?'#c0392b':'#888';
     }
   }
   const body=document.getElementById('stockBody');body.innerHTML='';
@@ -8312,7 +8857,7 @@ function renderStock(){
         onchange="updStock(this);calcStockRow(this)"
         onwheel="event.preventDefault()"
         onfocus="this.select()"></td>
-      <td id="cr-${safeKey(item.품명)}" class="scur" title="누르면 [재고량 수정] 창에 이 물품을 넣습니다" style="font-weight:700;color:${현재재고<0?'#c0392b':'#1b3a5c'}">${현재재고}${조정?`<span style="font-size:10px;color:#8e44ad;font-weight:400"> (조정 ${조정>0?'+':''}${조정})</span>`:''}</td>
+      <td id="cr-${safeKey(item.품명)}" class="scur" title="누르면 [재고량 수정] 창에 이 물품을 넣습니다" style="font-weight:700;color:${현재재고<0?'#c0392b':'#1b3a5c'}">${curStockHtml(현재재고,조정)}</td>
       ${packTd}
       ${dayTds}
       <td style="font-weight:700;color:#c0392b">${outSum||''}</td>
@@ -8320,8 +8865,9 @@ function renderStock(){
       ${saCells(item,mKey,p,현재재고-(_parT[item.품명]?.qty||0),pk)}`;
     body.appendChild(tr);
   });
-  updateSaSummary();
+  updateSaSummary(); stockDirtyMark();
   if(_dayPop) refreshDayPop();
+  scLive();
 }
 // ══ 한글 입력 변환기 (두벌식) ══
 // 한/영 키가 영문 상태여도 입력 즉시 한글로 변환합니다.
@@ -8430,6 +8976,7 @@ function toggleRoomList(inputId,btn){
   closeRoomPop();                           // 열려 있던 목록과 리스너를 정리합니다
   if(sameBtn) return;                       // 같은 버튼을 다시 누르면 닫기만 합니다
   const inp=document.getElementById(inputId);
+  if(inp.disabled) return;                  // 보기 화면(잠긴 칸)에서는 바꾸지 못합니다
   const pop=document.createElement('div');
   pop.className='room-pop';
   pop._owner=btn;
@@ -8501,13 +9048,14 @@ function updStock(inp){
   if(!stockData[ym][key])stockData[ym][key]={};
   stockData[ym][key][d]=+inp.value||0;
   _stockDirty[stockCellPath(ym,fromFbKey(key),d)]=+inp.value||0;   // [저장] 때 이 칸만 씁니다
-  // 현재재고 셀도 갱신
-  const 이월=stockData[ym][key]['이월']||0;
-  const 조정=+(stockData[ym][key]['조정']||0);
-  let out=0;Object.keys(stockData[ym][key]).forEach(k=>{if(!isNaN(k))out+=+stockData[ym][key][k]||0;});
-  const el=document.getElementById('cr-'+safeKey(품명));
-  if(el){const cur=이월-out+조정;el.textContent=cur;el.style.color=cur<0?'#c0392b':'#1b3a5c';}
+  stockDirtyMark();
 }
+function stockDirtyMark(){
+  const el=document.getElementById('stockDirtyInfo'), n=Object.keys(_stockDirty).length; if(!el) return;
+  el.style.display=n?'':'none'; el.textContent=n?`● 저장하지 않은 이월량 ${n}칸 — [💾 저장]을 누르십시오`:'';
+}
+// 현재재고 칸의 글자 (월 마감으로 조정한 수량이 있으면 함께)
+function curStockHtml(cur,adj){ return `${cur}${adj?`<span style="font-size:10px;color:#8e44ad;font-weight:400"> (조정 ${adj>0?'+':''}${adj})</span>`:''}`; }
 function calcStockRow(inp){
   const{p:품명,m}=inp.dataset;
   // data-m에는 '2026-09' 형식의 연-월 키가 들어 있습니다
@@ -8519,10 +9067,11 @@ function calcStockRow(inp){
   let out=0;
   Object.keys(p).forEach(k=>{if(!isNaN(k))out+=+p[k]||0;});
   const 현재=이월-out+조정;
-  const el=document.getElementById('cr-'+safeKey(품명));
-  if(el){el.textContent=현재;el.style.color=현재<0?'#c0392b':'#1b3a5c';}
-  const trow=inp.closest('tr'), dcell=trow&&trow.querySelector('.sa-diff');
-  if(dcell){ dcell.dataset.book=현재; const any=trow.querySelector('.sa-in'); if(any) saLive(any); }   // 이월량을 고치면 차이도 다시 계산
+  const trow=inp.closest('tr'), el=trow&&trow.querySelector('td.scur');
+  if(el){el.innerHTML=curStockHtml(현재,조정);el.style.color=현재<0?'#c0392b':'#1b3a5c';}
+  const dcell=trow&&trow.querySelector('.sa-diff');
+  if(dcell){ dcell.dataset.book=현재-parOf(품명);      // 차이는 창고 기준 (분향실·매장 비치분을 뺀 수량)
+    const any=trow.querySelector('.sa-in'); if(any) saLive(any); }   // 이월량을 고치면 차이도 다시 계산
   const pk=PACK_UNIT[품명];
   if(pk){
     const packTd=el?.nextElementSibling;
@@ -8654,9 +9203,9 @@ function saSoftRefresh(){
     const 품명=inp.dataset.p, pk=packOf(품명), bk=books[품명];
     if(bk){
       const cell=tr.querySelector('.sa-diff'); if(cell) cell.dataset.book=bk.장부-parOf(품명);
-      const cr=document.getElementById('cr-'+safeKey(품명));
+      const cr=tr.querySelector('td.scur');
       if(cr){
-        cr.innerHTML=`${bk.장부}${bk.조정?`<span style="font-size:10px;color:#8e44ad;font-weight:400"> (조정 ${bk.조정>0?'+':''}${bk.조정})</span>`:''}`;
+        cr.innerHTML=curStockHtml(bk.장부,bk.조정);
         cr.style.color=bk.장부<0?'#c0392b':'#1b3a5c';
         const pu=PACK_UNIT[품명], pt=cr.nextElementSibling;
         if(pu&&pt){ pt.innerHTML=fmtPack(bk.장부,pu); pt.style.color=bk.장부<0?'#c0392b':'#2a5298'; }
@@ -9161,7 +9710,8 @@ function addSeRow(){
       style="background:#c0392b;color:#fff;border:none;border-radius:4px;padding:6px 9px;cursor:pointer;font-size:13px;font-weight:700">✕</button>`;
   document.getElementById('seRows').appendChild(div);
 }
-async function saveStockEdit(){
+async function saveStockEdit(){ return once('saveStockEdit',()=>saveStockEditRun()); }
+async function saveStockEditRun(){
   const 날짜str=document.getElementById('se-날짜').value;
   if(!날짜str){uiAlert('수정 일자를 입력하십시오.');return;}
   const ym=ymOfDate(날짜str);          // 입력한 일자의 연도-월
@@ -9208,27 +9758,29 @@ async function saveStockEdit(){
     else if(qty) item[d]=qty; else delete item[d];
   });
   showSaving(true);
-  try{await stockUpdate(seMap);touchMeta('stock');}
-  catch(e){
+  const st=await saveAck(stockUpdate(seMap),'재고량 수정');
+  showSaving(false);
+  if(st instanceof Error){
     undo.forEach(u=>{ if(u.had) u.item[d]=u.prev; else delete u.item[d]; });   // 저장하지 못한 변경은 화면에서도 되돌립니다
     logIds.forEach(id=>stockLogDrop(ym,id));
-    uiAlert('저장 실패: '+e.message); showSaving(false); renderStock(); return;
+    uiAlert('저장 실패: '+st.message); renderStock(); return;
   }
-  showSaving(false);
+  touchMeta('stock');
+  const late=st==='late'?LATE_NOTE:'';
   // 내역:1 — 일별 내역에도 남긴 기록입니다 (이 기능 전의 작업 기록과 구별합니다)
   addLog(currentUser?.이름||'','재고량 수정',`${날짜str} · `+rows.map(r=>`${r.품명} ${r.mode==='in'?'입고':r.mode==='out'?'출고':'설정'} ${r.qty}`).join(', '),{내역:1});
   closeModal('stockEditModal');
   const curYM=stockYM();
   if(ym===curYM){
     renderStock();                       // 보고 있는 달이면 즉시 갱신합니다
-    uiAlert(`✅ ${ymLabel(ym)} ${d}일 재고 ${changed}건 수정 완료!`);
+    uiAlert(`✅ ${ymLabel(ym)} ${d}일 재고 ${changed}건 수정 완료!`+late);
   } else {
     // 다른 달을 수정한 경우 화면을 그 달로 옮겨 결과를 바로 보여 줍니다
     document.getElementById('stockYear').value=+ym.slice(0,4);
     document.getElementById('stockMonth').value=+ym.slice(5,7);
     renderStock();
     uiAlert(`✅ ${ymLabel(ym)} ${d}일 재고 ${changed}건 수정 완료!\n\n`
-      +`화면을 ${ymLabel(ym)}로 옮겼습니다.`);
+      +`화면을 ${ymLabel(ym)}로 옮겼습니다.`+late);
   }
 }
 // ══ 재고 월 키 ══
@@ -9305,11 +9857,12 @@ async function saveStock(){
   const dirtyMonths=[...new Set(Object.keys(_stockDirty).map(k=>k.split('/')[1]).filter(Boolean))].sort();
   showSaving(true);
   try{
-    await stockUpdate(Object.assign({},_stockDirty));     // 고친 칸만 씁니다
-    Object.keys(_stockDirty).forEach(k=>delete _stockDirty[k]);
+    const sent=Object.assign({},_stockDirty);
+    await stockUpdate(sent);                              // 고친 칸만 씁니다
+    Object.keys(sent).forEach(k=>{ if(_stockDirty[k]===sent[k]) delete _stockDirty[k]; });   // 저장하는 사이 또 고친 칸은 남겨 둡니다
     touchMeta('stock');
   }catch(e){uiAlert('저장 실패: '+e.message);showSaving(false);return;}
-  showSaving(false);
+  showSaving(false); stockDirtyMark();
   uiAlert(`✅ 재고 저장 완료!\n\n${(dirtyMonths.length?dirtyMonths:[stockYM()]).map(ymLabel).join('·')} 재고관리장 · ${n}칸\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`);
 }
 function exportStock(){
@@ -9413,7 +9966,7 @@ function sortPriceDB(){
   return changed;
 }
 function pickRank(c){ c=(c||'').trim(); const i=PICK_ORDER.indexOf(c); if(i>=0) return i; return c==='기타'||!c?PICK_ORDER.length+1:PICK_ORDER.length; }
-let _priceEditIdx=-1, _priceFlash=null;
+let _priceEditIdx=-1, _priceEditRef=null, _priceFlash=null;
 function renderPrice(){
   koInputInitAll();
   const search=document.getElementById('priceSearch').value.toLowerCase();
@@ -9422,6 +9975,7 @@ function renderPrice(){
   const _cost=canCost();                     // 원가 권한이 없으면 원가 값을 화면에 넣지 않습니다
   document.body.classList.toggle('no-cost',!_cost);
   priceDB=priceDB.filter(p=>p&&typeof p==='object');   // 빈 칸이 섞여 있어도 목록이 끊기지 않게 합니다
+  priceDirtyMark();
   priceDB.forEach((p,idx)=>{
     if(filter&&p.구분!==filter) return;
     if(search&&!String(p.품명||'').toLowerCase().includes(search)) return;
@@ -9429,11 +9983,11 @@ function renderPrice(){
     tr.dataset.idx=idx;
     if(_priceFlash===p) tr.className='pnew';
     tr.innerHTML=`
-      <td class="pc-only"><select onchange="priceDB[${idx}].구분=this.value" style="border:none;background:transparent;width:100%;font-size:12px">${PRICE_CATS.map(c=>`<option${p.구분===c?' selected':''}>${c}</option>`).join('')}${PRICE_CATS.includes(p.구분)?'':`<option selected>${esc(p.구분||'')}</option>`}</select></td>
+      <td class="pc-only"><select onchange="setPriceCell(${idx},'구분',this.value)" style="border:none;background:transparent;width:100%;font-size:12px">${PRICE_CATS.map(c=>`<option${p.구분===c?' selected':''}>${c}</option>`).join('')}${PRICE_CATS.includes(p.구분)?'':`<option selected>${esc(p.구분||'')}</option>`}</select></td>
       <td class="pc-only"><input value="${esc(p.품명)}" onchange="renamePrice(${idx},this)"></td>
-      <td class="pc-only"><input value="${esc(p.단위)}" onchange="priceDB[${idx}].단위=this.value"></td>
-      <td class="pc-only"><input type="number" value="${+p.가격||0}" onchange="priceDB[${idx}].가격=+this.value||0"></td>
-      ${_cost?`<td class="pc-only cost-col"><input type="number" value="${+p.원가||0}" onchange="priceDB[${idx}].원가=+this.value||0"></td>`:'<td class="pc-only cost-col"></td>'}
+      <td class="pc-only"><input value="${esc(p.단위)}" onchange="setPriceCell(${idx},'단위',this.value)"></td>
+      <td class="pc-only"><input type="number" value="${+p.가격||0}" onchange="setPriceCell(${idx},'가격',+this.value||0)"></td>
+      ${_cost?`<td class="pc-only cost-col"><input type="number" value="${+p.원가||0}" onchange="setPriceCell(${idx},'원가',+this.value||0)"></td>`:'<td class="pc-only cost-col"></td>'}
       <td class="pc-only"><button class="btn btn-danger btn-sm" onclick="delPrice(${idx})">삭제</button></td>
       <td class="m-only pc">${esc(p.구분||'')}</td>
       <td class="m-only">${esc(p.품명||'')}${p.단위?` <span style="color:#999;font-size:11px">${esc(p.단위)}</span>`:''}</td>
@@ -9447,6 +10001,18 @@ function renderPrice(){
     _priceFlash=null;
   }
 }
+function setPriceCell(idx,f,v){ const p=priceDB[idx]; if(!p) return; p[f]=v; priceDirtyMark(); }
+// 표에서 고치고 [저장]을 누르지 않은 품목 수를 알려 줍니다
+function priceDirtyMark(){
+  const el=document.getElementById('priceDirty'); if(!el) return;
+  const n=priceUnsaved().length;
+  el.style.display=n?'':'none'; el.textContent=n?`● 저장하지 않은 품목 ${n}개 — [💾 저장]을 누르십시오`:'';
+}
+// 표에서 입력하는 동안 미뤄 둔 다른 컴퓨터의 변경은 표에서 손을 떼면 적용합니다
+document.addEventListener('focusout',e=>{
+  if(!_pricePending||!e.target.closest||!e.target.closest('#priceBody')) return;
+  setTimeout(()=>{ const a=document.activeElement; if(!_pricePending||(a&&a.closest&&a.closest('#priceBody'))) return; const r=_pricePending; _pricePending=null; priceFromServer(r); },0);
+});
 // 품목명이 기본물품·재고·진행중 정산서에 쓰이고 있는지
 function priceNameInUse(nm){
   if(!nm) return false;
@@ -9466,11 +10032,12 @@ async function renamePrice(idx,inp){
   if(!nu){ uiAlert('품목명을 비워 둘 수 없습니다.'); inp.value=old; return; }
   if(priceDB.some((x,i)=>i!==idx&&x&&String(x.품명||'').trim()===nu)){ uiAlert(`"${nu}" 품목이 이미 있습니다. 다른 이름을 입력하십시오.`); inp.value=old; return; }
   if(priceNameInUse(old)&&!await uiConfirm(renameNote(old,nu))){ inp.value=old; return; }
-  p.품명=nu; inp.value=nu;
+  p.품명=nu; inp.value=nu; priceDirtyMark();
 }
 function openPriceEdit(idx){
   _priceEditIdx=idx;
   const p=idx>=0?priceDB[idx]:null;
+  _priceEditRef=p;
   const filter=document.getElementById('priceFilter').value;
   const cat=p?p.구분:(filter||'기본물품');
   const sel=document.getElementById('pm-구분');
@@ -9482,7 +10049,7 @@ function openPriceEdit(idx){
   document.getElementById('pm-원가').value=canCost()&&p?(p.원가||0):'';   // 원가 권한이 없으면 비워 둡니다 (칸도 숨김)
   const bd=document.getElementById('pmDel');
   bd.style.display=p?'':'none';
-  bd.onclick=()=>{ closeModal('priceModal'); delPrice(idx); };
+  bd.onclick=()=>{ closeModal('priceModal'); delPrice(priceDB.indexOf(p)); };
   document.getElementById('priceModal').classList.add('show');
   koInputInitAll();
   ['pm-품명','pm-단위'].forEach(id=>document.getElementById(id).dispatchEvent(new Event('focus')));
@@ -9491,6 +10058,7 @@ function openPriceEdit(idx){
 async function savePriceEdit(){
   const 품명=document.getElementById('pm-품명').value.trim();
   if(!품명){ uiAlert('품목명을 입력하십시오.'); document.getElementById('pm-품명').focus(); return; }
+  _priceEditIdx=_priceEditRef?priceDB.indexOf(_priceEditRef):-1;     // 그사이 목록 순서가 바뀌었어도 같은 품목을 고칩니다
   const dup=priceDB.findIndex((p,i)=>i!==_priceEditIdx&&String(p.품명||'').trim()===품명);
   if(dup>=0){ uiAlert(`"${품명}" 품목이 이미 있습니다. (${priceDB[dup].구분})\n다른 이름을 입력하십시오.`); return; }
   const oldNm=_priceEditIdx>=0&&priceDB[_priceEditIdx]?String(priceDB[_priceEditIdx].품명||''):'';
@@ -9503,8 +10071,8 @@ async function savePriceEdit(){
     // 원가 권한이 없으면 원가는 손대지 않습니다 (새 품목은 0)
     원가:canCost()?(+document.getElementById('pm-원가').value||0):(_priceEditIdx>=0&&priceDB[_priceEditIdx]?(+priceDB[_priceEditIdx].원가||0):0)
   };
-  let target;
-  if(_priceEditIdx>=0&&priceDB[_priceEditIdx]){ target=Object.assign(priceDB[_priceEditIdx],item); }
+  let target, prev=null;
+  if(_priceEditIdx>=0&&priceDB[_priceEditIdx]){ target=priceDB[_priceEditIdx]; prev={...target}; Object.assign(target,item); }
   else { target=item; priceDB.push(item); }
   // 추가한 품목이 지금 검색·구분 조건에 가려지지 않게 조건을 풉니다
   const f=document.getElementById('priceFilter'), sr=document.getElementById('priceSearch');
@@ -9515,48 +10083,47 @@ async function savePriceEdit(){
   try{
     const ok=await savePrice({quiet:true});
     if(ok!==false) closeModal('priceModal');
+    else { if(prev) Object.assign(target,prev); else priceDB=priceDB.filter(x=>x!==target); renderPrice(); }   // 저장하지 못했으면 화면도 되돌립니다 (다시 누를 때 '이미 있는 품목'이라고 막히지 않게)
   }finally{ btn.disabled=false; }
 }
 function addPriceItem(){ openPriceEdit(-1); }
 async function delPrice(idx){
   const p=priceDB[idx]; if(!p) return;
   if(!await uiConfirm(`"${p.품명||''}" 품목을 삭제하시겠습니까?`))return;
-  priceDB.splice(idx,1);price_save();touchMeta('price');renderPrice();
+  showSaving(true);
+  try{ await priceRemove(p); touchMeta('price'); }
+  catch(e){ uiAlert('삭제하지 못했습니다: '+e.message); }
+  finally{ showSaving(false); }
+  renderPrice(); priceApplied();
 }
 async function savePrice(opt){
   const quiet=opt&&opt.quiet;
   showSaving(true);
-  const moved=sortPriceDB();                 // 구분 순서대로 정렬해서 저장합니다
-  try{const obj={};priceDB.forEach((p,i)=>obj[i]=p);await fbSet('priceDB',obj);touchMeta('price');}catch(e){uiAlert('저장 실패: '+e.message);showSaving(false);return false;}
-  if(moved&&typeof renderPrice==='function') renderPrice();
+  try{ await priceCommit(); touchMeta('price'); }     // 서버의 지금 목록에 내가 고친 것만 얹어, 구분 순서대로 정렬해 저장합니다
+  catch(e){uiAlert('저장 실패: '+e.message);showSaving(false);return false;}
   showSaving(false);
 
   // 진행중 정산서의 단가를 priceDB 최신값으로 자동 업데이트
-  let updated=0;
-  const savedIds=new Set();
+  // 바뀐 단가·단위 칸만 보냅니다 — 정산서를 통째로 저장하지 않으므로 다른 사람이 고치고 있는 수량을 덮어쓰지 않습니다
+  let updated=0; const jm={}, wasDirty=!!editingId&&editDirty();
   jungs.filter(j=>j.상태==='진행중').forEach(j=>{
-    let changed=false;
-    (j.items||[]).forEach(it=>{
-      if(!it.isAdd){
-        const dbItem=priceDB.find(p=>p.품명===it.품명);
-        if(dbItem&&(it.단가!==dbItem.가격||it.단위!==dbItem.단위)){
-          it.단가=dbItem.가격;
-          it.단위=dbItem.단위;
-          updated++; changed=true;
-        }
-      }
+    (j.items||[]).forEach((it,i)=>{
+      if(!it||it.isAdd||!it.품명) return;
+      const db=priceDB.find(p=>p&&p.품명===it.품명); if(!db) return;
+      const pr=+db.가격||0, un=String(db.단위||'');
+      if(it.단가===pr&&it.단위===un) return;
+      it.단가=pr; it.단위=un; updated++;
+      if(wasDirty&&j.id===editingId) return;      // 고치고 아직 저장하지 않은 정산서는 [저장]할 때 함께 들어갑니다
+      jm[`jungs/${j.id}/items/${i}/단가`]=pr; jm[`jungs/${j.id}/items/${i}/단위`]=un;
     });
-    // 단가가 바뀐 정산서만 저장합니다 (다른 사람이 편집 중인 정산서를 덮어쓰지 않게)
-    if(changed){ savedIds.add(j.id); fbSet('jungs/'+j.id,j).catch(e=>console.error(e)); }
   });
+  if(updated) stockUpdate(jm).catch(e=>console.error('진행중 정산서 단가 반영 오류:',e));
 
   // 화면 즉시 갱신
   renderPrice();
   renderJungList();          // 진행중 정산서 금액이 바뀌므로 목록도 다시 그립니다
-  if(editingId){
-    const j=jungs.find(x=>x.id===editingId);
-    if(j&&j.상태==='진행중'){ buildTable(j,false); updTotal(); if(savedIds.has(j.id)) markEditBase(); }
-  }
+  const ej=editingId&&jungs.find(x=>x.id===editingId);
+  if(ej&&ej.상태==='진행중'&&editOverlayOpen()){ showEditPrices(ej); if(!wasDirty) markEditBase(); }
 
   if(quiet){ expToast(`✅ 저장했습니다${updated>0?` · 진행중 정산서 ${updated}개 품목 단가 반영`:''}`); return true; }
   uiAlert(`✅ 물품등록 저장 완료!\n\n총 ${priceDB.length}개 품목${updated>0?`\n진행중 정산서 ${updated}개 품목 단가 자동 업데이트`:''}\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`);
@@ -9591,7 +10158,8 @@ const MANUAL=[
 <ul>
 <li><b>저장 버튼이 있는 화면</b>(정산서, 물품등록, 재고 이월량<span class="ma-adm">, 시간계산</span>)은 <span class="mb">💾 저장</span>을 눌러야 저장됩니다.</li>
 <li><b>공용 메모장·내 메모·일정·근무시간</b>은 넣는 즉시 저장됩니다.</li>
-<li>다른 직원이 저장한 내용은 내 화면에도 곧바로 바뀌어 보입니다. 맨 위 줄의 <b style="color:#52be80">●</b>이 초록색이면 정상입니다 (주황 = 불러오는 중, 빨강 = 연결 문제).</li>
+<li>다른 직원이 저장한 내용은 내 화면에도 곧바로 바뀌어 보입니다. 맨 위 줄의 <b style="color:#52be80">●</b>이 초록색이면 정상입니다 (주황 = 불러오는 중, 빨강 = 연결 끊김).</li>
+<li>화면 아래에 빨간 <b>「인터넷 연결이 끊겼습니다」</b> 띠가 보이면 창을 닫거나 새로고침하지 마십시오. 그동안 넣은 내용은 다시 연결되면 저장되고 띠가 사라집니다.</li>
 <li>이 사용법은 왼쪽 메뉴의 <span class="mb">📖 사용법</span>(휴대폰은 ☰ → 사용법)에서 언제든 다시 볼 수 있습니다. 화면마다 제목 옆의 <span class="mb">📖 사용법</span>을 누르면 그 화면 설명이 바로 열립니다.</li>
 </ul>`},
 {g:'시작하기',id:'screen',icon:'🧭',t:'화면 둘러보기 (PC·휴대폰)',pg:'관리',body:`
@@ -9655,11 +10223,17 @@ const MANUAL=[
 <tr><td>가격</td><td>최종 주문량 × 단가 (자동 계산). 맨 아래 합계도 자동입니다.</td></tr></table></li>
 <li>기본물품에 없는 물건은 표 아래쪽의 <b>빈 줄</b>(추가물품)에서 품목을 고릅니다. 단위·단가는 물품등록 값이 자동으로 들어가고 수량만 넣으면 됩니다. <b>기타물품</b>을 고르면 단위·단가를 직접 넣을 수 있습니다.</li>
 <li>다 넣었으면 <span class="mb">💾 저장</span>을 누릅니다.</li>
-<li><span class="mb">← 목록</span>을 누르면 목록으로 돌아갑니다. 저장하지 않은 내용이 있으면 먼저 저장할지 묻습니다.</li>
+<li><span class="mb">← 목록</span>을 누르면 목록으로 돌아갑니다. 왼쪽 메뉴를 눌러 다른 화면으로 가도 됩니다. 저장하지 않은 내용이 있으면 먼저 저장할지 묻습니다.</li>
 </ol>
 <div class="mtip">💡 <b>추가 주문량·반품량 머리글의 ▼</b>를 누르면 「추가(반품) 있는 품목만」, 「많은 순」으로 골라 볼 수 있습니다. 다시 ▼를 눌러 <b>전체 보기</b>를 고르면 모든 품목이 보입니다.</div>
 <div class="mtip">💡 <b>인원수</b>를 바꾸면 기본물품 수량이 새 인원수 기준으로 다시 채워집니다. 바꾸기 전에 확인 창이 뜹니다.</div>
-<div class="mnote">진행중 정산서의 단가는 물품등록의 판매가를 따라갑니다. 물품등록에서 판매가를 바꾸면 진행중 정산서도 새 단가로 바뀝니다. 정산을 완료한 정산서는 그때 단가 그대로 남습니다.</div>
+<div class="mnote">진행중 정산서의 단가는 물품등록의 판매가를 따라갑니다. 물품등록에서 판매가를 바꾸면 진행중 정산서도 새 단가로 바뀝니다 (다른 컴퓨터에서 바꿔도 열려 있는 화면에 바로 들어옵니다). 정산을 완료한 정산서는 그때 단가 그대로 남습니다.</div>
+<h4>같은 정산서를 두 컴퓨터에서 열었을 때</h4>
+<ul>
+<li>고치지 않고 열어 둔 화면은 다른 직원이 저장하면 그 내용으로 바뀝니다.</li>
+<li>내가 고치는 사이 다른 직원이 먼저 저장했으면, 저장할 때 <b>「다른 컴퓨터에서 ○○○ 님이 먼저 고쳐 저장했습니다」</b> 창이 뜹니다. 계속하면 내 화면의 내용으로 저장되고 그 직원이 고친 내용은 없어집니다. <span class="mb">취소</span>한 뒤 저장하지 않고 목록으로 돌아가 다시 열면 그 직원이 고친 내용이 보입니다.</li>
+<li>다른 직원이 이미 정산을 완료한 정산서는 저장되지 않고 완료된 화면으로 바뀝니다.</li>
+</ul>
 <div class="mnote">휴대폰에서는 <span class="mb">📱 세로보기</span>를 누르면 품목을 크게 보며 넣을 수 있습니다.</div>`},
 {g:'정산서',id:'jung-done',icon:'✅',t:'정산완료(결제)하기',pg:'진행중',body:`
 <ol class="msteps">
@@ -9674,7 +10248,9 @@ const MANUAL=[
 <li><b>재고</b>에서 최종 주문량만큼 <b>발인일 날짜 칸</b>에 출고로 들어갑니다.</li>
 <li class="ma-cost">그때의 <b>원가</b>가 정산서에 함께 저장되어 수익률 계산에 쓰입니다.</li>
 </ul>
-<div class="mwarn">⚠️ 정산완료는 한 번만 누르십시오. 결제방식을 잘못 골랐으면 <b>정산취소</b>를 한 뒤 다시 완료하십시오 (다음 장 참고).</div>`},
+<div class="mwarn">⚠️ 결제방식을 잘못 골랐으면 <b>정산취소</b>를 한 뒤 다시 완료하십시오 (다음 장 참고).</div>
+<div class="mnote">두 컴퓨터에서 같은 정산서를 완료하려고 하면 먼저 누른 쪽만 완료되고, 다른 쪽에는 이미 완료했다고 나옵니다. 결산서와 재고는 한 번만 반영됩니다.</div>
+<div class="mnote">「정산완료를 저장하지 못했습니다」가 뜨면 결산서와 재고에도 들어가지 않은 것입니다. 인터넷 연결을 확인하고 다시 <span class="mb">✅ 정산완료</span>를 누르십시오.</div>`},
 {g:'정산서',id:'jung-after',icon:'🔄',t:'완료한 정산서 고치기·정산취소',pg:'진행중',body:`
 <h4>완료한 정산서 열기</h4>
 <p>정산서 관리에서 <b>완료</b>(또는 <b>전체</b>)를 누르고 정산서 줄을 누릅니다. 읽기만 하는 보기 화면이 열리고 "정산완료" 도장이 보입니다.</p>
@@ -9730,7 +10306,7 @@ const MANUAL=[
 {g:'재고',id:'stock-view',icon:'📦',t:'재고관리장 읽는 법',pg:'재고',body:`
 <p>왼쪽 메뉴 <span class="mb">📦 재고관리</span>를 누르고, 위쪽 <b>월 선택·연도</b>로 볼 달을 고릅니다.</p>
 <table class="mtbl"><tr><th style="width:130px">칸</th><th>뜻</th></tr>
-<tr><td>이월량</td><td>지난달에서 넘어온 수량입니다. 월 마감을 하면 자동으로 채워집니다. 직접 고칠 때는 칸에 넣고 위쪽 <span class="mb">💾 저장</span>을 누릅니다.</td></tr>
+<tr><td>이월량</td><td>지난달에서 넘어온 수량입니다. 월 마감을 하면 자동으로 채워집니다. 직접 고칠 때는 칸에 넣고 위쪽 <span class="mb">💾 저장</span>을 누릅니다. 저장하지 않은 칸이 있으면 위쪽에 <b style="color:#c0392b">● 저장하지 않은 이월량 ○칸</b>이 보입니다.</td></tr>
 <tr><td>현재재고</td><td>이월량 − 이번 달 출고 (+ 마감 조정). 분향실·매장 비치분까지 포함한 장부상 재고입니다.</td></tr>
 <tr><td>포장단위</td><td>박스·병처럼 묶음이 있는 품목을 묶음으로 보여 줍니다. 예) 2박스 15병</td></tr>
 <tr><td>날짜 칸 (1~31)</td><td>그날의 결과입니다. <span style="color:#c0392b">빨간 숫자 = 출고</span>, <span style="color:#217a3c">초록 음수(−) = 입고</span>. 정산완료하면 발인일 칸에 자동으로 출고가 들어갑니다.</td></tr>
@@ -9739,6 +10315,7 @@ const MANUAL=[
 <tr><td>실제 재고 (창고)</td><td>창고에서 직접 센 수량을 넣는 칸</td></tr>
 <tr><td>차이</td><td>실제 재고 − (현재재고 − 비치). 0이 아니면 장부와 실제가 다릅니다.</td></tr></table>
 <div class="mtip">💡 날짜 칸이 많아 보기 불편하면 <b>일별 출고 숨기기</b>에 체크하십시오. 휴대폰에서는 처음에 숨겨져 있고, 체크를 끄면 보입니다.</div>
+<div class="mwarn">⚠️ 새 달을 열었는데 <b>「○월을 아직 마감하지 않아 이월량이 비어 있습니다」</b>가 보이면, 옆의 <span class="mb">○월 마감하기</span>를 눌러 지난달을 먼저 마감하십시오. 이월량이 비어 있으면 현재재고가 실제보다 적게 나옵니다.</div>
 <div class="mnote">물품등록에서 지웠거나 이름을 바꾼 품목에 재고가 남아 있으면 <b>물품등록에 없음</b> 구분으로 따로 보입니다.</div>
 <div class="mnote"><span class="mb">📥 CSV</span>를 누르면 이 달 재고표를 엑셀에서 여는 파일로 내려받습니다.</div>`},
 {g:'재고',id:'stock-io',icon:'📝',t:'입고·출고 넣기 (재고량 수정)',pg:'재고',body:`
@@ -9798,11 +10375,20 @@ const MANUAL=[
 <p>달이 끝나면 그 달 재고를 실제 수량에 맞추고 다음 달 이월량을 정합니다.</p>
 <ol class="msteps">
 <li>재고관리장에서 마감할 달을 고르고 <span class="mb">📦 월 마감·이월</span>을 누릅니다.</li>
-<li>품목마다 <b>장부 재고</b>가 보입니다. <b>실사 수량</b>에 실제 수량(분향실·매장 비치 포함)을 넣습니다. 실제 재고를 기록해 두었으면 미리 채워져 있습니다. 장부와 같은 품목은 <span class="mb">장부수량으로 채우기</span>로 한 번에 채웁니다. <span class="mb">실사 입력 비우기</span>는 넣은 값을 지웁니다.</li>
+<li>품목마다 <b>장부 재고</b>가 보입니다. <b>실사 수량</b>에 실제 수량(분향실·매장 비치 포함)을 넣습니다. 숫자를 넣고 <b>Enter</b>나 <b>↓</b>를 누르면 아래 품목으로, <b>↑</b>를 누르면 위 품목으로 갑니다.
+  <ul><li>실제 재고를 기록해 두었으면 미리 채워져 있습니다.</li>
+  <li><b>비워 둔 품목은 장부 재고가 그대로 이월</b>됩니다. <span class="mb">장부수량으로 채우기</span>는 모든 칸을 장부 수량으로 채우고, <span class="mb">실사 입력 비우기</span>는 넣은 값을 지웁니다.</li>
+  <li>창 위쪽에 <b style="color:#c0392b">「마이너스로 이월되는 품목이 ○개 있습니다」</b>가 보이면 빠뜨린 입고가 없는지 확인하거나 실사 수량을 넣으십시오.</li></ul></li>
 <li>차이가 있는 품목은 <b>차이 사유</b>(파손, 분실 등)를 적습니다.</li>
 <li>필요하면 <span class="mb">🖨️ 인쇄</span>로 마감표를 뽑아 확인자 서명을 받습니다.</li>
 <li><span class="mb">✅ 마감하고 다음 달로 이월</span>을 누릅니다. 차이만큼 조정되고 실사 수량이 다음 달 이월량이 됩니다.</li>
 </ol>
+<ul>
+<li>마감 창은 <b>열 때 고른 달</b>을 마감합니다. 창을 띄운 채 뒤 화면에서 다른 달을 봐도 바뀌지 않습니다 (창 위쪽에 「○월 → ○월 이월」이 적혀 있습니다).</li>
+<li>창을 띄워 둔 사이 정산완료나 입고가 있으면 장부 재고가 바로 바뀝니다. 넣던 실사 수량은 그대로입니다.</li>
+<li>다음 달에 이미 이월량이 들어 있으면 몇 개 품목이 새 값으로 바뀌는지 알려 주고 묻습니다.</li>
+<li><b>이미 마감한 달을 다시 열면</b> 실사 칸에 지금 다음 달 이월량이 들어 있습니다. 고칠 품목만 고쳐서 다시 마감하면 됩니다.</li>
+</ul>
 <div class="mnote">마감한 달은 재고관리장 위쪽에 "✅ ○월 마감 완료"로 표시됩니다.</div>
 <div class="mwarn">⚠️ 마감한 뒤에 그 달 정산서가 늦게 완료·취소되거나 재고를 수정하면 "⚠️ 마감 뒤 바뀐 품목 ○개" 안내와 <span class="mb">다음 달 이월 반영</span> 버튼이 뜹니다. 버튼을 누르면 그 차이를 다음 달 이월량에도 반영할지 묻습니다.</div>`},
 
@@ -9818,9 +10404,10 @@ const MANUAL=[
 </ol>
 <h4>고치기</h4>
 <ul>
-<li><b>PC</b>: 표에서 구분·품목명·단위·판매가<span class="ma-cost">·원가</span>를 바로 고친 뒤 위쪽 <span class="mb">💾 저장</span>을 <b>꼭</b> 누르십시오. 누르지 않으면 저장되지 않습니다.</li>
+<li><b>PC</b>: 표에서 구분·품목명·단위·판매가<span class="ma-cost">·원가</span>를 바로 고친 뒤 위쪽 <span class="mb">💾 저장</span>을 <b>꼭</b> 누르십시오. 누르지 않으면 저장되지 않습니다. 저장하지 않은 품목이 있으면 위쪽에 <b style="color:#c0392b">● 저장하지 않은 품목 ○개</b>가 보이고, 다른 화면으로 갈 때 저장할지 묻습니다.</li>
 <li><b>휴대폰</b>: 품목 줄을 누르면 「품목 수정」 창이 뜹니다. 고치고 <span class="mb">💾 저장</span>을 누릅니다.</li>
 <li>판매가를 바꾸면 <b>진행중 정산서</b>의 단가도 새 판매가로 바뀝니다. 완료한 정산서는 그대로입니다.</li>
+<li>다른 컴퓨터에서 바꾼 품목과 판매가는 새로고침하지 않아도 이 화면에 들어옵니다. 여러 사람이 서로 다른 품목을 고쳐도 모두 저장됩니다.</li>
 </ul>
 <div class="mwarn">⚠️ <b>품목명을 바꾸면</b> 지난 재고 기록·기본물품 목록·진행중 정산서에는 옛 이름이 그대로 남고, 재고관리장에서는 옛 이름의 재고가 "물품등록에 없음"으로 따로 보입니다. 꼭 필요할 때만 바꾸십시오.</div>
 <h4>삭제</h4>
@@ -9898,7 +10485,8 @@ const MANUAL=[
 </ol>`},
 {g:'함께 쓰는 기능',id:'backup',icon:'💾',t:'백업',pg:'관리',body:`
 <ul>
-<li><b>하루 처음 열 때, 4시간마다, 저녁 8시 20분</b>에 자동으로 백업 파일을 만듭니다. 맨 위 줄에 마지막 자동백업 날짜가 보입니다.</li>
+<li><b>그날 처음 로그인할 때, 4시간마다, 저녁 8시 20분</b>에 자동으로 백업 파일을 만듭니다. 로그아웃해 있는 동안 4시간이 지났으면 다음에 로그인할 때 만듭니다. 맨 위 줄에 마지막 자동백업 날짜가 보입니다.</li>
+<li>서버 자료를 다 읽지 못한 상태에서는 빈 백업 파일을 만들지 않습니다. 이때 <span class="mb">💾 백업</span>을 누르면 읽지 못했다고 알려 줍니다.</li>
 <li>지금 바로 백업하려면 맨 위 <span class="mb">💾 백업</span>(휴대폰은 ☰ → 백업)을 누릅니다.</li>
 <li>백업 폴더를 지정한 PC에서는 그 폴더에, 지정하지 않은 기기(휴대폰 포함)에서는 <b>다운로드</b> 폴더에 저장됩니다. 예) 혼길마트_2026-12-01_2020_저녁마감.json</li>
 </ul>
@@ -9969,23 +10557,28 @@ const MANUAL=[
 {g:'관리자 전용',id:'biz',icon:'📒',t:'연말결산 (요약·지출·매출대사·설정)',aud:'admin',pg:'경영',body:`
 <p>위쪽에서 <b>연도</b>와 <b>기간</b>(연간, 상반기, 하반기, 분기, 월 지정)을 고르고 네 개의 탭을 씁니다. 금액은 추정치이므로 신고 전 세무대리인과 확인하십시오.</p>
 <h4>📊 요약</h4>
-<p>손익계산서(매출, 매출원가·상품매입, 인건비, 경비, 영업이익)와 종합소득세 추정이 나옵니다. 매출은 POS 실매출(입력하지 않은 달은 결산서 금액), 인건비는 승인된 근무로 계산합니다. 위쪽에 정리할 일이 있으면 안내가 뜹니다.</p>
+<p>손익계산서(매출, 매출원가·상품매입, 인건비, 경비, 영업이익)와 종합소득세 추정이 나옵니다. 위쪽에 정리할 일이 있으면 안내가 뜹니다.</p>
+<table class="mtbl"><tr><th style="width:96px">항목</th><th>들어가는 금액</th></tr>
+<tr><td>매출</td><td>POS 실매출. POS를 넣지 않은 달은 결산서 금액 (어느 달인지 함께 표시)</td></tr>
+<tr><td>매입 · 경비</td><td><b>사업용</b>으로 정한 지출의 공급가액 + 비과세 + 공제받지 못하는 부가세. 접대비·승용차 유지비처럼 <b>부가세 공제</b>를 끈 건은 부가세까지 비용입니다. 간이·면세사업자는 부가세가 모두 비용입니다.</td></tr>
+<tr><td>인건비</td><td>승인된 근무 + 관리자가 <span class="mb">+ 근무 추가</span>로 직접 넣은 근무, <b>그 날짜에 쓰던 시급</b>으로 계산합니다. 승인하지 않은 근무가 있으면 위쪽에 알려 줍니다. 사업주가 부담하는 4대보험료는 들어 있지 않으니 지출에 직접 넣으십시오.</td></tr></table>
+<p>부가세는 매출세액보다 매입세액이 많으면 <b>돌려받을 부가세(환급)</b>로 나옵니다. 연간이 아닌 기간을 고르면 예상 세금은 그 기간 소득만으로 계산한 값입니다.</p>
 <h4>💳 지출</h4>
 <ol class="msteps">
 <li>홈택스에서 「사업용신용카드 사용내역」을 <b>거래 건별</b> 엑셀로 내려받습니다.</li>
-<li><span class="mb">📥 카드내역 업로드</span>로 그 파일을 고릅니다. 이미 넣은 거래(같은 날짜·카드·금액)는 <b>중복</b>으로 체크가 꺼져 있습니다.</li>
+<li><span class="mb">📥 카드내역 업로드</span>로 그 파일을 고릅니다. 이미 넣은 거래(같은 날짜·카드·금액·가맹점)는 <b>중복</b>으로 체크가 꺼져 있습니다. 같은 날 같은 곳에서 같은 금액을 두 번 썼으면 두 건 모두 들어갑니다. <b>가맹점별로 합친 파일은 날짜가 없어 넣을 수 없습니다.</b></li>
 <li>건마다 <b>용도</b>(사업용·개인)와 <b>계정과목</b>을 확인하고 <span class="mb">선택한 건 등록</span>을 누릅니다.</li>
-<li>카드가 아닌 지출(세금계산서, 계산서, 현금영수증, 간이영수증 등)은 <span class="mb">+ 직접 입력</span>으로 넣습니다. 합계를 넣으면 공급가액·부가세가 나뉩니다. 영수증 사진·PDF를 붙일 수 있습니다.</li>
+<li>카드가 아닌 지출(세금계산서, 계산서, 현금영수증, 간이영수증 등)은 <span class="mb">+ 직접 입력</span>으로 넣습니다. 합계를 넣으면 공급가액·부가세가 나뉩니다. <b>증빙</b>을 고르면 계산서는 합계가 비과세로 들어가고, 간이영수증·없음은 부가세 공제가 꺼집니다. 영수증 사진·PDF를 붙일 수 있습니다.</li>
 <li>위쪽 필터(⬜ 확인필요, 🟦 사업용, 🟧 개인, 🚫 국세청 불공제, ⚠️ 실판매자 확인, 🔀 국세청과 다름, 📷 영수증 없음)로 정리할 건만 골라 봅니다.</li>
 <li><span class="mb">🏷️ 거래처 규칙</span>: 가맹점별로 정한 용도·계정과목을 기억해 다음 업로드 때 자동으로 채웁니다.</li>
 <li><span class="mb">🖨️ 세무사 전달용</span>: 세무대리인에게 줄 지출 목록을 인쇄합니다.</li>
 </ol>
 <div class="mwarn">⚠️ 같은 거래를 카드 내역과 세금계산서로 두 번 넣지 마십시오. 세금계산서를 받고 카드로 결제한 건은 하나만 넣습니다.</div>
 <h4>🧾 매출대사</h4>
-<p>달마다 POS 마감금액(카드, 현금영수증, 현금)을 넣으면 결산서 합계와 맞춰 보고 차액을 보여 줍니다. 차액이 있으면 사유를 적습니다. 세무신고 매출은 POS 기준입니다.</p>
+<p>달마다 POS 마감금액(카드, 현금영수증, 현금)을 넣으면 결산서 합계와 맞춰 보고 차액을 보여 줍니다. 차액이 있으면 사유를 적습니다. 합계 줄의 차액은 POS를 넣은 달만 맞춘 것입니다. 세무신고 매출은 POS 기준입니다.</p>
 <h4>⚙️ 설정</h4>
 <p>과세유형(일반·간이·면세), 매출 기준(POS 실매출 / 결산서 합계), 종합소득세 공제(인적공제 인원, 연금보험료, 기타 소득공제, 세액공제)를 넣습니다. 바꾸는 즉시 저장되고 요약에 반영됩니다. <b>🗄️ 영수증 저장소 연결 확인</b>도 여기서 합니다.</p>
-<p>맨 위 <span class="mb">📥 CSV</span>와 <span class="mb">🖨️ 결산 인쇄</span>로 내려받거나 인쇄합니다.</p>`},
+<p>맨 위 <span class="mb">📥 CSV</span>와 <span class="mb">🖨️ 결산 인쇄</span>로 내려받거나 인쇄합니다. 매입·경비 내역의 <b>비용</b> 합계는 손익계산서의 상품매입 + 경비와 같습니다. 지출이 많으면 여러 장으로 인쇄됩니다.</p>`},
 {g:'관리자 전용',id:'alba',icon:'⏱️',t:'시간계산 (근무 승인·급여)',aud:'admin',pg:'알바',body:`
 <ol class="msteps">
 <li>왼쪽 아래 <span class="mb">⏱️ 시간계산</span>(휴대폰은 위쪽 메뉴)을 누릅니다.</li>
@@ -9993,10 +10586,18 @@ const MANUAL=[
 <li><b>💵 시급표</b>: 이름·업무종류별 시급을 넣습니다. 이름이나 업무종류를 비워 두면 공통으로 적용됩니다. <span class="mb">+ 행 추가</span>로 줄을 더합니다. <b>기본시급</b>도 넣습니다.</li>
 <li><b>⚙️ 4대보험(%)</b>과 <b>🧾 근로소득세</b>(공제 안 함 / 일용근로소득 원천징수 / 사업소득 3.3% / 직접 입력)를 정합니다.</li>
 <li>근무 목록에 직원이 달력에서 넣은 근무가 나옵니다. 확인하고 <b>승인</b>합니다. 미승인 건은 상태 머리글의 <span class="mb">✅ 일괄승인</span>으로 한꺼번에 승인할 수 있습니다.</li>
-<li>직원 대신 넣을 때는 <span class="mb">+ 근무 추가</span>(이름, 날짜, 출근·퇴근 시간, 메모)를 씁니다.</li>
-<li>이름별 총급여·4대보험·소득세·실수령액이 계산됩니다. 바꾼 내용은 <span class="mb">💾 저장</span>을 누르고, <span class="mb">📥 CSV</span>로 내려받습니다.</li>
+<li>직원 대신 넣을 때는 <span class="mb">+ 근무 추가</span>(이름, 날짜, 출근·퇴근 시간, 메모)를 씁니다. 넣는 즉시 저장되고, 상태에 <b>관리자 입력</b>으로 나옵니다 (승인하지 않아도 급여와 인건비에 들어갑니다). 직원이 직접 넣은 근무를 또 넣으면 두 번 계산되니 목록을 먼저 확인하십시오.</li>
+<li>이름별 총급여·4대보험·소득세·실수령액이 계산됩니다. 시급·공제율을 바꾼 뒤에는 <span class="mb">💾 저장</span>을 누르고, <span class="mb">📥 CSV</span>로 내려받습니다.</li>
 </ol>
-<div class="mnote">승인된 근무는 직원이 고치거나 지울 수 없습니다. 연말결산의 인건비는 승인된 근무만 셉니다.</div>`},
+<h4>시급·공제율을 올릴 때</h4>
+<ol class="msteps">
+<li>시급표나 기본시급, 4대보험, 소득세를 새 값으로 고치고 <span class="mb">💾 저장</span>을 누릅니다.</li>
+<li><b>「💵 새 시급을 쓰는 첫날」</b> 창에 날짜를 넣습니다. 예) 2027-01-01. 이 날짜보다 앞선 근무의 급여와 연말결산 인건비는 지금까지의 값으로 계산합니다.</li>
+<li>잘못 넣은 시급을 바로잡는 것이라 지난 근무까지 모두 바꾸려면 칸을 비우고 <span class="mb">저장</span>을 누릅니다.</li>
+</ol>
+<div class="mtip">💡 <b>올해 중간에 이미 시급을 올렸는데 앞 기간도 지금 시급으로 계산되어 있으면</b>, ① 옛 시급을 넣고 날짜 칸을 비워 저장한 다음, ② 지금 시급을 넣고 올린 날짜를 적어 저장하십시오. 앞 기간은 옛 시급으로 다시 계산됩니다.</div>
+<p>시급표 아래 <b>지난 시급·공제율</b>에 기간별 값이 보입니다. <span class="mb">지우기</span>를 누르면 그 기간도 다음 값으로 계산합니다.</p>
+<div class="mnote">승인된 근무는 직원이 고치거나 지울 수 없습니다. 연말결산의 인건비에는 승인된 근무와 관리자가 직접 넣은 근무가 들어갑니다.</div>`},
 {g:'관리자 전용',id:'users',icon:'👥',t:'계정 관리 (계정 추가·역할·원가·결산서 권한)',aud:'admin',body:`
 <ol class="msteps">
 <li>맨 위 <span class="mb">⚙ 계정</span>을 누르면 아래쪽에 <b>👥 계정 목록 (관리자)</b>이 보입니다.</li>
@@ -10012,21 +10613,24 @@ const MANUAL=[
 <div class="mnote">계정마다 최근 로그인 시각이 보입니다. <span class="mb">🔒 보안 전환 현황</span>으로 계정별 보안 로그인 전환 상태를 확인합니다.</div>`},
 {g:'관리자 전용',id:'restore',icon:'↩',t:'복원·보안·저장소',aud:'admin',pg:'관리',body:`
 <h4>스냅샷 복원</h4>
-<p>이 컴퓨터의 브라우저에 30분마다 자동으로 남기는 최근 스냅샷(3개)으로 되돌립니다. 맨 위 <span class="mb">↩ 복원</span> 또는 마트관리의 <b>스냅샷 복원</b>을 누르고 번호를 고릅니다.</p>
+<p>이 컴퓨터의 브라우저에 30분마다 자동으로 남기는 최근 스냅샷(3개)으로 되돌립니다. 맨 위 <span class="mb">↩ 복원</span> 또는 마트관리의 <b>스냅샷 복원</b>을 누르고 번호를 고릅니다. 연말결산 자료(지출·POS·설정)는 스냅샷에 들어 있지 않아 그대로 남습니다.</p>
 <h4>데이터 복원 (백업 파일)</h4>
 <ol class="msteps"><li>마트관리의 <b>데이터 복원</b> 카드를 누릅니다.</li><li>백업 파일(.json)을 고르고 확인합니다.</li></ol>
 <div class="mwarn">⚠️ 복원은 정산서·결산서·재고 등 항목마다 <b>백업 파일 내용으로 통째로 덮어씁니다.</b> 백업한 뒤에 넣은 내용은 사라집니다. 가장 최근 파일을 고르고, 다른 직원이 입력하지 않는 시간에 하십시오.</div>
+<div class="mnote">복원하기 직전에 지금 자료를 <b>「복원전」</b> 백업 파일로 자동 저장합니다. 파일을 잘못 골랐으면 그 파일로 다시 복원하십시오.</div>
 <h4>보안 설정 · 저장소 연결 확인</h4>
 <p><b>보안 설정</b>에서는 로그인한 직원만 자료를 보게 하는 보안 전환 단계를 확인합니다. <b>저장소 연결 확인</b>은 연말결산 영수증 사진을 올리는 저장소가 정상인지 시험합니다.</p>`},
 
 {g:'도움말',id:'faq',icon:'❓',t:'자주 묻는 질문',body:`
 <dl class="mfaq">
-<dt>저장했는데 다른 컴퓨터에 안 보입니다.</dt><dd>맨 위 줄의 ● 색을 보십시오. 빨강이면 인터넷 연결을 확인하고 새로고침(F5)하십시오. 저장 버튼이 있는 화면은 <span class="mb">💾 저장</span>을 눌렀는지도 확인하십시오.</dd>
+<dt>저장했는데 다른 컴퓨터에 안 보입니다.</dt><dd>맨 위 줄의 ● 색을 보십시오. 빨강이거나 화면 아래에 빨간 띠가 있으면 인터넷이 끊긴 것입니다. 창을 그대로 두고 인터넷 연결을 확인하십시오. 다시 연결되면 저장됩니다. 저장 버튼이 있는 화면은 <span class="mb">💾 저장</span>을 눌렀는지도 확인하십시오.</dd>
+<dt>「다른 컴퓨터에서 먼저 고쳐 저장했습니다」가 뜹니다.</dt><dd>같은 정산서를 다른 직원도 고친 것입니다. 그 직원과 확인한 뒤 계속하거나, <span class="mb">취소</span>하고 저장하지 않고 나갔다가 다시 여십시오.</dd>
+<dt>새로고침하거나 창을 닫을 때 「사이트에서 나가시겠습니까?」가 뜹니다.</dt><dd>저장하지 않은 내용(정산서, 이월량, 물품등록, 시급)이 있거나 아직 서버로 보내는 중일 때만 뜹니다. <span class="mb">취소</span>를 누르고 저장한 뒤 다시 하십시오.</dd>
 <dt>갑자기 로그인 화면이 나왔습니다.</dt><dd>1시간 동안 사용하지 않으면 자동으로 로그아웃됩니다. 다시 로그인하십시오. 관리자가 비밀번호를 재발급하거나 계정 권한을 바꾼 경우에도 로그아웃될 수 있습니다.</dd>
 <dt>인쇄 창이 뜨지 않습니다.</dt><dd>브라우저가 팝업을 막은 것입니다. 주소창 오른쪽의 팝업 차단 표시를 눌러 이 사이트의 팝업을 허용하십시오.</dd>
 <dt>정산서를 잘못 완료했습니다.</dt><dd>정산서를 열어 <span class="mb">🔄 정산취소</span>를 하십시오. 삭제하지 마십시오.</dd>
 <dt>정산서를 실수로 지웠습니다.</dt><dd>관리자에게 바로 알리십시오. 백업이나 스냅샷으로 되찾을 수 있습니다.</dd>
-<dt>재고 숫자가 이상합니다.</dt><dd>재고관리장의 날짜 칸을 눌러 그날 입고·출고 내역을 확인하고, 빠졌거나 잘못 들어간 것은 <span class="mb">📝 재고량 수정</span>으로 바로잡으십시오.</dd>
+<dt>재고 숫자가 이상합니다.</dt><dd>재고관리장의 날짜 칸을 눌러 그날 입고·출고 내역을 확인하고, 빠졌거나 잘못 들어간 것은 <span class="mb">📝 재고량 수정</span>으로 바로잡으십시오. 모든 품목이 마이너스로 나오면 지난달을 마감하지 않아 이월량이 비어 있는 것입니다. 위쪽의 <span class="mb">○월 마감하기</span>를 누르십시오.</dd>
 <dt>백업 파일이 혼길마트관련 폴더가 아니라 다운로드 폴더에 있습니다.</dt><dd>그 PC의 브라우저에 백업 폴더가 지정되지 않았거나, 지정한 폴더를 찾지 못한 경우입니다. 마트관리 › <span class="mb">📁 백업 폴더 지정</span>에서 바탕 화면의 혼길마트관련 폴더를 고르십시오. 휴대폰이나 다른 PC는 그 PC의 폴더에 저장할 수 없어 각 기기의 다운로드 폴더에 저장됩니다.</dd>
 <dt>팔려는 품목이 목록에 없습니다.</dt><dd>물품등록에서 <span class="mb">+ 추가</span>로 품목을 먼저 넣으십시오.</dd>
 <dt class="ma-nores">📊 결산서 메뉴가 보이지 않습니다.</dt><dd class="ma-nores">결산서는 관리자와 결산서 권한을 받은 계정만 봅니다. 필요하면 관리자에게 결산서 권한을 요청하십시오.</dd>
@@ -10210,24 +10814,22 @@ function backupData(){
 
 // ── 자동 백업 ──
 const BK_FOLDER='혼길마트관련';   // 백업 파일을 모으는 바탕 화면의 폴더 이름 (폴더 지정 때 이 이름인지 확인합니다)
+const BK_EVERY=4*60*60*1000;     // 정기 백업 간격 (4시간)
 function startAutoBackup(){
   loadBackupDir();               // 지정해 둔 백업 폴더를 불러옵니다
+  // 1. 로그인할 때마다 봅니다 — 오늘 첫 로그인이면 '아침', 마지막 백업이 4시간을 넘겼으면 '정기'
+  //    (예전에는 화면을 밤새 켜 두고 아침에 다시 로그인하면 아침 백업이 없었고, 로그아웃해 있는 동안 지나간 정기 백업도 건너뛰었습니다)
+  clearTimeout(startAutoBackup._first);
+  const day=localStorage.getItem('hm_last_backup')||'', at=+localStorage.getItem('hm_last_backup_at')||0;
+  const label=day!==todayStr()?'아침':Date.now()-at>=BK_EVERY?'정기':'';
+  if(label) startAutoBackup._first=setTimeout(()=>autoBackupToFile(label),3000);
   if(startAutoBackup._on){ updateBackupStatus(); return; }   // 타이머는 처음 한 번만 겁니다
   startAutoBackup._on=true;
-  const today=todayStr();
-  const lastBackup=localStorage.getItem('hm_last_backup')||'';
-
-  // 1. 오늘 첫 실행 시 자동 파일 백업
-  if(lastBackup!==today){
-    setTimeout(function(){
-      autoBackupToFile('아침');
-    }, 3000);
-  }
 
   // 2. 4시간마다 백업
   setInterval(function(){
     autoBackupToFile('정기');
-  }, 4*60*60*1000);
+  }, BK_EVERY);
 
   // 3. 매일 20:20 백업 - 다음 20:20까지 남은 ms 계산
   function scheduleEvening(){
@@ -10246,9 +10848,9 @@ function startAutoBackup(){
   }
   scheduleEvening();
 
-  // 4. 30분마다 localStorage 스냅샷
+  // 4. 30분마다 이 컴퓨터 안에 스냅샷
   setInterval(function(){
-    autoSnapshot();
+    autoSnapshot().catch(e=>console.error('스냅샷 오류:',e));
   }, 30*60*1000);
 
   updateBackupStatus();
@@ -10256,6 +10858,10 @@ function startAutoBackup(){
 
 function autoBackupToFile(label,doneMsg){
   if(!currentUser) return;                  // 로그아웃한 뒤에는 백업하지 않습니다
+  if(!_dataLoaded){                         // 서버 자료를 읽지 못한 상태로 백업하면 빈 파일이 됩니다
+    if(label==='수동') uiAlert('서버 자료를 아직 읽지 못해 백업하지 않았습니다.\n위쪽 동그라미가 초록색이 된 뒤 다시 누르거나, 새로고침하십시오.');
+    return;
+  }
   const data={jungs,results,stockData,priceDB,
     albaData,albaWorkLog,albaConfig,          // 알바 근무·시급표
     stockClose,                               // 월 마감 이력
@@ -10279,24 +10885,35 @@ function autoBackupToFile(label,doneMsg){
         : '💾 다운로드 폴더에 저장했습니다.'));
   });
   localStorage.setItem('hm_last_backup',today);
+  localStorage.setItem('hm_last_backup_at',String(Date.now()));
   localStorage.setItem('hm_last_backup_time',new Date().toLocaleString('ko-KR'));
   updateBackupStatus();
-  autoSnapshot(); // 파일 백업 시 스냅샷도 함께 저장
+  autoSnapshot().catch(e=>console.error('스냅샷 오류:',e)); // 파일 백업 시 스냅샷도 함께 저장
   console.log(`[자동백업] ${filename} 저장됨`);
 }
 
-function autoSnapshot(){
-  if(!currentUser) return;
-  // localStorage에 최근 스냅샷 3개 유지
-  const snap={jungs,results,stockData,priceDB,
+// 스냅샷 — 이 컴퓨터의 브라우저 안(IndexedDB)에 최근 3개를 둡니다.
+// 예전에는 용량이 5MB뿐인 곳(localStorage)에 두어, 정산서가 수백 건 쌓이면 저장이 조용히 실패하고 옛 스냅샷만 남았습니다.
+const SNAP_MAX=3;
+async function snapLoad(){
+  const a=await _bkGet('snaps'); if(Array.isArray(a)) return a;
+  let b=[]; try{ b=JSON.parse(localStorage.getItem('hm_snapshots')||'[]'); }catch(_){}
+  return (Array.isArray(b)?b:[]).filter(x=>x&&typeof x==='object');
+}
+async function autoSnapshot(){
+  if(!currentUser||!_dataLoaded) return;
+  const snap=JSON.parse(JSON.stringify({jungs,results,stockData,priceDB,
     albaData,albaWorkLog,albaConfig,stockClose,memos,
-    timestamp:nowISO()};
-  let snaps=[]; try{ snaps=JSON.parse(localStorage.getItem('hm_snapshots')||'[]'); }catch(_){}
+    timestamp:nowISO()}));
+  let snaps=await snapLoad();
   // 예전 스냅샷에 남아 있던 지출·카드내역 등은 지웁니다 (파일 백업에는 그대로 들어갑니다)
-  snaps=snaps.map(x=>{ if(x&&typeof x==='object'){ delete x.expenses; delete x.bizConfig; delete x.posSales; delete x.vendors; } return x; });
-  snaps.unshift(snap);
-  if(snaps.length>3) snaps.splice(3);
-  localStorage.setItem('hm_snapshots',JSON.stringify(snaps));
+  snaps.forEach(x=>{ delete x.expenses; delete x.bizConfig; delete x.posSales; delete x.vendors; });
+  snaps.unshift(snap); snaps=snaps.slice(0,SNAP_MAX);
+  try{ await _bkPut(snaps,'snaps'); localStorage.removeItem('hm_snapshots'); }
+  catch(e){                                  // 이 브라우저에서 IndexedDB를 쓸 수 없으면 예전 자리에 들어가는 만큼만
+    console.warn('스냅샷을 예전 자리에 저장합니다:',e&&e.message);
+    for(let n=snaps.length;n>0;n--){ try{ localStorage.setItem('hm_snapshots',JSON.stringify(snaps.slice(0,n))); break; }catch(_){ if(n===1) localStorage.removeItem('hm_snapshots'); } }
+  }
   updateBackupStatus();
 }
 
@@ -10509,32 +11126,35 @@ async function saveBackupFile(text,filename,canAsk){
 
 async function restoreSnapshot(){
   if(!isAdmin()){ uiAlert('복원은 자료 전체를 덮어쓰므로 관리자만 할 수 있습니다.'); return; }
-  const snaps=JSON.parse(localStorage.getItem('hm_snapshots')||'[]');
+  const snaps=await snapLoad();
   if(!snaps.length){uiAlert('스냅샷이 없습니다.');return;}
   const options=snaps.map((s,i)=>`${i+1}. ${localDateTimeOf(s.timestamp)} (정산서 ${s.jungs?.length||0}건)`).join('\n');
   const choice=await uiPrompt(`복원할 스냅샷의 번호를 입력하십시오.\n\n${options}`,'',{title:'↩ 스냅샷 복원'});
   const idx=parseInt(choice)-1;
   if(isNaN(idx)||idx<0||idx>=snaps.length){return;}
   const snap=snaps[idx];
-  if(!await uiConfirm(`${localDateTimeOf(snap.timestamp)} 스냅샷으로 복원하시겠습니까?`))return;
-  if(snap.jungs)   {jungs=snap.jungs;   const obj={};jungs.forEach(j=>obj[j.id]=j);fbSet('jungs',obj).catch(()=>{});}
-  if(snap.results) {results=snap.results;const obj={};results.forEach(r=>obj[r.id||Date.now()]=r);fbSet('results',obj).catch(()=>{});}
-  if(snap.stockData){stockData=snap.stockData;fbSet('stockData',encodeStockData(stockData)).catch(()=>{});}
-  if(snap.priceDB) {priceDB=snap.priceDB;const obj={};priceDB.forEach((p,i)=>obj[i]=p);fbSet('priceDB',obj).catch(()=>{});}
-  if(snap.albaData){albaData=snap.albaData;const obj={};albaData.forEach(r=>{if(r&&r.id)obj[r.id]=r;});fbSet('albaData',obj).catch(()=>{});}
-  if(snap.albaWorkLog){albaWorkLog=normalizeWorkLog(snap.albaWorkLog);fbSet('albaWorkLog',albaWorkLog).catch(()=>{});}
-  if(snap.albaConfig){albaConfig=Object.assign(albaConfig,snap.albaConfig);fbSet('albaConfig',albaConfig).catch(()=>{});}
-  if(snap.expenses){expenses=snap.expenses;const obj={};expenses.forEach(x=>{if(x&&x.id)obj[x.id]=x;});fbSet('expenses',obj).catch(()=>{});}
-  if(snap.bizConfig){bizConfig=Object.assign(bizConfig,snap.bizConfig);fbSet('bizConfig',bizConfig).catch(()=>{});}
-  if(snap.posSales){posSales=snap.posSales;fbSet('posSales',posSales).catch(()=>{});}
-  if(snap.stockClose){stockClose=snap.stockClose;fbSet('stockClose',stockClose).catch(()=>{});}
-  if(snap.memos){memos=snap.memos;fbSet('memos',memos).catch(()=>{});updateMemoBadge();}
-  if(snap.vendors){vendors=snap.vendors;fbSet('vendors',vendors).catch(()=>{});}
+  if(!await uiConfirm(`${localDateTimeOf(snap.timestamp)} 스냅샷으로 복원하시겠습니까?\n\n그 뒤에 넣은 정산서·재고 등은 없어집니다.\n(지금 자료는 복원하기 전에 「복원전」 백업 파일로 먼저 저장합니다)`,{danger:true}))return;
+  autoBackupToFile('복원전');                 // 잘못 고른 경우 되돌릴 수 있게
+  showSaving(true);
+  const jobs=[], put=(p,v)=>jobs.push(fbSet(p,v).catch(e=>{ throw new Error(p+' — '+(e&&e.message||e)); }));
+  if(snap.jungs)   {jungs=snap.jungs;   const obj={};jungs.forEach(j=>obj[j.id]=j);put('jungs',obj);}
+  if(snap.results) {results=snap.results;const obj={};results.forEach((r,i)=>obj[r.id||('r'+i+Date.now())]=r);put('results',obj);}
+  if(snap.stockData){stockData=snap.stockData;put('stockData',encodeStockData(stockData));}
+  if(snap.priceDB){ priceReplace(snap.priceDB); const obj={}; priceDB.forEach((p,i)=>obj[i]=p); put('priceDB',obj); }
+  if(snap.albaData){albaData=snap.albaData;const obj={};albaData.forEach(r=>{if(r&&r.id&&!r.fromLog)obj[r.id]=r;});put('albaData',obj);}
+  if(snap.albaWorkLog){albaWorkLog=normalizeWorkLog(snap.albaWorkLog);put('albaWorkLog',albaWorkLog);}
+  if(snap.albaConfig){albaCfgLoad(snap.albaConfig);applyAlbaConfig();put('albaConfig',snap.albaConfig);}
+  if(snap.stockClose){stockClose=snap.stockClose;put('stockClose',stockClose);}
+  if(snap.memos){memos=snap.memos;put('memos',memos);updateMemoBadge();}
   renderJungList();renderResults();renderStock();renderPrice();
   if(typeof syncWorkLogToAlba==='function')syncWorkLogToAlba();
   if(typeof renderMiniCal==='function')renderMiniCal();
   if(typeof buildCharts==='function')buildCharts();
-  uiAlert('✅ 스냅샷 복원 완료!');
+  bizRefresh();
+  const bad=(await Promise.allSettled(jobs)).filter(x=>x.status==='rejected');
+  showSaving(false);
+  if(bad.length) uiAlert(`⚠️ 스냅샷 복원 중 ${bad.length}가지 자료를 서버에 저장하지 못했습니다.\n\n${bad.map(x=>'· '+x.reason.message).join('\n')}\n\n새로고침해 지금 상태를 확인한 뒤 다시 복원하십시오.`);
+  else { addLog(currentUser?.이름||'','스냅샷 복원',localDateTimeOf(snap.timestamp)); uiAlert('✅ 스냅샷 복원 완료!'); }
 }
 
 async function restoreData(input){
@@ -10549,8 +11169,9 @@ async function restoreData(input){
     try{
       const data=JSON.parse(e.target.result);
       if(!data.jungs&&!data.results&&!data.priceDB){
-        uiAlert('올바른 백업 파일이 아닙니다.');return;
+        uiAlert('올바른 백업 파일이 아닙니다.');input.value='';return;
       }
+      autoBackupToFile('복원전');             // 잘못 고른 경우 되돌릴 수 있게 지금 자료를 먼저 저장합니다
       // Firebase에 저장
       if(data.jungs){
         // 배열 또는 객체 모두 처리
@@ -10561,7 +11182,7 @@ async function restoreData(input){
       }
       if(data.results){
         const rArr=Array.isArray(data.results)?data.results:Object.values(data.results);
-        results=rArr.map(r=>({...r,id:String(r.id||Date.now()),날짜:normalizeDate(r.날짜),금액:+r.금액||0}));
+        results=rArr.map((r,i)=>({...r,id:String(r.id||('r'+i+Date.now())),날짜:normalizeDate(r.날짜),금액:+r.금액||0}));
         const obj={};results.forEach(r=>obj[r.id]=r);
         await fbSet('results',obj);
       }
@@ -10570,14 +11191,14 @@ async function restoreData(input){
         await fbSet('stockData',encodeStockData(stockData));
       }
       if(data.priceDB){
-        priceDB=data.priceDB;
-        const obj={};data.priceDB.forEach((p,i)=>obj[i]=p);
+        priceReplace(data.priceDB);
+        const obj={}; priceDB.forEach((p,i)=>obj[i]=p);
         await fbSet('priceDB',obj);
       }
       // ── 알바 ──
       if(data.albaData){
         albaData=Array.isArray(data.albaData)?data.albaData:Object.values(data.albaData);
-        const obj={};albaData.forEach(r=>{if(r&&r.id)obj[r.id]=r;});
+        const obj={};albaData.forEach(r=>{if(r&&r.id&&!r.fromLog)obj[r.id]=r;});      // 직접 넣은 근무만 (직원이 넣은 근무는 근무기록에서 다시 만듭니다)
         await fbSet('albaData',obj);
       }
       if(data.albaWorkLog){
@@ -10589,8 +11210,8 @@ async function restoreData(input){
         applyBasicList(data.basicList);
       }
       if(data.albaConfig){
-        albaConfig=Object.assign(albaConfig,data.albaConfig);
-        await fbSet('albaConfig',albaConfig);
+        albaCfgLoad(data.albaConfig); applyAlbaConfig();
+        await fbSet('albaConfig',data.albaConfig);
       }
       // ── 연말결산 ──
       if(data.expenses){
@@ -10610,6 +11231,7 @@ async function restoreData(input){
       if(typeof syncWorkLogToAlba==='function')syncWorkLogToAlba();
       if(typeof renderMiniCal==='function')renderMiniCal();
       if(typeof buildCharts==='function')buildCharts();
+      bizRefresh(); addLog(currentUser?.이름||'','백업 파일 복원',file.name);
       const cnt=[
         `정산서 ${jungs.length}건`,
         `결산서 ${results.length}건`,
@@ -10701,6 +11323,10 @@ function normBn(v){
 }
 function expUse(e){ return e.용도==='개인'?'개인':(e.용도==='사업'?'사업':''); }
 function isPG(e){ return !!e.pg; }
+// 정리할 건 — 요약의 안내, 지출 탭의 칸·필터가 모두 같은 기준을 씁니다
+function needSeller(e){ return isPG(e)&&!e.실판매자&&expUse(e)!=='개인'; }                          // 결제대행 건의 실제 판매자를 확인해야 함
+function needProof(e){ return expUse(e)==='사업'&&!(e.영수증&&e.영수증.length); }                    // 사업용인데 영수증이 없음
+function ntsDiffers(e){ return !!expUse(e)&&!!e.국세청공제&&((e.국세청공제==='공제')!==!!e.부가세공제); }   // 국세청 판정과 다름 (용도를 정한 건만)
 
 // ── 거래처 규칙 ──
 function vendorOf(bn){ return bn?vendors[toFbKey(bn)]||vendors[bn]||null : null; }
@@ -10752,10 +11378,11 @@ function autoClassify(row){
   const ind=indMatch(row.업태,row.업종);
   if(ind&&ind.pg){ out.pg=true; out.사유='결제대행 경유 — 실제 판매자 확인이 필요합니다.'; }
 
+  const 당연 = /당연|간이/.test(row.국세청비고||'');        // 국세청이 당연·간이 불공제로 본 건은 부가세를 켜지 않습니다
   const v=vendorOf(row.사업자번호);
   if(v&&(v.용도||v.계정)){
     out.용도=v.용도||''; out.계정=v.계정||'';
-    out.부가세=v.계정?(v.부가세!==undefined?!!v.부가세:accVat(v.계정)):false;
+    out.부가세=v.계정&&out.용도==='사업'&&!당연?(v.부가세!==undefined?!!v.부가세:accVat(v.계정)):false;
     out.사유='거래처 규칙';
     return out;
   }
@@ -10765,8 +11392,6 @@ function autoClassify(row){
     if(ind.msg) out.사유=ind.msg;
     else if(!out.사유) out.사유='업종 추천';
   }
-  // 국세청이 당연·간이 불공제로 본 건은 부가세를 켜지 않습니다
-  const 당연 = /당연|간이/.test(row.국세청비고||'');
   out.부가세 = !!out.계정 && out.용도==='사업' && accVat(out.계정) && !당연;
   if(out.용도==='개인') out.계정='', out.부가세=false;
   return out;
@@ -10819,6 +11444,9 @@ async function importCardFile(input){
     hdr.forEach((h,i)=>{ if(COLMAP[h]&&idx[COLMAP[h]]===undefined) idx[COLMAP[h]]=i; });
     if(idx.거래처===undefined||idx.합계===undefined)
       throw new Error('가맹점명 또는 합계 열을 찾지 못했습니다. 다른 형식의 파일로 보입니다.');
+    // 가맹점별로 합친 파일에는 날짜가 없습니다 — 예전에는 모두 오늘 날짜로 들어가 다른 달·다른 해의 지출이 됐습니다
+    if(idx.날짜===undefined)
+      throw new Error('날짜(승인일자) 열이 없는 파일입니다. 가맹점별로 합친 내역으로 보입니다.\n언제 쓴 돈인지 알 수 없어 넣을 수 없습니다.\n\n홈택스 「사업용신용카드 사용내역」에서 거래 건별로 내려받은 파일을 고르십시오.');
 
     const num=v=>{ const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
     const rows=[];
@@ -10853,6 +11481,7 @@ async function importCardFile(input){
 // 엑셀 날짜는 문자열일 수도 일련번호일 수도 있습니다
 function xlDate(v){
   if(v==null||v==='') return '';
+  if(typeof v==='number'&&v>=19000101&&v<=29991231) v=String(Math.round(v));      // 20260831처럼 숫자로 적힌 날짜
   if(typeof v==='number'){
     const d=new Date(Date.UTC(1899,11,30)+v*86400000);
     return `${d.getUTCFullYear()}-${_p2(d.getUTCMonth()+1)}-${_p2(d.getUTCDate())}`;
@@ -10871,31 +11500,31 @@ function dupKeyOf(e){
   return [e.날짜||'',(e.카드번호||'').slice(-4),Math.round(+e.합계||0),normBn(e.사업자번호||'')].join('|');
 }
 function prepareImport(rows,fname){
-  const have=new Set(expenses.map(dupKeyOf));
-  const seen=new Set();
+  // 이미 등록된 건수만큼만 중복으로 봅니다 — 같은 날 같은 가게에서 같은 금액을 두 번 쓴 거래는 두 건 모두 들어가야 합니다
+  const left=new Map(); expenses.forEach(e=>{ const k=dupKeyOf(e); left.set(k,(left.get(k)||0)+1); });
   impRows=rows.map(r=>{
-    const k=dupKeyOf(r);
-    const dup=have.has(k)||seen.has(k);
-    seen.add(k);
+    const k=dupKeyOf(r), n=left.get(k)||0, dup=n>0;
+    if(dup) left.set(k,n-1);
     const c=autoClassify(r);
-    return Object.assign({},r,{_dup:dup,_sel:!dup,용도:c.용도,계정:c.계정,부가세:c.부가세,pg:c.pg,사유:c.사유});
+    return Object.assign({},r,{_dup:dup,_sel:!dup&&!!r.날짜,용도:c.용도,계정:c.계정,부가세:c.부가세,pg:c.pg,사유:c.사유});
   });
   const n=impRows.length, dup=impRows.filter(r=>r._dup).length;
   const 합=impRows.reduce((s,r)=>s+r.합계,0);
   const 기간=[impRows.map(r=>r.날짜).filter(Boolean).sort()[0]||'?',
              impRows.map(r=>r.날짜).filter(Boolean).sort().slice(-1)[0]||'?'];
   const 확인=impRows.filter(r=>!r.용도).length, pg=impRows.filter(r=>r.pg).length;
-  const neg=impRows.filter(r=>r.합계<0).length;
+  const neg=impRows.filter(r=>r.합계<0).length, nod=impRows.filter(r=>!r.날짜).length;
   document.getElementById('impSummary').innerHTML=
      `<b>${esc(fname)}</b><br>`
     +`읽은 거래 <b>${n}건</b> · 합계 <b>${fmt(Math.round(합))}원</b> · 기간 ${기간[0]} ~ ${기간[1]}<br>`
     +(dup?`<span style="color:#b53030">이미 등록된 것으로 보이는 ${dup}건은 체크를 꺼 두었습니다.</span><br>`:'')
     +(neg?`<span style="color:#6b3fa0">환불(음수) ${neg}건이 들어 있습니다.</span><br>`:'')
+    +(nod?`<span style="color:#b53030">날짜를 읽지 못한 ${nod}건은 등록할 수 없습니다. [+ 직접 입력]으로 넣으십시오.</span><br>`:'')
     +`<span style="color:#b3701a">용도를 정해야 하는 건 ${확인}건</span>`
     +(pg?` · <span style="color:#6b3fa0">결제대행 경유 ${pg}건</span>`:'');
   document.getElementById('impBody').innerHTML=impRows.map((r,i)=>`<tr>
-    <td style="text-align:center"><input type="checkbox"${r._sel?' checked':''} onchange="impRows[${i}]._sel=this.checked"></td>
-    <td>${r.날짜||'-'}</td>
+    <td style="text-align:center"><input type="checkbox"${r._sel?' checked':''}${r.날짜?'':' disabled'} onchange="impRows[${i}]._sel=this.checked"></td>
+    <td>${r.날짜||'<span style="color:#b53030">날짜 없음</span>'}</td>
     <td>${esc(r.거래처)}${r.pg?' <span class="ex-badge b-pg">PG</span>':''}</td>
     <td class="num">${fmt(r.합계)}</td>
     <td style="text-align:center">${r.국세청공제?`<span class="ex-badge b-${r.국세청공제}">${r.국세청공제}</span>`:'-'}</td>
@@ -10915,14 +11544,15 @@ function impSet(i,f,v){
   if(f==='용도'&&v==='개인'){ impRows[i].계정=''; impRows[i].부가세=false; }
   if(f==='용도'&&v==='사업'&&impRows[i].계정) impRows[i].부가세=accVat(impRows[i].계정);
 }
-async function commitImport(){
-  const sel=impRows.filter(r=>r._sel);
+async function commitImport(){ return once('commitImport',()=>commitImportRun()); }
+async function commitImportRun(){
+  const sel=impRows.filter(r=>r._sel&&r.날짜);
   if(!sel.length){ uiAlert('등록할 건을 하나 이상 선택하십시오.'); return; }
   showSaving(true);
   try{
     const add=sel.map((r,n)=>({
       id:'ex'+Date.now()+String(n).padStart(3,'0'),
-      출처:'card', 날짜:r.날짜||todayStr(),
+      출처:'card', 날짜:r.날짜,
       구분:r.계정||'기타경비', 항목:'', 거래처:r.거래처, 사업자번호:r.사업자번호,
       카드사:r.카드사, 카드번호:r.카드번호,
       공급가액:r.공급가액, 부가세:r.세액, 비과세:r.비과세, 합계:r.합계,
@@ -10933,8 +11563,8 @@ async function commitImport(){
       등록자:currentUser?.이름||'', 등록일:nowISO()
     }));
     expenses=expenses.concat(add);
-    const obj={}; add.forEach(e=>{ obj[e.id]=e; });
-    await Promise.all(add.map(e=>fbSet('expenses/'+e.id,e)));
+    try{ await stockUpdate(Object.fromEntries(add.map(e=>['expenses/'+e.id,e]))); }        // 한 번에 저장합니다 (중간에 끊겨 일부만 들어가지 않게)
+    catch(e){ const ids=new Set(add.map(x=>x.id)); expenses=expenses.filter(x=>!ids.has(x.id)); throw e; }
     // 용도를 정한 가맹점은 규칙으로 기억해 둡니다
     const done={};
     sel.forEach(r=>{ if(r.용도&&r.사업자번호&&!done[r.사업자번호]){ done[r.사업자번호]=1;
@@ -10967,10 +11597,10 @@ function expMatchFilter(e,f){
     case '사업':   return expUse(e)==='사업';
     case '개인':   return expUse(e)==='개인';
     case '불공제': return e.국세청공제==='불공제';
-    case 'pg':     return isPG(e);
+    case 'pg':     return needSeller(e);
     // 아직 용도를 정하지 않은 건은 '다름'으로 보지 않습니다 (판단 전이므로)
-    case '엇갈림': return !!expUse(e) && !!e.국세청공제 && ((e.국세청공제==='공제')!==!!e.부가세공제);
-    case '무증빙': return !(e.영수증&&e.영수증.length);
+    case '엇갈림': return ntsDiffers(e);
+    case '무증빙': return needProof(e);
     default:       return true;
   }
 }
@@ -11074,22 +11704,23 @@ function expSubLine(e){
 }
 function renderExpTiles(list){
   const biz=list.filter(e=>expUse(e)==='사업');
-  const 경비=biz.reduce((s,e)=>s+(+e.공급가액||0)+(+e.비과세||0),0);
-  const 매입=biz.filter(e=>e.구분==='매입(상품)').reduce((s,e)=>s+(+e.공급가액||0),0);
-  const 공제세액=biz.filter(e=>e.부가세공제).reduce((s,e)=>s+(+e.부가세||0),0);
+  const 경비=biz.reduce((s,e)=>s+expCost(e),0);                     // 요약의 매입액 + 경비와 같은 금액입니다
+  const 매입=biz.filter(e=>e.구분==='매입(상품)').reduce((s,e)=>s+expCost(e),0);
+  const 일반=(bizConfig.과세||'일반')==='일반';                       // 간이·면세사업자는 매입 부가세를 공제하지 않고 비용에 넣습니다
+  const 공제세액=일반?biz.filter(e=>e.부가세공제).reduce((s,e)=>s+(+e.부가세||0),0):0;
   const 개인=list.filter(e=>expUse(e)==='개인').reduce((s,e)=>s+(+e.합계||0),0);
   const 확인=list.filter(e=>!expUse(e)).length;
-  const pg=list.filter(e=>isPG(e)&&!e.실판매자).length;
-  const 엇갈림=list.filter(e=>!!expUse(e)&&!!e.국세청공제&&((e.국세청공제==='공제')!==!!e.부가세공제)).length;
+  const pg=list.filter(needSeller).length;
+  const 엇갈림=list.filter(ntsDiffers).length;
   const t=(cls,lb,vl,sb)=>`<div class="ex-tile ${cls}"><div class="lb">${lb}</div><div class="vl">${vl}</div><div class="sb">${sb||''}</div></div>`;
   document.getElementById('exTiles').innerHTML=
-      t('ok','사업용 경비 (공급가액)',fmt(경비)+'원',`${biz.length}건 · 그중 상품매입 ${fmt(매입)}원`)
-    + t('ok','부가세 공제세액',fmt(공제세액)+'원','공제로 표시한 건만 더했습니다')
+      t('ok','사업용 지출 (비용)',fmt(경비)+'원',`${biz.length}건 · 그중 상품매입 ${fmt(매입)}원`)
+    + t('ok','부가세 공제세액',fmt(공제세액)+'원',일반?'공제로 표시한 건만 더했습니다':`${bizConfig.과세}사업자는 부가세를 비용에 넣습니다`)
     + t('','개인 지출',fmt(개인)+'원','경비에서 빠집니다')
     + t(확인?'warn':'','용도 확인필요',확인+'건',확인?'눌러서 사업·개인을 정하십시오':'모두 정했습니다')
     + t(pg?'warn':'','실판매자 확인',pg+'건',pg?'영수증을 넣어 주십시오':'확인이 끝났습니다')
     + t(엇갈림?'warn':'','국세청과 다름',엇갈림+'건',엇갈림?'세무사와 상의할 목록입니다':'차이 없음');
-  const 미증빙=biz.filter(e=>!(e.영수증&&e.영수증.length)).length;
+  const 미증빙=biz.filter(needProof).length;
   document.getElementById('exFoot').textContent=
     `사업용 ${biz.length}건 중 영수증이 없는 건 ${미증빙}건입니다. 증빙은 신고기한으로부터 5년간 보관해야 합니다.`;
 }
@@ -11170,13 +11801,29 @@ function openExpEdit(id){
   g('ee-세액',eeDraft.부가세||0); g('ee-비과',eeDraft.비과세||0);
   g('ee-용도',eeDraft.용도||''); g('ee-계정',eeDraft.구분||'');
   g('ee-공제',eeDraft.부가세공제?'1':'0'); g('ee-수단',eeDraft.수단||'계좌이체');
+  const pf=eeDraft.증빙||(eeDraft.출처==='card'?'카드':'세금계산서');
+  document.getElementById('ee-증빙').innerHTML=[...new Set([...PROOF_TYPES,pf])].map(x=>`<option${x===pf?' selected':''}>${esc(x)}</option>`).join('');
   g('ee-메모',eeDraft.메모||'');
   eeHint(); renderEeReceipts();
   document.getElementById('eeRcMsg').textContent='';
   document.getElementById('expEditModal').classList.add('show');
 }
-function eeSplit(){           // 합계 → 공급가액·부가세
+// 증빙을 고르면 — 계산서는 면세 거래라 합계를 비과세로, 간이영수증·증빙 없음은 부가세 공제를 끕니다
+function eeProof(){
+  const p=document.getElementById('ee-증빙').value;
+  if(p==='계산서'){ eeSplit(); document.getElementById('ee-공제').value='0'; }
+  else {
+    if(+document.getElementById('ee-비과').value&&!(+document.getElementById('ee-공급').value)) eeSplit();     // 계산서로 골랐다가 바꾼 경우 다시 나눕니다
+    eeAcc();
+  }
+  eeHint();
+}
+function eeSplit(){           // 합계 → 공급가액·부가세 (계산서는 면세라 모두 비과세)
   const t=+document.getElementById('ee-합계').value||0;
+  if(document.getElementById('ee-증빙')?.value==='계산서'){
+    document.getElementById('ee-공급').value=0; document.getElementById('ee-세액').value=0; document.getElementById('ee-비과').value=t;
+    return;
+  }
   const s=Math.round(t/1.1);
   document.getElementById('ee-공급').value=s;
   document.getElementById('ee-세액').value=t-s;
@@ -11191,7 +11838,8 @@ function eeSum(){             // 공급가액+부가세+비과세 → 합계
 function eeAcc(){
   const u=document.getElementById('ee-용도').value;
   const a=document.getElementById('ee-계정').value;
-  document.getElementById('ee-공제').value=(u==='사업'&&a&&accVat(a))?'1':'0';
+  const p=document.getElementById('ee-증빙')?.value||'';
+  document.getElementById('ee-공제').value=(u==='사업'&&a&&accVat(a)&&!['계산서','간이영수증','없음'].includes(p))?'1':'0';
   eeHint();
 }
 function eeHint(){
@@ -11199,8 +11847,9 @@ function eeHint(){
   const a=document.getElementById('ee-계정').value;
   const el=document.getElementById('eeHint');
   if(u==='개인'){ el.textContent='개인 지출은 경비와 부가세 공제에서 모두 빠집니다.'; return; }
-  const h=accHint(a);
-  el.textContent=h||(a?'':'계정과목을 고르면 부가세 공제 여부를 추천해 드립니다.');
+  const h=accHint(a), p=document.getElementById('ee-증빙')?.value||'';
+  const ph=p==='계산서'?'계산서는 면세 거래라 부가세가 없습니다 (합계가 비과세로 들어갑니다).':(p==='간이영수증'||p==='없음')?'이 증빙으로는 부가세를 공제받지 못합니다.':'';
+  el.textContent=[ph,h||(a?'':'계정과목을 고르면 부가세 공제 여부를 추천해 드립니다.')].filter(Boolean).join(' · ');
 }
 function renderEeReceipts(){
   const g=document.getElementById('eeRc');
@@ -11367,7 +12016,8 @@ function exDropInit(){
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
-async function eeSave(){
+async function eeSave(){ return once('eeSave',()=>eeSaveRun()); }
+async function eeSaveRun(){
   const v=id=>document.getElementById(id).value;
   const d=eeDraft;
   d.날짜=v('ee-날짜')||todayStr();
@@ -11377,7 +12027,7 @@ async function eeSave(){
   d.부가세=+v('ee-세액')||0; d.비과세=+v('ee-비과')||0;
   d.용도=v('ee-용도'); d.구분=v('ee-계정')||'기타경비';
   d.부가세공제=v('ee-공제')==='1'&&d.용도==='사업';
-  d.수단=v('ee-수단'); d.메모=v('ee-메모').trim();
+  d.수단=v('ee-수단'); d.증빙=v('ee-증빙'); d.메모=v('ee-메모').trim();
   if(!d.거래처){ uiAlert('거래처를 입력하십시오.'); return; }
   if(!d.출처) d.출처='manual';
   d.수정일=nowISO(); d.수정자=currentUser?.이름||'';
@@ -11385,9 +12035,10 @@ async function eeSave(){
   if(d.pg&&d.메모&&!d.실판매자) d.실판매자=d.메모.split(/[,·]/)[0].trim().slice(0,24);
   showSaving(true);
   try{
-    const idx=expenses.findIndex(x=>x.id===d.id);
+    const idx=expenses.findIndex(x=>x.id===d.id), prev=idx>=0?expenses[idx]:null;
     if(idx>=0) expenses[idx]=d; else expenses.push(d);
-    await fbSet('expenses/'+d.id,d);
+    try{ await fbSet('expenses/'+d.id,d); }
+    catch(e){ const k=expenses.indexOf(d); if(k>=0){ if(prev) expenses[k]=prev; else expenses.splice(k,1); } throw e; }   // 저장하지 못했으면 목록도 되돌립니다
     if(d.사업자번호&&d.용도) saveVendor(d.사업자번호,{상호:d.거래처,용도:d.용도,계정:d.용도==='개인'?'':d.구분,부가세:!!d.부가세공제});
     closeModal('expEditModal');
     renderExp();
@@ -11422,12 +12073,12 @@ function printExp(){
   const 엇=biz.filter(e=>!!e.국세청공제&&((e.국세청공제==='공제')!==!!e.부가세공제));   // 사업용으로 정한 건만
   const byAcc={};
   biz.forEach(e=>{ const k=e.구분||'기타경비';
-    byAcc[k]=byAcc[k]||{n:0,s:0,v:0}; byAcc[k].n++; byAcc[k].s+=(+e.공급가액||0)+(+e.비과세||0); byAcc[k].v+=e.부가세공제?(+e.부가세||0):0; });
+    byAcc[k]=byAcc[k]||{n:0,s:0,v:0,c:0}; byAcc[k].n++; byAcc[k].s+=(+e.공급가액||0)+(+e.비과세||0); byAcc[k].v+=e.부가세공제?(+e.부가세||0):0; byAcc[k].c+=expCost(e); });
   const row=e=>`<tr><td class="c">${e.날짜||''}</td><td>${esc(e.거래처||'')}</td>
     <td class="c">${esc(e.사업자번호||'')}</td><td class="c">${esc(e.구분||'')}</td>
-    <td class="r">${fmt(e.공급가액)}</td><td class="r">${fmt(e.부가세)}</td>
+    <td class="r">${fmt(e.공급가액)}${e.비과세?`<br><span style="font-size:9px;color:#555">비과세 ${fmt(e.비과세)}</span>`:''}</td><td class="r">${fmt(e.부가세)}</td>
     <td class="c">${e.부가세공제?'공제':'불공제'}</td>
-    <td class="c" style="font-size:10px">${esc(e.국세청공제||'-')}</td>
+    <td class="c" style="font-size:10px">${esc(e.국세청공제||'-')}</td><td class="c" style="font-size:10px">${esc(e.증빙||'-')}</td>
     <td style="font-size:10px">${esc(e.메모||'')}</td></tr>`;
   const w=window.open('','_blank');
   if(!w){ uiAlert('팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 시도하십시오.'); return; }
@@ -11438,24 +12089,25 @@ function printExp(){
     +'table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:6px}'
     +'th,td{border:1px solid #aaa;padding:3px 4px}th{background:#eef2f7}'
     +'.c{text-align:center;white-space:nowrap}.r{text-align:right;white-space:nowrap}'
-    +'tfoot td{font-weight:700;background:#f4f7fb}@page{size:A4;margin:10mm}</style></head><body>'
+    +'tfoot td{font-weight:700;background:#f4f7fb}'+PRINT_ROWS+'@page{size:A4;margin:10mm}</style></head><body>'
     +'<h2>혼길마트 지출내역 — '+m+'</h2>'
     +'<div class="sub">출력 '+localDateTimeOf(nowISO())+' · 전체 '+list.length+'건 (사업용 '+biz.length+'건 / 개인 '
       +list.filter(e=>expUse(e)==='개인').length+'건 / 미정 '+확인.length+'건)</div>'
-    +'<h3>계정과목별 요약</h3><table><thead><tr><th>계정과목</th><th>건수</th><th>공급가액</th><th>공제 부가세</th></tr></thead><tbody>'
+    +'<h3>계정과목별 요약</h3><table><thead><tr><th>계정과목</th><th>건수</th><th>공급가액·비과세</th><th>공제 부가세</th><th>비용 (불공제 부가세 포함)</th></tr></thead><tbody>'
     +Object.entries(byAcc).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>
-      `<tr><td>${k}</td><td class="c">${v.n}</td><td class="r">${fmt(v.s)}</td><td class="r">${fmt(v.v)}</td></tr>`).join('')
+      `<tr><td>${k}</td><td class="c">${v.n}</td><td class="r">${fmt(v.s)}</td><td class="r">${fmt(v.v)}</td><td class="r">${fmt(v.c)}</td></tr>`).join('')
     +'</tbody><tfoot><tr><td class="c">합계</td><td class="c">'+biz.length+'</td>'
     +'<td class="r">'+fmt(Object.values(byAcc).reduce((s,v)=>s+v.s,0))+'</td>'
-    +'<td class="r">'+fmt(Object.values(byAcc).reduce((s,v)=>s+v.v,0))+'</td></tr></tfoot></table>'
+    +'<td class="r">'+fmt(Object.values(byAcc).reduce((s,v)=>s+v.v,0))+'</td>'
+    +'<td class="r">'+fmt(Object.values(byAcc).reduce((s,v)=>s+v.c,0))+'</td></tr></tfoot></table>'
     +(엇.length?'<h3>※ 국세청 판정과 다르게 본 건 — 확인 부탁드립니다</h3><table><thead><tr>'
-      +'<th>날짜</th><th>거래처</th><th>사업자번호</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>내 판단</th><th>국세청</th><th>메모</th>'
+      +'<th>날짜</th><th>거래처</th><th>사업자번호</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>내 판단</th><th>국세청</th><th>증빙</th><th>메모</th>'
       +'</tr></thead><tbody>'+엇.map(row).join('')+'</tbody></table>':'')
     +'<h3>사업용 지출 전체</h3><table><thead><tr>'
-    +'<th>날짜</th><th>거래처</th><th>사업자번호</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>공제</th><th>국세청</th><th>메모</th>'
+    +'<th>날짜</th><th>거래처</th><th>사업자번호</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>공제</th><th>국세청</th><th>증빙</th><th>메모</th>'
     +'</tr></thead><tbody>'+biz.map(row).join('')+'</tbody></table>'
     +(확인.length?'<h3>※ 용도를 정하지 못한 건</h3><table><thead><tr>'
-      +'<th>날짜</th><th>거래처</th><th>사업자번호</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>공제</th><th>국세청</th><th>메모</th>'
+      +'<th>날짜</th><th>거래처</th><th>사업자번호</th><th>계정과목</th><th>공급가액</th><th>부가세</th><th>공제</th><th>국세청</th><th>증빙</th><th>메모</th>'
       +'</tr></thead><tbody>'+확인.map(row).join('')+'</tbody></table>':'')
     +'</body></html>');
   w.document.close();
@@ -11788,6 +12440,12 @@ async function myNoteSave(){
   }
 }
 window.addEventListener('beforeunload',()=>{ if(_myNoteTimer) myNoteSave(); });
+// 저장하지 않은 내용이 있는데 새로고침하거나 창을 닫으면 브라우저가 한 번 묻습니다 (예전에는 묻지 않고 없어졌습니다)
+function unsavedWork(){ return !!currentUser&&((editOverlayOpen()&&editDirty())||Object.keys(_stockDirty).length>0||priceUnsaved().length>0||albaDirty||_sending>0); }
+window.addEventListener('beforeunload',e=>{
+  const a=document.activeElement; if(currentUser&&a&&a.matches&&a.matches('input,select,textarea')) a.blur();      // 방금 치던 칸의 숫자까지 셉니다
+  if(unsavedWork()){ e.preventDefault(); e.returnValue=''; }
+});
 
 // ══ 일정관리 ══
 // mySchedules/{아이디}/{id} = {id, 날짜:'YYYY-MM-DD', 시간:'HH:MM'|'', 제목, 메모, 완료, 작성일, 수정일, 완료일}
@@ -11919,7 +12577,7 @@ async function saveSchWork(){
     const logs=await freshWorkSlots(ds,myName);
     if(logs.length&&logs.every(x=>x.승인)){ uiAlert('그사이 이 날 근무가 모두 승인되어 더 넣을 수 없습니다.'); renderSchWork(); return; }
     logs.push({출근:start,퇴근:end,업무:job,승인:false,입력자:myName,입력일:nowISO()});
-    await writeWorkSlots(ds,myName,logs);
+    if(!await writeWorkSlots(ds,myName,logs)) return;
     const a=document.getElementById('sw-출근'), e=document.getElementById('sw-퇴근'); if(a) a.value=''; if(e) e.value='';
     renderSchWork(); renderSchedule(); syncWorkLogToAlba();
     if(document.getElementById('myWorkModal')?.classList.contains('show')) renderMyWork();
@@ -11934,7 +12592,7 @@ async function delSchWork(i){
   const logs=await freshWorkSlots(ds,myName);
   if(logs[i]?.승인){ uiAlert('그사이 승인된 회차라 삭제할 수 없습니다.'); renderSchWork(); renderSchedule(); return; }
   logs.splice(i,1);
-  await writeWorkSlots(ds,myName,logs);
+  if(!await writeWorkSlots(ds,myName,logs)) return;
   renderSchWork(); renderSchedule(); syncWorkLogToAlba();
   if(document.getElementById('myWorkModal')?.classList.contains('show')) renderMyWork();
 }
@@ -12107,6 +12765,17 @@ async function schAlertDone(id){
   showSchAlert(_schAlertList,_schAlertList.filter(s=>!acked.has(schSig(s))));
 }
 
+// 표·창을 다시 그려도 커서가 있던(또는 방금 옮겨 간) 칸으로 커서를 돌려놓습니다
+// (예전에는 값을 넣고 Tab을 누르거나 다음 칸을 누르면 그 순간 표가 새로 그려져 커서가 사라지고, 이어서 친 숫자가 들어가지 않았습니다)
+function keepFocus(box,draw){
+  const S='input,select,textarea', a=document.activeElement, i=box&&a&&box.contains(a)&&a.matches(S)?[...box.querySelectorAll(S)].indexOf(a):-1;
+  const tops=box?[box,...box.querySelectorAll('*')].filter(e=>e.scrollTop).map(e=>[e,e.scrollTop]):[];
+  draw();
+  tops.forEach(([e,t])=>{ if(e.isConnected&&e.scrollTop!==t) e.scrollTop=t; });
+  if(i<0) return;
+  const b=box.querySelectorAll(S)[i]; if(!b||b===document.activeElement) return;
+  b.focus({preventScroll:true}); if(b.tagName==='INPUT'&&b.select) try{ b.select(); }catch(_){}
+}
 function fmt(n){return(+n||0).toLocaleString('ko-KR');}
 
 // ══ 날짜·시각 (로컬 기준) ══
@@ -12144,7 +12813,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'
 function jsq(s){return esc(JSON.stringify(String(s==null?'':s)));}
 // CSV 한 칸 — 쉼표·따옴표·줄바꿈이 있으면 따옴표로 감쌉니다 (엑셀에서 칸이 밀리지 않게)
 function csvCell(v){ const t=String(v==null?'':v); return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t; }
-function dl(c,name,type){const b=new Blob([c],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();}
+function dl(c,name,type){const b=new Blob([c],{type});const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function closeModal(id){document.getElementById(id).classList.remove('show');}
 
 init();
