@@ -250,6 +250,9 @@ body{font-family:'Malgun Gothic',sans-serif;background:#eef2f7;font-size:13px;co
 body.no-cost .cost-col{display:none!important}
 .um-cost{font-size:11.5px;white-space:nowrap;cursor:pointer;color:#1b3a5c}
 .um-cost.on{color:#217a3c;cursor:default;font-weight:700}
+.um-res{font-size:11.5px;white-space:nowrap;cursor:pointer;color:#6c3483}
+.um-perm{display:flex;flex-direction:column;gap:3px}
+.um-perm label{display:flex;align-items:center;gap:3px}
 /* 결산서 수익률 — * 지금 물품등록의 원가로 계산 · ⚠ 원가 없는 품목 있음 · 중복 결산서 */
 .sum-box.pf{border-left-color:#217a3c;background:#eef8f1}
 .sum-box.pf .val{color:#217a3c}
@@ -653,6 +656,7 @@ body.no-cost .cost-col{display:none!important}
   font-size:13px;font-weight:700;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.25);
   z-index:3000;opacity:0;pointer-events:none;transition:opacity .2s}
 #exToast.on{opacity:1}
+body:has(#bkPermBar) #exToast{bottom:100px}   /* 화면 아래 백업 폴더 띠가 있으면 알림은 그 위에 */
 .ex-note{font-size:11px;color:#8a6d3b;background:#fffaf0;border:1px solid #f0e2c0;
   border-radius:6px;padding:7px 9px;margin-bottom:8px;line-height:1.55}
 .rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
@@ -2072,7 +2076,7 @@ body.login #mobileNav{display:none!important}
     <div class="pf-note" id="pfNote"></div>
     <div class="tbl-wrap" style="max-height:calc(100vh - 370px)">
       <table class="dtbl" id="resultTbl">
-        <thead><tr><th>NO</th><th>분향실</th><th>고인</th><th>발인일</th><th>정산액</th><th>원가</th><th>이익</th><th>수익률</th><th>결제</th><th>인원수</th><th>비고</th><th>삭제</th></tr></thead>
+        <thead><tr><th>NO</th><th>분향실</th><th>고인</th><th>발인일</th><th>정산액</th><th class="cost-col">원가</th><th class="cost-col">이익</th><th class="cost-col">수익률</th><th>결제</th><th>인원수</th><th>비고</th><th class="res-del">삭제</th></tr></thead>
         <tbody id="resultBody"></tbody>
       </table>
     </div>
@@ -2188,7 +2192,7 @@ body.login #mobileNav{display:none!important}
       <div class="mgmt-card" onclick="goTab('원가',3)"><div class="icon">💰</div><div class="name">물품등록</div><div class="desc">품목·단가 수정</div></div>
       <div class="mgmt-card" onclick="showPage('일정',ntabOf('일정'))"><div class="icon">📅</div><div class="name">근무시간/일정관리</div><div class="desc">근무시간 입력·내 일정·내 메모</div></div>
       <div class="mgmt-card" onclick="backupData()"><div class="icon">💾</div><div class="name">데이터 백업</div><div class="desc">JSON 파일로 저장</div></div>
-      <div class="mgmt-card" onclick="pickBackupDir()"><div class="icon">📁</div><div class="name">백업 폴더 지정</div><div class="desc" id="bkDirDesc">눌러서 바탕 화면 › 혼길마트관련 › 혼길마트_백업 선택</div></div>
+      <div class="mgmt-card" onclick="pickBackupDir()"><div class="icon">📁</div><div class="name">백업 폴더 지정</div><div class="desc" id="bkDirDesc">눌러서 바탕 화면 › 혼길마트관련 선택</div></div>
       <div class="mgmt-card" id="mgmt-복원" style="display:none" onclick="document.getElementById('restoreFile').click()"><div class="icon">📂</div><div class="name">데이터 복원</div><div class="desc">백업 파일 불러오기</div></div>
       <div class="mgmt-card" id="mgmt-스냅샷" style="display:none" onclick="restoreSnapshot()"><div class="icon">↩</div><div class="name">스냅샷 복원</div><div class="desc">30분 단위 자동 저장본</div></div>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(this)">
@@ -2925,7 +2929,7 @@ async function loadMyProfile(){
   if(!id||typeof id!=='string') return null;
   const p=await fbGet('users/'+id);
   if(!p||p.uid!==u.uid) return null;
-  return {id, 이름:p.이름||id, 역할:p.역할||'user', uid:u.uid, 원가권한:p.원가권한};
+  return {id, 이름:p.이름||id, 역할:p.역할||'user', uid:u.uid, 원가권한:p.원가권한, 결산권한:p.결산권한};
 }
 // 예전 방식 계정을 Firebase 인증으로 옮깁니다 (첫 로그인 때 한 번)
 // 실패해도 로그인은 막지 않습니다 — 다음 로그인 때 다시 시도합니다
@@ -3195,21 +3199,48 @@ function canCost(){ return !!currentUser&&hasCostPerm(currentUser.id,currentUser
 function applyCostPerm(){
   document.body.classList.toggle('no-cost',!canCost());
   if(document.getElementById('page-원가')?.classList.contains('on')) renderPrice();
+  if(document.getElementById('page-결산')?.classList.contains('on')) renderResults();     // 결산서의 원가·이익·수익률
+  if(winIsOpen('resultModal')&&openResultDetail._id!=null) openResultDetail(openResultDetail._id);
 }
-// 관리자가 내 원가 권한을 바꾸면 다시 로그인하지 않아도 바로 맞춥니다
+// ── 결산서 권한 — 📊 결산서 화면을 볼 수 있는 계정 ──
+// 관리자(관리자 역할·song)는 항상 됩니다. 그 밖의 계정은 [⚙ 계정]에서 관리자가 켠 계정만 됩니다 (처음에는 꺼져 있습니다).
+// 결산서의 원가·이익·수익률과 원가 확정은 원가 권한도 있어야 보이고, 결산서 삭제는 관리자만 합니다.
+function hasResultPerm(id,u){
+  if(!u) return false;
+  if(id==='song'||u.역할==='admin') return true;
+  return u.결산권한===true;
+}
+function canResult(){ return !!currentUser&&hasResultPerm(currentUser.id,currentUser); }
+function applyResultPerm(){
+  const on=canResult();
+  const t=document.getElementById('tab-결산'); if(t) t.style.display=on?'':'none';
+  const m=document.getElementById('mgmt-결산'); if(m) m.style.display=on?'':'none';
+  buildMobileNav();
+  const pg=document.getElementById('page-결산');
+  if(!on){
+    closeModal('resultModal'); closeModal('chartBigModal');
+    if(pg&&pg.classList.contains('on')){ showPage('관리',ntabOf('관리')); markMobileTab('관리'); }   // 권한이 꺼지면 결산서 화면을 닫습니다
+  } else if(pg&&pg.classList.contains('on')){ renderResults(); buildCharts(); }
+}
+// 관리자가 내 원가 권한·결산서 권한을 바꾸면 다시 로그인하지 않아도 바로 맞춥니다
 function watchMyCostPerm(){
-  if(watchMyCostPerm._un){ try{ watchMyCostPerm._un(); }catch(_){} watchMyCostPerm._un=null; }
+  (watchMyCostPerm._uns||[]).forEach(f=>{ try{ f(); }catch(_){} });
+  watchMyCostPerm._uns=[];
   if(!currentUser||!window._fbOnValue||_legacyMode) return;
   const id=currentUser.id;
-  try{
-    watchMyCostPerm._un=window._fbOnValue(fbRef('users/'+id+'/원가권한'),snap=>{
-      if(!currentUser||currentUser.id!==id) return;
-      const v=snap.exists()?snap.val():undefined;
-      const before=canCost();
-      currentUser.원가권한=(v===true||v===false)?v:undefined;
-      if(before!==canCost()) applyCostPerm();
-    },()=>{});            // 읽지 못해도 로그아웃하지 않습니다 (다음 로그인 때 반영됩니다)
-  }catch(_){}
+  const watch=(field,can,apply)=>{
+    try{
+      watchMyCostPerm._uns.push(window._fbOnValue(fbRef('users/'+id+'/'+field),snap=>{
+        if(!currentUser||currentUser.id!==id) return;
+        const v=snap.exists()?snap.val():undefined;
+        const before=can();
+        currentUser[field]=(v===true||v===false)?v:undefined;
+        if(before!==can()) apply();
+      },()=>{}));          // 읽지 못해도 로그아웃하지 않습니다 (다음 로그인 때 반영됩니다)
+    }catch(_){}
+  };
+  watch('원가권한',canCost,applyCostPerm);
+  watch('결산권한',canResult,applyResultPerm);
 }
 
 function showSaving(v){
@@ -3227,6 +3258,7 @@ function hashPw(pw){
 // ── 로그인 ──
 let _initP=null;            // 처음 열 때 로그인 상태를 확인하는 동안에는 로그인 버튼을 기다리게 합니다
 async function doLogin(){
+  bkAskOnLogin();       // 이 PC에 백업 폴더가 있으면, 로그인을 누른 이 순간에 폴더 권한을 받아 둡니다 (어떤 아이디로 로그인하든)
   if(_initP){ try{ await _initP; }catch(_){} }
   if(currentUser) return;
   const id=document.getElementById('li-id').value.trim();
@@ -3286,12 +3318,12 @@ async function doLogin(){
       if(!rec||!rec.pw||rec.pw!==hashPw(pw)){ showLoginErr('아이디 또는 비밀번호가 올바르지 않습니다.'); return; }
       const mig=await migrateLegacyAccount(id,pw);
       if(mig.ok){
-        user={id,이름:rec.이름||id,역할:rec.역할||'user',uid:mig.uid,원가권한:rec.원가권한};
+        user={id,이름:rec.이름||id,역할:rec.역할||'user',uid:mig.uid,원가권한:rec.원가권한,결산권한:rec.결산권한};
         _legacyMode=false; _authIssue='';
         addLog(rec.이름||id,'보안 로그인으로 전환');
       } else {
         // Firebase 인증을 아직 켜지 않았거나 일시적인 문제 — 예전 방식으로 들어오게 하고 관리자에게 알립니다
-        user={id,이름:rec.이름||id,역할:rec.역할||'user',원가권한:rec.원가권한};
+        user={id,이름:rec.이름||id,역할:rec.역할||'user',원가권한:rec.원가권한,결산권한:rec.결산권한};
         _legacyMode=true; _authIssue=mig.code;
       }
     }
@@ -3317,13 +3349,9 @@ async function onLoginSuccess(){
   document.body.classList.remove('login');
   document.getElementById('userBar').style.display='flex';
   document.getElementById('ubUser').textContent=currentUser.이름+'('+currentUser.id+')';
-  // 권한별 탭 표시
-  document.getElementById('tab-결산').style.display=isAdmin()?'':'none';
+  // 권한별 탭 표시 (결산서는 결산서 권한 — applyResultPerm)
   document.getElementById('tab-경영').style.display=isAdmin()?'':'none';
   document.getElementById('tab-알바').style.display=isAdmin()?'':'none';
-  // 마트관리 화면의 결산서 카드도 권한에 따라 표시/숨김
-  const mgmtResult=document.getElementById('mgmt-결산');
-  if(mgmtResult) mgmtResult.style.display=isAdmin()?'':'none';
   const mgmtBiz=document.getElementById('mgmt-경영');
   if(mgmtBiz) mgmtBiz.style.display=isAdmin()?'':'none';
   ['mgmt-지출','mgmt-저장소'].forEach(id=>{
@@ -3338,6 +3366,7 @@ async function onLoginSuccess(){
     if(c) c.style.display=isAdmin()?'':'none';     // 복원은 자료 전체를 덮어쓰므로 관리자만 합니다
   });
   applyCostPerm();                     // 원가 권한이 없으면 원가 칸을 숨깁니다
+  applyResultPerm();                   // 결산서 권한이 있으면 결산서 메뉴·카드를 보여 줍니다
   watchMyCostPerm();
   addHelpButtons();                    // 화면마다 📖 사용법 버튼
   manFirstHint();
@@ -3377,6 +3406,7 @@ function forceLogout(msg,opt){
   if(_basicTemp){ BASIC.length=0; (_basicSaved||BASIC_DEFAULT).forEach(b=>BASIC.push(b)); _basicTemp=null; _basicSaved=null; updateBasicTempNotes(); }   // '이번만' 목록은 로그아웃하면 버립니다
   const chip=document.getElementById('ubSec'); if(chip) chip.style.display='none';
   hideIdleWarn();
+  if(typeof bkBar==='function') bkBar(false);   // 백업 폴더 허용 띠는 로그인한 뒤에 다시 보입니다
   document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
   const eo=document.getElementById('editOverlay'); if(eo) eo.style.display='none';
   closeMore&&closeMore();
@@ -3518,7 +3548,7 @@ function normalizeJung(j){
 // ── 계정 관리 ──
 function openUserMgmt(){
   document.getElementById('umCurUser').textContent=currentUser.이름;
-  document.getElementById('umRoleBadge').textContent=isAdmin()?'관리자':'일반';
+  document.getElementById('umRoleBadge').textContent=manTag(manMe());   // 예: 관리자 · 일반 · 일반 · 결산서 권한
   document.getElementById('adminSection').style.display=isAdmin()?'':'none';
   ['um-oldpw','um-newpw','um-newpw2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   loadLogs();document.getElementById('userMgmtModal').classList.add('show');
@@ -3633,7 +3663,7 @@ async function renderUserList(){
   const stat=u=>u.uid?'<span class="um-st ok">🔒 전환됨</span>'
                :u.pw?'<span class="um-st wait">⏳ 첫 로그인 전</span>'
                :'<span class="um-st bad">⚠️ 재발급 필요</span>';
-  box.innerHTML=`<table class="um-tbl"><thead><tr><th>아이디</th><th>이름</th><th>역할</th><th title="물품등록의 원가를 보고 고칠 수 있습니다">원가</th><th>상태</th><th></th></tr></thead><tbody>${
+  box.innerHTML=`<table class="um-tbl"><thead><tr><th>아이디</th><th>이름</th><th>역할</th><th title="원가: 물품등록의 원가를 보고 고칩니다 · 결산서: 📊 결산서 화면을 봅니다">권한</th><th>상태</th><th></th></tr></thead><tbody>${
     rows.map(([k,u])=>{
       const me=k===currentUser.id;
       const role=k==='song'?'<span style="font-size:11px;color:#666">관리자(고정)</span>'
@@ -3644,9 +3674,11 @@ async function renderUserList(){
       const act=me?'<span style="font-size:11px;color:#999">내 계정</span>'
         :`<button class="btn btn-info btn-sm" data-id="${esc(k)}" onclick="openReissue(this.dataset.id)">재발급</button>
           <button class="btn btn-danger btn-sm" data-id="${esc(k)}" onclick="deleteUser(this.dataset.id)">삭제</button>`;
-      const cost=(k==='song'||u.역할==='admin')
-        ?'<span class="um-cost on" title="관리자는 항상 원가를 보고 고칠 수 있습니다">✔ 관리자</span>'
-        :`<label class="um-cost" title="켜면 물품등록의 원가를 보고 고칠 수 있습니다"><input type="checkbox" data-id="${esc(k)}"${hasCostPerm(k,u)?' checked':''} onchange="setCostPerm(this.dataset.id,this.checked,this)"> 원가</label>`;
+      const adm=k==='song'||u.역할==='admin';
+      const cost=adm
+        ?'<span class="um-cost on" title="관리자는 원가와 결산서를 항상 볼 수 있습니다">✔ 관리자</span>'
+        :`<div class="um-perm"><label class="um-cost" title="켜면 물품등록의 원가를 보고 고칠 수 있습니다"><input type="checkbox" data-id="${esc(k)}"${hasCostPerm(k,u)?' checked':''} onchange="setCostPerm(this.dataset.id,this.checked,this)"> 원가</label>`
+         +`<label class="um-res" title="켜면 📊 결산서 화면을 볼 수 있습니다"><input type="checkbox" data-id="${esc(k)}"${hasResultPerm(k,u)?' checked':''} onchange="setResultPerm(this.dataset.id,this.checked,this)"> 결산서</label></div>`;
       return `<tr><td><b>${esc(k)}</b>${last}</td><td>${esc(u.이름||'')}</td><td>${role}</td><td>${cost}</td><td>${stat(u)}</td><td class="um-act">${act}</td></tr>`;
     }).join('')}</tbody></table>`;
 }
@@ -3672,6 +3704,18 @@ async function setCostPerm(id,on,cb){
     await fbSet('users/'+id+'/원가권한',on); u.원가권한=on;
     addLog(currentUser.이름,'원가 권한',`${id} → ${on?'켬':'끔'}`);
     expToast(on?'원가 권한을 켰습니다.':'원가 권한을 껐습니다.');
+  }catch(e){ uiAlert('바꾸지 못했습니다: '+e.message); if(cb) cb.checked=!on; }
+}
+// 결산서 권한 켜기·끄기 (관리자 역할 계정은 항상 켜져 있습니다)
+async function setResultPerm(id,on,cb){
+  if(!isAdmin()) return;
+  const u=_usersCache[id]; if(!u) return;
+  const costNote=on&&!hasCostPerm(id,u)?'\n\n결산서의 원가·이익·수익률은 원가 권한도 켜야 보입니다.':'';
+  if(!await uiConfirm(`${u.이름||id}(${id}) 계정이 📊 결산서를 ${on?'볼 수 있게 합니다':'볼 수 없게 합니다'}.${costNote}\n계속하시겠습니까?`)){ if(cb) cb.checked=!on; return; }
+  try{
+    await fbSet('users/'+id+'/결산권한',on); u.결산권한=on;
+    addLog(currentUser.이름,'결산서 권한',`${id} → ${on?'켬':'끔'}`);
+    expToast(on?'결산서 권한을 켰습니다.':'결산서 권한을 껐습니다.');
   }catch(e){ uiAlert('바꾸지 못했습니다: '+e.message); if(cb) cb.checked=!on; }
 }
 async function deleteUser(id){
@@ -4002,6 +4046,7 @@ async function init(){
   document.getElementById('nw-날짜').value=('0'+(now.getMonth()+1)).slice(-2)+('0'+now.getDate()).slice(-2);
   updateNFN();
   initKoreanInputs();   // 고인·상주 입력란 한글 변환기 연결
+  loadBackupDir();      // 이 PC에 지정해 둔 백업 폴더를 로그인 전에 불러 둡니다 (로그인을 누를 때 폴더 권한을 받기 위해)
   _initP=restoreSession();
 }
 // 이 브라우저에 Firebase 로그인이 남아 있고 1시간 안에 쓴 적이 있으면 그대로 들어갑니다
@@ -4087,7 +4132,7 @@ function buildMobileNav(){
   if(!tabs) return;
   const items=[
     ['진행중','📁 정산서',true],
-    ['결산','📊 결산서',isAdmin()],
+    ['결산','📊 결산서',canResult()],
     ['경영','📒 연말결산',isAdmin()],
     ['재고','📦 재고관리',true],
     ['원가','💰 물품등록',true],
@@ -4141,6 +4186,7 @@ function showPage(name,btn){
     if(typeof bizTab!=='undefined') bizTab='지출';
     name='경영'; btn=ntabOf('경영');
   }
+  if(name==='결산'&&!canResult()){ name='관리'; btn=ntabOf('관리'); }   // 결산서 권한이 없으면 마트관리로
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
   const pg=document.getElementById('page-'+name);
@@ -7915,9 +7961,11 @@ function renderResults(){
     <div class="sum-box"><div class="lbl">전체 정산액</div><div class="val">${fmt(total)}원</div></div>
     <div class="sum-box"><div class="lbl">이번달 건수</div><div class="val">${mc}건</div></div>
     <div class="sum-box"><div class="lbl">이번달 정산액</div><div class="val">${fmt(mt)}원</div></div>
-    <div class="sum-box pf"><div class="lbl">${pl} 이익</div><div class="val${ps.이익<0?' pf-neg':''}">${ps.기준>0?fmt(Math.round(ps.이익))+'원':'–'}</div></div>
-    <div class="sum-box pf"><div class="lbl">${pl} 수익률</div><div class="val">${ps.기준>0?pfPct(ps.이익/ps.기준*100):'–'}</div></div>`;
+    <div class="sum-box pf cost-col"><div class="lbl">${pl} 이익</div><div class="val${ps.이익<0?' pf-neg':''}">${ps.기준>0?fmt(Math.round(ps.이익))+'원':'–'}</div></div>
+    <div class="sum-box pf cost-col"><div class="lbl">${pl} 수익률</div><div class="val">${ps.기준>0?pfPct(ps.이익/ps.기준*100):'–'}</div></div>`;
   const body=document.getElementById('resultBody');body.innerHTML='';
+  const adm=isAdmin();                       // 삭제는 관리자만 — 결산서 권한만 있는 계정에는 삭제 칸을 두지 않습니다
+  const thDel=document.querySelector('#resultTbl th.res-del'); if(thDel) thDel.style.display=adm?'':'none';
   let nCur=0,nMiss=0,nDup=0,nNone=0;
   list.slice().reverse().forEach((r,i)=>{
     const idx=results.indexOf(r);const tr=document.createElement('tr');
@@ -7937,22 +7985,23 @@ function renderResults(){
     if(dup) nDup++;
     tr.innerHTML=`<td>${results.length-idx}</td><td>${esc(r.분향실||'')}</td><td class="left">${esc(r.고인||'')}</td><td>${esc(r.날짜||'')}</td>
       <td style="text-align:right">${dup}${fmt(r.금액||0)}</td>
-      <td style="text-align:right">${c원가}</td><td style="text-align:right">${c이익}</td><td style="text-align:right">${c률}</td>
+      <td class="cost-col" style="text-align:right">${c원가}</td><td class="cost-col" style="text-align:right">${c이익}</td><td class="cost-col" style="text-align:right">${c률}</td>
       <td><span class="badge badge-${r.결제==='카드결제'?'card':r.결제==='현금결제'?'cash':'rcpt'}">${esc(r.결제||'')}</span></td>
       <td>${esc(r.인원수||'')}명</td><td>${esc(r.비고||'')}</td>
-      <td>${isAdmin()?`<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();delResult(${jsq(r.id)})">삭제</button>`:'-'}</td>`;
+      ${adm?`<td class="res-del"><button class="btn btn-danger btn-sm" onclick="event.stopPropagation();delResult(${jsq(r.id)})">삭제</button></td>`:''}`;
     body.appendChild(tr);
   });
   // 표시 안내와 [원가 확정] 버튼 — 보이는 결산서 중 지금 원가로 계산하는 것이 있을 때만
-  const note=[nCur?'<span class="pf-cur">*</span> 지금 물품등록의 원가로 계산 (원가를 다 넣은 뒤 [📌 원가 확정]을 누르면 그 값으로 고정됩니다)':'',
-    nMiss?'<span class="pf-miss">⚠</span> 원가 없는 품목은 빼고 계산':'',
+  const cost=canCost();
+  const note=[nCur&&cost?'<span class="pf-cur">*</span> 지금 물품등록의 원가로 계산 (원가를 다 넣은 뒤 [📌 원가 확정]을 누르면 그 값으로 고정됩니다)':'',
+    nMiss&&cost?'<span class="pf-miss">⚠</span> 원가 없는 품목은 빼고 계산':'',
     nDup?`<span class="pf-dup">중복</span> 같은 정산서의 결산서가 둘 이상 — 하나를 지우십시오`:''].filter(Boolean).join(' · ');
   const ne=document.getElementById('pfNote'); if(ne) ne.innerHTML=note;
-  const fb=document.getElementById('pfFixBtn'); if(fb) fb.style.display=nCur&&isAdmin()?'':'none';
+  const fb=document.getElementById('pfFixBtn'); if(fb) fb.style.display=nCur&&cost?'':'none';
 }
 // 보이는 결산서의 정산서 중, 지금 물품등록의 원가로 계산하는 품목에 지금 원가를 저장합니다 (이미 저장된 원가는 그대로)
 async function fixCostsListed(){
-  if(!isAdmin()) return;
+  if(!canResult()||!canCost()) return;
   const fm=document.getElementById('filterMonth')?.value||'';
   const list=fm?results.filter(r=>String(r.날짜||'').startsWith(fm)):results;
   const seen=new Set(), targets=[];
@@ -7976,7 +8025,7 @@ async function fixCostsListed(){
 }
 // 한 정산서의 원가를 지금 물품등록의 원가로 다시 저장합니다 (완료 때 물품등록의 원가가 틀렸을 때 등)
 async function recalcJungCost(rid){
-  if(!isAdmin()) return;
+  if(!canResult()||!canCost()) return;
   const r=results.find(x=>String(x.id)===String(rid)), j=jungOfResult(r); if(!j) return;
   const cs=jungCostSnapshot(j,false,'다시 계산');
   if(!cs){ uiAlert('물품등록에 이 정산서 품목의 원가가 없습니다.\n물품등록에 원가를 먼저 넣으십시오.'); return; }
@@ -7992,6 +8041,7 @@ async function recalcJungCost(rid){
 // 결산서 창의 품목별 수익
 function renderResultProfit(r){
   const box=document.getElementById('rdProfit'); if(!box) return;
+  if(!canCost()){ box.innerHTML=''; return; }
   const j=jungOfResult(r);
   if(!j){ box.innerHTML='<div class="pf-h">품목별 수익</div><div class="pf-none">연결된 정산서가 없어 품목별 수익을 계산할 수 없습니다.</div>'; return; }
   const pf=jungProfit(j);
@@ -8010,14 +8060,16 @@ function renderResultProfit(r){
   const foot=[pf.없음?`<div class="pf-miss">⚠ 원가 없는 품목 ${pf.없음}개(${fmt(pf.없음액)}원)는 이익·수익률 계산에서 뺐습니다. 물품등록에 원가를 넣으면 계산됩니다.</div>`:'',
     dupN>1?`<div style="color:#c0392b">같은 정산서와 연결된 결산서가 ${dupN}건 있습니다. 하나를 지우십시오.</div>`:''].join('');
   box.innerHTML=`<div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="pf-h">품목별 수익</div><div class="pf-s">${sub}</div></div>`
-    +(isAdmin()?`<button class="btn btn-gray btn-sm" style="margin-bottom:6px" onclick="recalcJungCost(${jsq(r.id)})" title="정산서에 저장한 원가를 지금 물품등록의 원가로 바꿉니다">🔄 지금 원가로 다시 계산</button>`:'')+`</div>`
+    +(canCost()?`<button class="btn btn-gray btn-sm" style="margin-bottom:6px" onclick="recalcJungCost(${jsq(r.id)})" title="정산서에 저장한 원가를 지금 물품등록의 원가로 바꿉니다">🔄 지금 원가로 다시 계산</button>`:'')+`</div>`
     +`<div class="pf-wrap"><table><thead><tr><th>품목</th><th>수량</th><th>판매가</th><th>원가</th><th>이익</th><th>수익률</th></tr></thead><tbody>${rows||'<tr><td colspan="6" style="text-align:center;color:#999">품목이 없습니다</td></tr>'}${tot}</tbody></table></div>`
     +(foot?`<div class="pf-foot">${foot}</div>`:'');
 }
 // 결산서 한 건 전체 보기
 function openResultDetail(id){
+  if(!canResult()) return;
   const idx=results.findIndex(x=>String(x.id)===String(id));
   const r=results[idx]; if(!r) return;
+  openResultDetail._id=r.id;                 // 권한이 바뀌면 다시 그립니다
   const pay=r.결제||'';
   const row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
   document.getElementById('rdTitle').textContent=`결산서 ${results.length-idx}번`;
@@ -8055,13 +8107,16 @@ async function delResult(id){
   touchMeta('results');
 }
 function exportCSV(){
-  let csv='NO,분향실,고인,발인일,정산액,결제방식,인원수,상주,연락처,비고,원가,이익,수익률(%),원가 기준\n';
+  if(!canResult()) return;
+  const cost=canCost();                      // 원가 권한이 없으면 원가·이익·수익률 열은 넣지 않습니다
+  let csv='NO,분향실,고인,발인일,정산액,결제방식,인원수,상주,연락처,비고'+(cost?',원가,이익,수익률(%),원가 기준':'')+'\n';
   const PM=resultProfitMap();
   results.forEach((r,i)=>{
     const x=PM.get(String(r.id))||{}, pf=x.pf, ok=pf&&pf.기준매출>0;
     const basis=!pf?'정산서 없음':!ok?'원가 없음':[pf.현재?(pf.저장?`일부 현재 원가(${pf.현재}개)`:'현재 원가'):'완료 때 원가',pf.없음?`원가 없는 품목 ${pf.없음}개 제외`:'',x.dup>1?'중복 결산서':''].filter(Boolean).join(' / ');
-    csv+=[i+1,r.분향실,r.고인,r.날짜,r.금액||0,r.결제||'',r.인원수||'',r.상주||'',r.연락처||'',r.비고||'',
-      ok?Math.round(pf.원가):'',ok?Math.round(pf.이익):'',ok?(Math.round(pf.수익률*10)/10).toFixed(1):'',basis].map(csvCell).join(',')+'\n';
+    const row=[i+1,r.분향실,r.고인,r.날짜,r.금액||0,r.결제||'',r.인원수||'',r.상주||'',r.연락처||'',r.비고||''];
+    if(cost) row.push(ok?Math.round(pf.원가):'',ok?Math.round(pf.이익):'',ok?(Math.round(pf.수익률*10)/10).toFixed(1):'',basis);
+    csv+=row.map(csvCell).join(',')+'\n';
   });
   dl('\uFEFF'+csv,'결산서_'+todayStr()+'.csv','text/csv');
 }
@@ -8119,6 +8174,7 @@ function buildCharts(){
 // ── 그래프 크게 보기 ──
 let chartBig=null, chartBigYear=new Date().getFullYear();
 function openChartBig(){
+  if(!canResult()) return;
   chartBigYear=new Date().getFullYear();
   document.getElementById('chartBigModal').classList.add('show');
   renderChartBig();
@@ -9510,7 +9566,8 @@ async function savePrice(opt){
 // 계정마다 쓸 수 있는 기능만 골라 보여 줍니다 (관리자·원가 권한에 따라).
 // 관리자는 다른 계정이 보는 사용법을 골라 보고 인쇄할 수 있습니다 (직원에게 종이로 줄 때).
 // 본문 안의 표시: .ma-adm 관리자만 · .ma-staff 관리자가 아닌 계정만 · .ma-cost 원가 권한만 · .ma-nocost 원가 권한 없는 계정만
-// 장(chapter): {g:묶음, id, icon, t:제목, aud:'admin'|'cost'(없으면 모두), pg:'이 화면 열기'로 갈 화면, body}
+//                 · .ma-res 결산서 권한만 · .ma-nores 결산서 권한 없는 계정만 (여러 개를 붙이면 모두 맞아야 보입니다)
+// 장(chapter): {g:묶음, id, icon, t:제목, aud:'admin'|'cost'|'result'(없으면 모두), pg:'이 화면 열기'로 갈 화면, body}
 const MANUAL=[
 {g:'시작하기',id:'start',icon:'👋',t:'처음 사용하는 분께',body:`
 <p>혼길마트 정산시스템은 장례식장 매점의 <b>정산서 작성 → 정산완료(결제) → 결산서·재고 반영</b>을 한곳에서 처리합니다. 여러 컴퓨터와 휴대폰에서 같은 자료를 실시간으로 함께 봅니다.</p>
@@ -9541,7 +9598,7 @@ const MANUAL=[
 <h4>PC 화면</h4>
 <table class="mtbl"><tr><th style="width:110px">위치</th><th>들어 있는 것</th></tr>
 <tr><td>맨 위 줄</td><td>연결 상태(●), 내 이름(아이디), 시계, 마지막 자동백업, <span class="mb">💾 백업</span><span class="ma-adm">, <span class="mb">↩ 복원</span></span>, <span class="mb">📖 사용법</span>, <span class="mb">⚙ 계정</span>, <span class="mb">로그아웃</span></td></tr>
-<tr><td>왼쪽 메뉴</td><td>📁 정산서 관리<span class="ma-adm">, 📊 결산서, 📒 연말결산</span>, 📦 재고관리, 💰 물품등록, 📝 공용 메모장, 📅 근무시간/일정관리(근무시간 입력·내 일정·내 메모), ⚙️ 마트관리, 📖 사용법</td></tr>
+<tr><td>왼쪽 메뉴</td><td>📁 정산서 관리<span class="ma-res">, 📊 결산서</span><span class="ma-adm">, 📒 연말결산</span>, 📦 재고관리, 💰 물품등록, 📝 공용 메모장, 📅 근무시간/일정관리(근무시간 입력·내 일정·내 메모), ⚙️ 마트관리, 📖 사용법</td></tr>
 <tr class="ma-adm"><td>왼쪽 아래</td><td><span class="mb">⏱️ 시간계산</span> (관리자)</td></tr>
 </table>
 <p>메뉴 위의 빨간 숫자는 아직 끝내지 않은 메모나 다가오는 일정의 개수입니다.</p>
@@ -9561,7 +9618,7 @@ const MANUAL=[
 </ul>
 <h4>⚙️ 마트관리 화면</h4>
 <p>자주 쓰는 기능을 카드로 모아 둔 첫 화면입니다. 카드를 누르면 그 화면으로 갑니다.</p>
-<ul><li>새 정산서 생성 · 정산서 목록 · 재고관리장 · 물품등록 · 일정관리 · 데이터 백업 · 백업 폴더 지정</li>
+<ul><li>새 정산서 생성 · 정산서 목록<span class="ma-res ma-staff"> · 결산서</span> · 재고관리장 · 물품등록 · 근무시간/일정관리 · 데이터 백업 · 백업 폴더 지정</li>
 <li class="ma-adm">관리자: 결산서 · 연말결산 · 지출관리 · 보안 설정 · 저장소 연결 확인 · 데이터 복원 · 스냅샷 복원</li></ul>`},
 
 {g:'정산서',id:'jung-new',icon:'📋',t:'새 정산서 만들기',pg:'진행중',body:`
@@ -9613,7 +9670,7 @@ const MANUAL=[
 </ol>
 <h4>정산완료하면 저절로 되는 일</h4>
 <ul>
-<li><b>결산서</b>가 1건 만들어집니다<span class="ma-staff"> (결산서 화면은 관리자만 봅니다)</span>.</li>
+<li><b>결산서</b>가 1건 만들어집니다<span class="ma-nores"> (결산서 화면은 결산서 권한이 있는 계정만 봅니다)</span>.</li>
 <li><b>재고</b>에서 최종 주문량만큼 <b>발인일 날짜 칸</b>에 출고로 들어갑니다.</li>
 <li class="ma-cost">그때의 <b>원가</b>가 정산서에 함께 저장되어 수익률 계산에 쓰입니다.</li>
 </ul>
@@ -9770,7 +9827,7 @@ const MANUAL=[
 <p>PC는 줄 오른쪽 <span class="mb">삭제</span>, 휴대폰은 「품목 수정」 창의 <span class="mb">삭제</span>를 누릅니다. 삭제하면 바로 저장됩니다.</p>
 <div class="mnote ma-nocost">원가 칸은 원가 권한이 있는 계정에만 보입니다. 원가를 보거나 넣어야 하면 관리자에게 권한을 요청하십시오.</div>`},
 {g:'품목·원가',id:'cost',icon:'🔐',t:'원가 넣기 (원가 권한)',aud:'cost',pg:'원가',body:`
-<p>원가는 품목을 사 오는 값(매입가)입니다. <span class="ma-adm">결산서의 원가·이익·수익률 계산에 쓰입니다.</span><span class="ma-staff">관리자 화면의 수익률 계산에 쓰입니다.</span> 원가 권한이 있는 계정만 보고 고칠 수 있습니다.</p>
+<p>원가는 품목을 사 오는 값(매입가)입니다. <span class="ma-res">결산서의 원가·이익·수익률 계산에 쓰입니다.</span><span class="ma-nores">결산서의 수익률 계산에 쓰입니다.</span> 원가 권한이 있는 계정만 보고 고칠 수 있습니다.</p>
 <ol class="msteps">
 <li><b>PC</b>: 물품등록 표의 <b>원가</b> 칸에 값을 넣고 위쪽 <span class="mb">💾 저장</span>을 누릅니다.</li>
 <li><b>휴대폰</b>: 품목 줄을 눌러 「품목 수정」 창의 <b>원가</b> 칸에 넣고 <span class="mb">💾 저장</span>을 누릅니다.</li>
@@ -9782,7 +9839,7 @@ const MANUAL=[
 <li><b>판매가와 같은 부가세 기준</b>으로 넣습니다. 판매가에 부가세가 들어 있으므로 원가도 부가세가 포함된 매입가를 넣습니다.</li>
 <li>원가가 0이거나 비어 있는 품목은 수익률 계산에서 빠지고 "원가 없음"으로 표시됩니다.</li>
 </ul>
-<div class="mnote">정산을 완료하는 순간의 원가가 그 정산서에 저장됩니다. 나중에 원가를 고쳐도 이미 완료한 정산서의 수익률은 바뀌지 않습니다<span class="ma-adm"> (바꾸려면 결산서 창의 <b>🔄 지금 원가로 다시 계산</b>)</span>.</div>`},
+<div class="mnote">정산을 완료하는 순간의 원가가 그 정산서에 저장됩니다. 나중에 원가를 고쳐도 이미 완료한 정산서의 수익률은 바뀌지 않습니다<span class="ma-res"> (바꾸려면 결산서 창의 <b>🔄 지금 원가로 다시 계산</b>)</span>.</div>`},
 
 {g:'함께 쓰는 기능',id:'memo',icon:'📝',t:'공용 메모장',body:`
 <p>직원 모두가 함께 보는 메모장입니다. PC는 왼쪽 메뉴 <span class="mb">📝 공용 메모장</span>, 휴대폰은 <span class="mb">☰</span> → 공용 메모장으로 엽니다.</p>
@@ -9843,13 +9900,20 @@ const MANUAL=[
 <ul>
 <li><b>하루 처음 열 때, 4시간마다, 저녁 8시 20분</b>에 자동으로 백업 파일을 만듭니다. 맨 위 줄에 마지막 자동백업 날짜가 보입니다.</li>
 <li>지금 바로 백업하려면 맨 위 <span class="mb">💾 백업</span>(휴대폰은 ☰ → 백업)을 누릅니다.</li>
-<li>백업 파일은 지정한 폴더에, 지정하지 않았으면 <b>다운로드</b> 폴더에 저장됩니다. 예) 혼길마트_2026-12-01_2020_저녁마감.json</li>
+<li>백업 폴더를 지정한 PC에서는 그 폴더에, 지정하지 않은 기기(휴대폰 포함)에서는 <b>다운로드</b> 폴더에 저장됩니다. 예) 혼길마트_2026-12-01_2020_저녁마감.json</li>
 </ul>
 <h4>백업 폴더 지정 (PC의 크롬·엣지)</h4>
 <ol class="msteps">
 <li>⚙️ 마트관리 화면의 <b>백업 폴더 지정</b> 카드를 누릅니다.</li>
-<li>백업 파일을 모아 둘 폴더를 고르고 허용합니다.</li>
+<li>바탕 화면의 <b>혼길마트관련</b> 폴더를 고른 뒤, 브라우저가 묻는 창(파일 보기·수정)에서 모두 허용합니다. 바로 백업 파일 하나가 그 폴더에 저장됩니다.</li>
 </ol>
+<ul>
+<li>폴더는 아이디가 아니라 <b>그 PC의 브라우저</b>에 기억됩니다. 한 번 지정하면 그 PC에서는 <b>어떤 아이디로 로그인해도</b> 같은 폴더에 저장됩니다. 크롬과 엣지를 함께 쓰면 각각 한 번씩 지정합니다.</li>
+<li>브라우저를 다시 켠 뒤 로그인하면 브라우저가 폴더 권한을 묻습니다. <b>「방문할 때마다 허용」</b>을 고르면 다음부터는 묻지 않습니다.</li>
+<li>권한을 허용하기 전에 만든 백업은 다운로드 폴더로 가지 않고 기다렸다가, 화면 아래 띠의 <span class="mb">허용</span>을 누르면 바로 그 폴더에 저장됩니다.</li>
+<li>폴더를 옮기거나 지워서 저장할 수 없으면 다운로드 폴더에 저장하고 화면 아래에 알려 드립니다. <span class="mb">폴더 다시 고르기</span>를 눌러 다시 지정하십시오.</li>
+</ul>
+<div class="mnote ma-adm">일반 계정으로 로그인했을 때 만든 백업에는 연말결산 자료(매입·경비·카드내역·거래처 규칙)가 들어 있지 않습니다. 관리자로 로그인했을 때 만든 백업에는 모두 들어 있습니다. 일반 계정 백업으로 복원해도 지금 있는 연말결산 자료는 그대로 둡니다.</div>
 <div class="mnote">백업 파일에는 정산서·결산서·재고·물품등록·근무 기록·메모장 등 업무 자료가 들어 있습니다 (개인 일정·내 메모는 들어 있지 않습니다). 백업 파일을 다른 사람에게 보내지 마십시오.</div>
 <div class="mnote ma-staff">백업 파일로 되돌리는 <b>복원</b>은 관리자만 할 수 있습니다.</div>`},
 {g:'함께 쓰는 기능',id:'account',icon:'🔑',t:'내 계정·비밀번호·로그아웃',body:`
@@ -9863,7 +9927,7 @@ const MANUAL=[
 <p>맨 위 <span class="mb">로그아웃</span>(휴대폰은 ☰ → 로그아웃)을 누릅니다. 여러 사람이 쓰는 컴퓨터에서는 일을 마치면 꼭 로그아웃하십시오. 1시간 동안 사용하지 않으면 자동으로 로그아웃됩니다.</p>`},
 {g:'함께 쓰는 기능',id:'mobile',icon:'📱',t:'휴대폰에서 쓰기',body:`
 <ul>
-<li>위쪽 가로 메뉴(📁 정산서<span class="ma-adm">, 📊 결산서, 📒 연말결산</span>, 📦 재고관리, 💰 물품등록, 📅 근무시간/일정<span class="ma-adm">, ⏱️ 시간계산</span>, ⚙️ 마트관리)를 옆으로 밀어 고릅니다.</li>
+<li>위쪽 가로 메뉴(📁 정산서<span class="ma-res">, 📊 결산서</span><span class="ma-adm">, 📒 연말결산</span>, 📦 재고관리, 💰 물품등록, 📅 근무시간/일정<span class="ma-adm">, ⏱️ 시간계산</span>, ⚙️ 마트관리)를 옆으로 밀어 고릅니다.</li>
 <li>근무시간은 <b>📅 근무시간/일정</b>에서 날짜를 눌러 넣습니다. 내 메모도 그 화면 달력 아래에 있습니다.</li>
 <li>오른쪽 위 <span class="mb">☰</span>을 누르면 공용 메모장, 근무시간/일정관리, 내 근무시간, 기본물품장, 백업, 📖 사용법, 계정, 로그아웃이 나옵니다.</li>
 <li>정산서 목록에서 줄을 한 번 누르면 버튼(메모·편집·보기·인쇄·삭제)이 펼쳐집니다.</li>
@@ -9873,14 +9937,17 @@ const MANUAL=[
 </ul>
 <div class="mtip">💡 휴대폰 홈 화면에 바로가기를 만들어 두면 앱처럼 쓸 수 있습니다. 안드로이드 크롬: ⋮ → 홈 화면에 추가 · 아이폰 사파리: 공유 → 홈 화면에 추가</div>`},
 
-{g:'관리자 전용',id:'results',icon:'📊',t:'결산서와 수익률',aud:'admin',pg:'결산',body:`
+{g:'결산서',id:'results',icon:'📊',t:'결산서와 수익률',aud:'result',pg:'결산',body:`
+<p>정산을 완료한 건이 모이는 화면입니다. 관리자와 <b>결산서 권한</b>을 받은 계정이 봅니다<span class="ma-cost">. 원가·이익·수익률은 원가 권한도 있어야 보입니다</span>.</p>
 <ol class="msteps">
-<li>왼쪽 메뉴 <span class="mb">📊 결산서</span>를 누릅니다. 정산을 완료한 건이 한 줄씩 나옵니다.</li>
-<li>위쪽 상자에 전체 건수·정산액, 이번 달 건수·정산액, 그리고 고른 달(고르지 않으면 이번 달)의 <b>이익·수익률</b>이 나옵니다.</li>
+<li>왼쪽 메뉴 <span class="mb">📊 결산서</span>(휴대폰은 위쪽 메뉴 📊 결산서)를 누릅니다. 정산을 완료한 건이 한 줄씩 나옵니다.</li>
+<li>위쪽 상자에 전체 건수·정산액, 이번 달 건수·정산액<span class="ma-cost">, 그리고 고른 달(고르지 않으면 이번 달)의 <b>이익·수익률</b></span>이 나옵니다.</li>
 <li><b>월 필터</b>로 달을 고르면 그 달만 보입니다. <span class="mb">전체보기</span>로 되돌립니다.</li>
 <li>📊 월별 정산 현황 그래프를 누르면 크게 봅니다.</li>
-<li><span class="mb">📥 CSV</span>: 결산서 전체를 엑셀용 파일로 내려받습니다 (원가·이익·수익률 포함).</li>
+<li><span class="mb">📥 CSV</span>: 결산서 전체를 엑셀용 파일로 내려받습니다<span class="ma-cost"> (원가·이익·수익률 포함)</span>.</li>
 </ol>
+<div class="mnote ma-nocost">원가·이익·수익률 칸은 원가 권한이 있는 계정에만 보입니다. 필요하면 관리자에게 원가 권한을 요청하십시오.</div>
+<div class="ma-cost">
 <h4>원가·이익·수익률 읽기</h4>
 <ul>
 <li><b>원가</b> = 품목별 (원가 × 판매 수량)의 합, <b>이익</b> = 판매금액 − 원가, <b>수익률</b> = 이익 ÷ 판매금액. 품목 수익률의 평균이 아니라 금액으로 계산합니다. 위쪽 상자의 수익률도 그 달 이익 합계 ÷ 판매금액 합계입니다.</li>
@@ -9890,13 +9957,15 @@ const MANUAL=[
 </ul>
 <h4>📌 원가 확정</h4>
 <p>물품등록에 원가를 다 넣은 뒤 누르면, 지금 원가로 계산하는(*) 정산서들에 지금 원가를 저장합니다. 그 뒤에는 물품등록의 원가를 고쳐도 수익률이 바뀌지 않습니다. 한 달만 하려면 먼저 월 필터로 달을 고르십시오. 이미 저장된 원가는 바꾸지 않습니다.</p>
+</div>
 <h4>결산서 한 건 보기</h4>
 <ol class="msteps">
-<li>결산서 줄을 누르면 상세 창이 뜹니다: 발인일, 분향실, 고인, 상주, 연락처, 인원수, 정산액, 결제, 비고와 <b>품목별 수익</b> 표.</li>
-<li><span class="mb">🔄 지금 원가로 다시 계산</span>: 정산서에 저장된 원가를 지금 물품등록의 원가로 바꿉니다 (완료할 때 물품등록의 원가가 틀렸을 때).</li>
+<li>결산서 줄을 누르면 상세 창이 뜹니다: 발인일, 분향실, 고인, 상주, 연락처, 인원수, 정산액, 결제, 비고<span class="ma-cost">와 <b>품목별 수익</b> 표</span>.</li>
+<li class="ma-cost"><span class="mb">🔄 지금 원가로 다시 계산</span>: 정산서에 저장된 원가를 지금 물품등록의 원가로 바꿉니다 (완료할 때 물품등록의 원가가 틀렸을 때).</li>
 <li><span class="mb">📄 정산서 보기</span>: 연결된 정산서를 엽니다.</li>
-<li><span class="mb">삭제</span>: 결산서만 지웁니다. 연결된 정산서와 재고 출고는 그대로 남으므로, 판매를 취소하려면 정산서에서 <b>🔄 정산취소</b>를 하십시오.</li>
-</ol>`},
+<li class="ma-adm"><span class="mb">삭제</span>: 결산서만 지웁니다. 연결된 정산서와 재고 출고는 그대로 남으므로, 판매를 취소하려면 정산서에서 <b>🔄 정산취소</b>를 하십시오.</li>
+</ol>
+<div class="mnote ma-staff">결산서 삭제는 관리자만 할 수 있습니다. 판매를 취소하려면 정산서에서 <b>🔄 정산취소</b>를 하십시오.</div>`},
 {g:'관리자 전용',id:'biz',icon:'📒',t:'연말결산 (요약·지출·매출대사·설정)',aud:'admin',pg:'경영',body:`
 <p>위쪽에서 <b>연도</b>와 <b>기간</b>(연간, 상반기, 하반기, 분기, 월 지정)을 고르고 네 개의 탭을 씁니다. 금액은 추정치이므로 신고 전 세무대리인과 확인하십시오.</p>
 <h4>📊 요약</h4>
@@ -9928,12 +9997,14 @@ const MANUAL=[
 <li>이름별 총급여·4대보험·소득세·실수령액이 계산됩니다. 바꾼 내용은 <span class="mb">💾 저장</span>을 누르고, <span class="mb">📥 CSV</span>로 내려받습니다.</li>
 </ol>
 <div class="mnote">승인된 근무는 직원이 고치거나 지울 수 없습니다. 연말결산의 인건비는 승인된 근무만 셉니다.</div>`},
-{g:'관리자 전용',id:'users',icon:'👥',t:'계정 관리 (계정 추가·역할·원가 권한)',aud:'admin',body:`
+{g:'관리자 전용',id:'users',icon:'👥',t:'계정 관리 (계정 추가·역할·원가·결산서 권한)',aud:'admin',body:`
 <ol class="msteps">
 <li>맨 위 <span class="mb">⚙ 계정</span>을 누르면 아래쪽에 <b>👥 계정 목록 (관리자)</b>이 보입니다.</li>
 <li><b>계정 추가</b>: ➕ 계정 추가에 아이디, 이름, 비밀번호(6자 이상), 역할(일반·관리자)을 넣고 <span class="mb">계정 추가</span>를 누릅니다. 아이디와 비밀번호를 직원에게 알려 주십시오.</li>
-<li><b>역할</b>: 계정 줄의 역할을 일반·관리자로 바꿉니다. 관리자는 결산서·연말결산·시간계산·복원·계정 관리를 씁니다. song은 관리자(고정)입니다.</li>
-<li><b>원가 권한</b>: 원가 칸의 체크를 켜면 그 계정이 물품등록의 원가를 보고 고칠 수 있습니다. 끄면 원가 칸이 보이지 않습니다. 관리자 역할 계정은 항상 켜져 있습니다. 바꾸면 그 직원 화면에 바로 반영됩니다.</li>
+<li><b>역할</b>: 계정 줄의 역할을 일반·관리자로 바꿉니다. 관리자는 결산서·연말결산·시간계산·복원·계정 관리를 모두 씁니다. song은 관리자(고정)입니다. 결산서만 보게 하려면 역할은 일반으로 두고 아래 <b>결산서</b> 권한만 켜십시오.</li>
+<li><b>권한</b> 칸에서 계정마다 켜고 끕니다. 관리자 역할 계정은 모두 항상 켜져 있고(✔ 관리자), 바꾸면 그 직원 화면에 바로 반영됩니다.
+  <ul><li><b>원가</b>: 물품등록의 원가를 보고 고칠 수 있습니다. 끄면 원가 칸이 보이지 않습니다.</li>
+  <li><b>결산서</b>: 📊 결산서 화면(정산 건별 목록·월별 그래프·CSV)을 볼 수 있습니다. 결산서의 원가·이익·수익률과 원가 확정은 <b>원가 권한도 켜야</b> 보입니다. 결산서 삭제는 관리자만 합니다.</li></ul></li>
 <li><b>재발급</b>: 직원이 비밀번호를 잊었을 때 새 비밀번호를 정해 줍니다. 그 계정이 접속해 있던 기기는 로그아웃됩니다.</li>
 <li><b>삭제</b>: 더 쓰지 않는 계정을 지웁니다. 내 계정과 마지막 관리자는 지울 수 없습니다.</li>
 </ol>
@@ -9956,7 +10027,9 @@ const MANUAL=[
 <dt>정산서를 잘못 완료했습니다.</dt><dd>정산서를 열어 <span class="mb">🔄 정산취소</span>를 하십시오. 삭제하지 마십시오.</dd>
 <dt>정산서를 실수로 지웠습니다.</dt><dd>관리자에게 바로 알리십시오. 백업이나 스냅샷으로 되찾을 수 있습니다.</dd>
 <dt>재고 숫자가 이상합니다.</dt><dd>재고관리장의 날짜 칸을 눌러 그날 입고·출고 내역을 확인하고, 빠졌거나 잘못 들어간 것은 <span class="mb">📝 재고량 수정</span>으로 바로잡으십시오.</dd>
+<dt>백업 파일이 혼길마트관련 폴더가 아니라 다운로드 폴더에 있습니다.</dt><dd>그 PC의 브라우저에 백업 폴더가 지정되지 않았거나, 지정한 폴더를 찾지 못한 경우입니다. 마트관리 › <span class="mb">📁 백업 폴더 지정</span>에서 바탕 화면의 혼길마트관련 폴더를 고르십시오. 휴대폰이나 다른 PC는 그 PC의 폴더에 저장할 수 없어 각 기기의 다운로드 폴더에 저장됩니다.</dd>
 <dt>팔려는 품목이 목록에 없습니다.</dt><dd>물품등록에서 <span class="mb">+ 추가</span>로 품목을 먼저 넣으십시오.</dd>
+<dt class="ma-nores">📊 결산서 메뉴가 보이지 않습니다.</dt><dd class="ma-nores">결산서는 관리자와 결산서 권한을 받은 계정만 봅니다. 필요하면 관리자에게 결산서 권한을 요청하십시오.</dd>
 <dt class="ma-nocost">원가 칸이 보이지 않습니다.</dt><dd class="ma-nocost">원가는 원가 권한이 있는 계정만 봅니다. 필요하면 관리자에게 요청하십시오.</dd>
 <dt>비밀번호를 잊었습니다.</dt><dd>관리자에게 비밀번호 재발급을 요청하십시오.</dd>
 <dt>새 기능이 안 보이거나 화면이 이상합니다.</dt><dd>새로고침(F5, 휴대폰은 화면을 아래로 당기기)을 하십시오. 새 버전이 올라가면 각 컴퓨터를 새로고침해야 반영됩니다. 그래도 안 되면 관리자에게 알리십시오.</dd>
@@ -9966,15 +10039,18 @@ const MANUAL=[
 const MANUAL_PAGE={진행중:'jung-new',결산:'results',경영:'biz',재고:'stock-view',원가:'price',일정:'schedule',알바:'alba',관리:'screen'};
 let _man={cur:'start',who:null,q:''};
 // 지금 보는 계정 (관리자는 다른 계정을 골라 볼 수 있습니다)
-function manMe(){ return {id:currentUser?.id||'',이름:currentUser?.이름||'',admin:isAdmin(),cost:canCost()}; }
+function manMe(){ return {id:currentUser?.id||'',이름:currentUser?.이름||'',admin:isAdmin(),cost:canCost(),result:canResult()}; }
+// 계정 권한 이름 (예: 일반 · 원가 · 결산서 권한)
+function manTag(w){ const p=[w.cost?'원가':'',w.result?'결산서':''].filter(Boolean); return (w.admin?'관리자':'일반')+(!w.admin&&p.length?' · '+p.join('·')+' 권한':''); }
 function manWho(){ return _man.who||manMe(); }
-function manChapters(w){ w=w||manWho(); return MANUAL.filter(c=>!c.aud||(c.aud==='admin'&&w.admin)||(c.aud==='cost'&&w.cost)); }
+function manChapters(w){ w=w||manWho(); return MANUAL.filter(c=>!c.aud||(c.aud==='admin'&&w.admin)||(c.aud==='cost'&&w.cost)||(c.aud==='result'&&w.result)); }
 // 이 계정이 볼 본문 (권한에 맞지 않는 부분을 뺍니다)
 function manBody(c,w){
   const d=document.createElement('div'); d.innerHTML=c.body;
   const drop=sel=>d.querySelectorAll(sel).forEach(el=>el.remove());
   if(!w.admin) drop('.ma-adm'); else drop('.ma-staff');
   if(!w.cost) drop('.ma-cost'); else drop('.ma-nocost');
+  if(!w.result) drop('.ma-res'); else drop('.ma-nores');
   return d.innerHTML;
 }
 function manText(c,w){ const d=document.createElement('div'); d.innerHTML=c.t+' '+manBody(c,w); return d.textContent.replace(/\s+/g,' '); }
@@ -9994,7 +10070,7 @@ function openManual(id){
 async function manWhoUI(){
   const lbl=document.getElementById('manWhoLbl'), sel=document.getElementById('manWhoSel');
   const me=manMe();
-  const tag=w=>(w.admin?'관리자':'일반')+(w.cost?' · 원가 권한':'');
+  const tag=manTag;
   if(lbl) lbl.textContent=`${me.이름}(${me.id}) · ${tag(me)}`;
   if(!sel) return;
   if(!isAdmin()){ sel.style.display='none'; if(lbl) lbl.style.display=''; return; }
@@ -10003,7 +10079,7 @@ async function manWhoUI(){
   let all={}; try{ all=await fbGet('users')||{}; }catch(_){ return; }
   _man.users={};
   Object.entries(all).filter(([k,u])=>u&&typeof u==='object'&&k!==me.id).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([k,u])=>{
-    const w={id:k,이름:u.이름||k,admin:u.역할==='admin'||k==='song',cost:hasCostPerm(k,u)};
+    const w={id:k,이름:u.이름||k,admin:u.역할==='admin'||k==='song',cost:hasCostPerm(k,u),result:hasResultPerm(k,u)};
     _man.users[k]=w;
     sel.insertAdjacentHTML('beforeend',`<option value="${esc(k)}">${esc(w.이름)}(${esc(k)}) — ${esc(tag(w))}</option>`);
   });
@@ -10060,7 +10136,7 @@ function renderManual(){
   const c=all.find(x=>x.id===_man.cur)||all[0];
   if(!c){ body.innerHTML=''; return; }
   const i=all.indexOf(c), prev=all[i-1], next=all[i+1];
-  const other=_man.who?`<div class="man-as">👀 <b>${esc(w.이름)}(${esc(w.id)})</b> 계정이 보는 사용법입니다 (${w.admin?'관리자':'일반'}${w.cost?' · 원가 권한':''}).</div>`:'';
+  const other=_man.who?`<div class="man-as">👀 <b>${esc(w.이름)}(${esc(w.id)})</b> 계정이 보는 사용법입니다 (${esc(manTag(w))}).</div>`:'';
   const go=c.pg&&!_man.who?`<button type="button" class="btn btn-sm man-go" onclick="manOpenPage('${c.pg}')">이 화면 열기 →</button>`:'';
   body.innerHTML=other+`<div class="man-h"><span class="man-ic">${c.icon}</span><h2>${esc(c.t)}</h2>${go}</div>`
     +`<div class="man-c">${manBody(c,w)}</div>`
@@ -10098,7 +10174,7 @@ section.pb{break-before:page}
 @media print{@page{size:A4 portrait;margin:10mm}}
 <\/style></head><body>
 <h1>혼길마트 정산시스템 사용법</h1>
-<div class="sub">${esc(w.이름)}(${esc(w.id)}) · ${w.admin?'관리자':'일반'}${w.cost?' · 원가 권한':''} · 출력 ${new Date().toLocaleDateString('ko-KR')}</div>
+<div class="sub">${esc(w.이름)}(${esc(w.id)}) · ${esc(manTag(w))} · 출력 ${new Date().toLocaleDateString('ko-KR')}</div>
 ${toc}${chs}
 <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
 </body></html>`);
@@ -10133,6 +10209,7 @@ function backupData(){
 }
 
 // ── 자동 백업 ──
+const BK_FOLDER='혼길마트관련';   // 백업 파일을 모으는 바탕 화면의 폴더 이름 (폴더 지정 때 이 이름인지 확인합니다)
 function startAutoBackup(){
   loadBackupDir();               // 지정해 둔 백업 폴더를 불러옵니다
   if(startAutoBackup._on){ updateBackupStatus(); return; }   // 타이머는 처음 한 번만 겁니다
@@ -10177,14 +10254,15 @@ function startAutoBackup(){
   updateBackupStatus();
 }
 
-function autoBackupToFile(label){
+function autoBackupToFile(label,doneMsg){
   if(!currentUser) return;                  // 로그아웃한 뒤에는 백업하지 않습니다
   const data={jungs,results,stockData,priceDB,
     albaData,albaWorkLog,albaConfig,          // 알바 근무·시급표
     stockClose,                               // 월 마감 이력
     memos,                                    // 메모장 (개인 일정·개인메모장은 넣지 않습니다)
     basicList:_basicListRaw||null,            // 기본물품장 목록 (편집한 경우)
-    timestamp:nowISO(),version:'2.2'};
+    timestamp:nowISO(),version:'2.2',
+    by:currentUser.id, full:isAdmin()};       // 누가 로그인했을 때 만든 백업인지 (일반 계정이면 연말결산 자료가 빠집니다)
   if(isAdmin()) Object.assign(data,{expenses,bizConfig,posSales,vendors});   // 연말결산·거래처 규칙 (관리자만)
   const today=todayStr();
   const timeStr=new Date().toTimeString().slice(0,5).replace(':','');
@@ -10193,13 +10271,12 @@ function autoBackupToFile(label){
   // 사람이 누른 백업(수동)일 때만 폴더 권한을 다시 물을 수 있습니다
   saveBackupFile(json,filename,label==='수동').then(where=>{
     console.log(`[자동백업] ${filename} → ${where}`);
-    if(label==='수동') expToast(where==='folder'
-      ? `💾 백업 폴더(${_bkDir.name})에 저장했습니다.`
-      : (!_bkDir&&window.showDirectoryPicker
-        ? '💾 다운로드 폴더에 저장했습니다. 마트관리 › 📁 백업 폴더 지정에서 폴더를 골라 두면 그 폴더에 저장됩니다.'
+    if(label!=='수동'||(where==='download'&&_bkDir)) return;   // 폴더에 못 쓴 경우는 saveBackupFile이 알려 줍니다
+    expToast(where==='folder' ? (doneMsg||`💾 백업 폴더(${_bkDir.name})에 저장했습니다.`)
+      : where==='pending' ? `📁 아직 폴더 권한이 없어 저장을 기다립니다. 화면 아래 [허용]을 누르면 ${_bkDir.name} 폴더에 저장합니다.`
+      : (window.showDirectoryPicker
+        ? `💾 다운로드 폴더에 저장했습니다. 마트관리 › 📁 백업 폴더 지정에서 바탕 화면의 ${BK_FOLDER} 폴더를 골라 두면 그 폴더에 저장됩니다.`
         : '💾 다운로드 폴더에 저장했습니다.'));
-    else if(where==='download'&&_bkDir)
-      expToast('백업 폴더에 쓸 권한이 없어 다운로드 폴더에 저장했습니다. 마트관리 › 📁 백업 폴더 지정에서 다시 골라 주십시오.');
   });
   localStorage.setItem('hm_last_backup',today);
   localStorage.setItem('hm_last_backup_time',new Date().toLocaleString('ko-KR'));
@@ -10226,16 +10303,20 @@ function autoSnapshot(){
 function updateBackupStatus(){
   const lastTime=localStorage.getItem('hm_last_backup_time')||'-';
   const el=document.getElementById('ubBackup');
-  if(el) el.textContent='💾 '+lastTime;
+  if(el) el.textContent='💾 '+lastTime+(_bkQueue.length?` (저장 대기 ${_bkQueue.length})`:'');
   const dd=document.getElementById('bkDirDesc');
-  if(dd) dd.textContent=_bkDir?`📂 ${_bkDir.name} 에 저장 · 누르면 바꿉니다`
-                              :'눌러서 바탕 화면 › 혼길마트관련 › 혼길마트_백업 선택';
+  if(dd) dd.textContent=!window.showDirectoryPicker ? '이 기기는 다운로드 폴더에 저장 (폴더 지정은 PC의 크롬·엣지)'
+    : (_bkDir&&_bkBroken) ? `⚠️ ${_bkDir.name} 폴더에 저장하지 못했습니다 · 눌러서 다시 고르십시오`
+    : _bkDir ? `📂 ${_bkDir.name} 에 저장 · 이 PC 모든 아이디`
+    : `눌러서 바탕 화면 › ${BK_FOLDER} 선택`;
 }
 
 // ══ 백업 폴더 (크롬·엣지의 폴더 접근 기능) ══
 // 웹페이지는 C:\... 같은 경로를 직접 지정할 수 없어서, 처음 한 번 폴더를 골라 두면
 // 그 폴더 핸들을 이 컴퓨터의 브라우저(IndexedDB)에 보관해 두고 계속 씁니다.
-let _bkDir=null;
+// 폴더는 아이디가 아니라 '이 PC의 이 브라우저'에 기억되므로, 이 PC에서는 어떤 아이디로 로그인해도 같은 폴더에 저장됩니다.
+let _bkDir=null, _bkPerm='', _bkBroken=false, _bkQueue=[], _bkAsking=null, _bkFlushing=null;
+const BK_QMAX=4;                 // 허용을 기다리는 백업은 최근 4개까지 보관합니다
 function _bkDB(){
   return new Promise((res,rej)=>{
     const r=indexedDB.open('hm_fs',1);
@@ -10243,36 +10324,40 @@ function _bkDB(){
     r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
   });
 }
-async function _bkGet(){
+async function _bkGet(key='backupDir'){
   try{ const db=await _bkDB();
-    return await new Promise(res=>{ const q=db.transaction('h').objectStore('h').get('backupDir');
+    return await new Promise(res=>{ const q=db.transaction('h').objectStore('h').get(key);
       q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); });
   }catch(e){ return null; }
 }
-async function _bkPut(h){
+async function _bkPut(h,key='backupDir'){
   const db=await _bkDB();
   await new Promise((res,rej)=>{ const t=db.transaction('h','readwrite');
-    if(h) t.objectStore('h').put(h,'backupDir'); else t.objectStore('h').delete('backupDir');
+    if(h) t.objectStore('h').put(h,key); else t.objectStore('h').delete(key);
     t.oncomplete=res; t.onerror=()=>rej(t.error); });
 }
 async function loadBackupDir(){
-  if(!window.showDirectoryPicker) return;
+  if(!window.showDirectoryPicker){ updateBackupStatus(); return; }
   _bkDir=await _bkGet();
+  // 허용을 기다리던 백업(브라우저를 껐다 켜도 남아 있습니다)을 불러와 합칩니다
+  const q=await _bkGet('pending');
+  if(Array.isArray(q)) q.forEach(x=>{ if(x&&x.filename&&!_bkQueue.some(y=>y.filename===x.filename)) _bkQueue.push(x); });
+  _bkQueue.sort((x,y)=>String(x.at||'').localeCompare(String(y.at||'')));
   updateBackupStatus();
-  bkCheckPerm();
+  await bkCheckPerm();
 }
-// 브라우저를 다시 켜면 폴더 권한이 '다시 묻기'로 돌아갑니다. 자동 백업은 사람이 누른 동작이 아니라서
-// 브라우저가 권한을 물을 수 없으므로, 화면 아래 띠로 한 번 [허용]을 받습니다.
-// 권한 창에서 '방문할 때마다 허용'을 고르면 다음부터는 묻지 않습니다.
-let _bkPending=null, _bkPendTimer=null;
+// 브라우저를 다시 켜면 폴더 권한이 '다시 묻기'로 돌아갑니다. 그래서 ① 로그인을 누를 때 ② 화면 아래 띠의 [허용]
+// ③ 💾 백업을 누를 때 권한을 받습니다. 권한 창에서 '방문할 때마다 허용'을 고르면 다음부터는 묻지 않습니다.
 async function bkCheckPerm(){
-  if(!_bkDir){ bkBar(false); return; }
+  if(!_bkDir){ _bkPerm=''; bkBar(false); return; }
   let perm='prompt'; try{ perm=await _bkDir.queryPermission({mode:'readwrite'}); }catch(_){}
-  bkBar(perm==='prompt');
+  _bkPerm=perm;
+  if(perm==='granted'){ bkBar(_bkBroken); if(_bkQueue.length) bkFlush(); }
+  else bkBar(true);
 }
 function bkBar(show){
   let b=document.getElementById('bkPermBar');
-  if(!show){ if(b) b.remove(); return; }
+  if(!show||!_bkDir||!currentUser){ if(b) b.remove(); return; }
   if(!b){
     b=document.createElement('div'); b.id='bkPermBar';
     b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:3100;background:#1b3a5c;color:#fff;'
@@ -10280,25 +10365,93 @@ function bkBar(show){
       +'display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px)';
     document.body.appendChild(b);
   }
-  b.innerHTML=`<span>📁 백업 파일을 <b>${esc(_bkDir?.name||'백업 폴더')}</b> 폴더에 저장하려면 [허용]을 누르십시오.`
-    +`<br><span style="font-size:11.5px;color:#cfe0f2">권한 창에서 <b>「방문할 때마다 허용」</b>을 고르면 다음부터는 묻지 않습니다.</span></span>`
-    +`<button class="btn btn-success btn-sm" onclick="bkGrant()">허용</button>`
-    +(_bkPending?`<button class="btn btn-gray btn-sm" onclick="bkPendingDownload()">다운로드로 저장</button>`:'');
+  const n=_bkQueue.length, nm=esc(_bkDir.name);
+  if(_bkBroken&&_bkPerm==='granted'){
+    // 폴더를 옮기거나 지워서 쓸 수 없는 경우 — 폴더를 다시 고르게 합니다 (누른 순간에 폴더 선택 창이 열립니다)
+    b.dataset.mode='broken';
+    b.innerHTML=`<span>⚠️ <b>${nm}</b> 폴더에 백업을 저장하지 못해 다운로드 폴더에 저장했습니다.`
+      +`<br><span style="font-size:11.5px;color:#cfe0f2">폴더를 옮겼거나 지웠을 수 있습니다. 바탕 화면의 <b>${esc(BK_FOLDER)}</b> 폴더를 다시 골라 주십시오.</span></span>`
+      +`<button class="btn btn-success btn-sm" onclick="pickBackupDir()">폴더 다시 고르기</button>`;
+    return;
+  }
+  b.dataset.mode='perm';
+  b.innerHTML=`<span>📁 백업 파일을 <b>${nm}</b> 폴더에 저장하려면 [허용]을 누르십시오.`
+    +(n?` <b style="color:#ffe08a">(저장을 기다리는 백업 ${n}개)</b>`:'')
+    +`<br><span style="font-size:11.5px;color:#cfe0f2">권한 창에서 <b>「방문할 때마다 허용」</b>을 고르면 이 PC에서는 어떤 아이디로 로그인해도 다시 묻지 않습니다.</span></span>`
+    +`<button class="btn btn-success btn-sm" onclick="bkGrant()">허용</button>`;
+}
+// 폴더 권한 요청 — 사람이 누른 그 순간에 불러야 브라우저가 묻습니다 (그래서 await 없이 바로 requestPermission을 부릅니다)
+function bkAsk(){
+  if(!_bkDir) return Promise.resolve('');
+  if(_bkAsking) return _bkAsking;
+  let p;
+  try{ p=Promise.resolve(_bkDir.requestPermission({mode:'readwrite'})); }catch(e){ p=Promise.reject(e); }
+  _bkAsking=p.then(r=>r,e=>{ console.warn('백업 폴더 권한 요청:',e&&e.message); return _bkPerm||'prompt'; })
+    .then(r=>{ _bkAsking=null; _bkPerm=r;
+      if(r==='granted'){ bkBar(_bkBroken); if(_bkQueue.length) bkFlush(); }
+      else bkBar(true);
+      return r; });
+  return _bkAsking;
+}
+// 로그인 버튼(또는 Enter)을 누른 순간 — 어떤 아이디로 로그인하든 이 PC의 백업 폴더 권한을 받아 둡니다
+function bkAskOnLogin(){
+  if(!_bkDir||_bkPerm==='granted') return;
+  bkAsk().catch(()=>{});
 }
 async function bkGrant(){
   if(!_bkDir) return;
-  let perm='denied';
-  try{ perm=await _bkDir.requestPermission({mode:'readwrite'}); }catch(e){ console.error(e); }
-  if(perm!=='granted'){ expToast('폴더 권한을 받지 못했습니다. 마트관리 › 📁 백업 폴더 지정에서 다시 골라 주십시오.'); return; }
-  bkBar(false);
-  const p=_bkPending; _bkPending=null; clearTimeout(_bkPendTimer);
-  if(p){ const where=await saveBackupFile(p.text,p.filename,false); expToast(where==='folder'?`💾 백업 폴더(${_bkDir.name})에 저장했습니다.`:'💾 다운로드 폴더에 저장했습니다.'); }
-  else expToast(`✅ 이제 백업은 ${_bkDir.name} 폴더에 저장됩니다.`);
+  const had=_bkQueue.length;
+  const r=await bkAsk();
+  if(r!=='granted'){ expToast('폴더 권한을 받지 못했습니다. 권한 창에서 [허용]을 누르거나, 마트관리 › 📁 백업 폴더 지정에서 폴더를 다시 골라 주십시오.'); return; }
+  if(!had) expToast(`✅ 이제 백업은 ${_bkDir.name} 폴더에 저장됩니다.`);   // 기다리던 백업이 있으면 저장한 뒤 따로 알려 드립니다
 }
-function bkPendingDownload(){
-  const p=_bkPending; _bkPending=null; clearTimeout(_bkPendTimer);
-  if(p) dl(p.text,p.filename,'application/json');
-  bkBar(!!_bkDir);
+// 권한이 없을 때 만든 백업은 다운로드하지 않고 보관해 두었다가, 허용하면 폴더에 저장합니다
+async function bkEnqueue(item){
+  const kept=await _bkGet('pending');          // 같은 PC의 다른 창이 보관해 둔 것과 합칩니다
+  if(Array.isArray(kept)) kept.forEach(x=>{ if(x&&x.filename&&!_bkQueue.some(y=>y.filename===x.filename)) _bkQueue.push(x); });
+  _bkQueue=_bkQueue.filter(x=>x.filename!==item.filename);
+  _bkQueue.push(item);
+  _bkQueue.sort((x,y)=>String(x.at||'').localeCompare(String(y.at||'')));
+  if(_bkQueue.length>BK_QMAX) _bkQueue.splice(0,_bkQueue.length-BK_QMAX);
+  try{ await _bkPut(_bkQueue.slice(),'pending'); }catch(e){ console.error('백업 대기 보관 실패:',e); }
+  updateBackupStatus(); bkBar(true);
+}
+async function bkWrite(filename,text){
+  const fh=await _bkDir.getFileHandle(filename,{create:true});
+  const w=await fh.createWritable();
+  await w.write(new Blob([text],{type:'application/json'}));
+  await w.close();
+}
+const bkIsPermErr=e=>!!e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+// 폴더에 쓸 수 없을 때(옮겼거나 지운 경우) — 자료를 잃지 않게 다운로드 폴더에 받고 알립니다
+function bkMissing(e){
+  console.error('백업 폴더 저장 오류:',e);
+  _bkBroken=true; updateBackupStatus(); bkBar(true);
+  expToast(`⚠️ ${_bkDir?_bkDir.name:'백업'} 폴더에 저장하지 못해 다운로드 폴더에 저장했습니다.`);   // 다시 고르는 방법은 아래 띠에 나옵니다
+}
+// 기다리던 백업을 폴더에 씁니다
+function bkFlush(){
+  if(_bkFlushing) return _bkFlushing;
+  _bkFlushing=(async()=>{
+    let n=0, failed=null;
+    while(_bkQueue.length&&_bkDir){
+      const it=_bkQueue[0];
+      try{ await bkWrite(it.filename,it.text); }catch(e){ failed=e; break; }
+      _bkQueue.shift(); n++;
+    }
+    if(failed&&!bkIsPermErr(failed)){
+      const items=_bkQueue.splice(0);
+      items.forEach(it=>dl(it.text,it.filename,'application/json'));
+    }
+    try{ await _bkPut(_bkQueue.length?_bkQueue.slice():null,'pending'); }catch(_){}
+    if(failed){ if(bkIsPermErr(failed)){ _bkPerm='prompt'; bkBar(true); } else bkMissing(failed); }
+    else { _bkBroken=false; bkBar(false); }
+    updateBackupStatus();
+    if(n) expToast(`💾 기다리던 백업 ${n}개를 ${_bkDir.name} 폴더에 저장했습니다.`);
+    _bkFlushing=null;
+    return n;
+  })();
+  return _bkFlushing;
 }
 // 주의: 폴더 선택 창은 '누른 그 순간'에만 열립니다.
 // 그 전에 alert/confirm을 띄우면 크롬이 클릭이 끝난 것으로 보고 창을 막으므로, 안내는 카드 글자와 알림으로만 합니다.
@@ -10309,7 +10462,7 @@ async function pickBackupDir(){
   }
   let h;
   try{
-    // 클릭하자마자 바로 엽니다 (이전에 고른 폴더가 있으면 그 위치에서 열립니다)
+    // 클릭하자마자 바로 엽니다 (바탕 화면에서, 이전에 고른 폴더가 있으면 그 위치에서 열립니다)
     h=await window.showDirectoryPicker({id:'hongil-backup',mode:'readwrite',startIn:'desktop'});
   }catch(e){
     if(e.name!=='AbortError') uiAlert('폴더를 지정하지 못했습니다: '+e.message);
@@ -10320,35 +10473,35 @@ async function pickBackupDir(){
     if(perm!=='granted') perm=await h.requestPermission({mode:'readwrite'});
     if(perm!=='granted'){ uiAlert('폴더에 파일을 쓸 수 있는 권한을 받지 못했습니다.\n다시 지정하실 때 "파일 수정 허용"에서 [허용]을 누르십시오.'); return; }
   }catch(e){ uiAlert('폴더 권한을 확인하지 못했습니다: '+e.message); return; }
-  _bkDir=h; updateBackupStatus(); bkBar(false);
+  // 혼길마트관련이 아닌 폴더를 고르면 한 번 더 확인합니다 (폴더를 고른 뒤라 물어봐도 됩니다)
+  if(h.name!==BK_FOLDER&&!await uiConfirm(`고른 폴더는 「${h.name}」입니다.\n바탕 화면의 「${BK_FOLDER}」 폴더가 아닙니다.\n\n이 폴더에 백업을 저장하시겠습니까?`,
+      {ok:'이 폴더에 저장',cancel:'취소',title:'백업 폴더 지정'})) return;
+  _bkDir=h; _bkPerm='granted'; _bkBroken=false; updateBackupStatus(); bkBar(false);
   try{ await _bkPut(h); }
   catch(err){ console.error('백업 폴더 기억 실패:',err);
     expToast('이번 접속 동안은 이 폴더에 저장합니다. 다음에 다시 지정해야 할 수 있습니다.'); }
-  // 바로 하나 저장해서 제대로 되는지 보여 줍니다
-  autoBackupToFile('수동');
+  // 바로 하나 저장해서 제대로 되는지 보여 줍니다 (기다리던 백업이 있으면 함께 저장합니다)
+  autoBackupToFile('수동',`✅ 백업을 ${h.name} 폴더에 저장했습니다. 이제 이 PC에서는 어떤 아이디로 로그인해도 이 폴더에 저장됩니다.`);
 }
-// 폴더에 쓰기 → 'folder' / 안 되면 내려받기 → 'download'
+// 폴더에 쓰기 → 'folder' / 권한을 기다림 → 'pending' / 폴더가 없거나 이 기기에서 지정하지 않음 → 내려받기 'download'
 async function saveBackupFile(text,filename,canAsk){
   if(_bkDir){
+    let perm=_bkPerm||'prompt';
+    try{ perm=await _bkDir.queryPermission({mode:'readwrite'}); }catch(_){}
+    if(perm!=='granted'&&canAsk) perm=await bkAsk();
+    _bkPerm=perm;
+    if(perm!=='granted'){ await bkEnqueue({text,filename,at:nowISO()}); return 'pending'; }
     try{
-      let perm=await _bkDir.queryPermission({mode:'readwrite'});
-      if(perm!=='granted'&&canAsk) perm=await _bkDir.requestPermission({mode:'readwrite'});
-      if(perm==='prompt'&&!canAsk){
-        // 자동 백업: 다운로드하지 않고 [허용]을 기다립니다 (가장 최근 것 하나만). 30분 안에 허용이 없으면 다운로드합니다.
-        _bkPending={text,filename}; bkBar(true);
-        clearTimeout(_bkPendTimer);
-        _bkPendTimer=setTimeout(()=>{ if(_bkPending) bkPendingDownload(); },30*60*1000);
-        return 'pending';
-      }
-      if(perm==='granted'){
-        if(document.getElementById('bkPermBar')) bkBar(false);
-        const fh=await _bkDir.getFileHandle(filename,{create:true});
-        const w=await fh.createWritable();
-        await w.write(new Blob([text],{type:'application/json'}));
-        await w.close();
-        return 'folder';
-      }
-    }catch(e){ console.error('백업 폴더 저장 오류:',e); }
+      await bkWrite(filename,text);
+      if(_bkBroken){ _bkBroken=false; updateBackupStatus(); }
+      if(_bkQueue.length) bkFlush(); else bkBar(false);
+      return 'folder';
+    }catch(e){
+      if(bkIsPermErr(e)){ _bkPerm='prompt'; await bkEnqueue({text,filename,at:nowISO()}); return 'pending'; }
+      dl(text,filename,'application/json');
+      bkMissing(e);
+      return 'download';
+    }
   }
   dl(text,filename,'application/json');
   return 'download';
@@ -10467,7 +10620,8 @@ async function restoreData(input){
         data.vendors?`거래처 규칙 ${Object.keys(vendors).length}개`:null
       ].filter(Boolean).join('\n');
       uiAlert(`✅ 복원 완료!\n\n${cnt}\n백업일시: ${data.timestamp?localDateTimeOf(data.timestamp):'-'}`
-        +(data.version?`\n백업형식: v${data.version}`:'\n\n※ 예전 형식이라 알바·연말결산 자료는 들어 있지 않습니다.'));
+        +(data.version?`\n백업형식: v${data.version}`:'\n\n※ 예전 형식이라 알바·연말결산 자료는 들어 있지 않습니다.')
+        +(data.version&&data.full===false?`\n\n※ 일반 계정(${data.by||'-'})으로 로그인했을 때 만든 백업이라 연말결산 자료는 들어 있지 않습니다. 지금 있는 연말결산 자료는 그대로 둡니다.`:''));
     }catch(err){
       uiAlert('파일 읽기 오류: '+err.message);
     }
