@@ -2064,7 +2064,7 @@ body.login #mobileNav{display:none!important}
     <!-- ── 💳 지출 ── -->
     <div class="bz-pane" id="bzp-지출">
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-        <button class="btn btn-success btn-sm" onclick="document.getElementById('exFile').click()">📥 카드내역 업로드</button>
+        <button class="btn btn-success btn-sm" onclick="document.getElementById('exFile').click()" title="홈택스에서 거래 건별로 내려받은 카드내역, 또는 용도까지 적어 둔 정리본을 올립니다">📥 카드내역 업로드</button>
         <input type="file" id="exFile" accept=".xls,.xlsx,.csv" style="display:none" onchange="importCardFile(this)">
         <button class="btn btn-primary btn-sm" onclick="openExpEdit(null)">+ 직접 입력</button>
         <button class="btn btn-sm" style="background:#6b4fa0;color:#fff" onclick="openVendorBook()">🏷️ 거래처 규칙</button>
@@ -2523,15 +2523,15 @@ function _uiDlgNext(){
   }
   if(!ov.classList.contains('on')){ const ae=document.activeElement; _uiDlg.prev=ae&&ae!==document.body&&!ov.contains(ae)?ae:null; }
   const {kind,msg,opt}=it;
-  const danger=kind==='confirm'&&(opt.danger!==undefined?!!opt.danger:/삭제|되돌릴 수 없|덮어|지우고/.test(msg));
+  const danger=kind==='alert'?!!opt.danger:kind==='confirm'&&(opt.danger!==undefined?!!opt.danger:/삭제|되돌릴 수 없|덮어|지우고/.test(msg));
   ov.querySelector('.ui-dlg').className='ui-dlg k-'+(danger?'danger':kind);
   ov.querySelector('#uiDlgTt').textContent=opt.title||({alert:'🔔 알림',confirm:danger?'⚠️ 확인':'❓ 확인',prompt:'✏️ 입력'})[kind];
   const m=ov.querySelector('#uiDlgMsg'); m.textContent=msg; m.style.display=msg?'':'none'; m.scrollTop=0;
   const inp=ov.querySelector('#uiDlgIn'); inp.style.display=kind==='prompt'?'':'none'; inp.value=kind==='prompt'?opt.def:'';
   const ok=ov.querySelector('#uiDlgOk'), no=ov.querySelector('#uiDlgNo');
-  ok.textContent=opt.ok||'확인'; ok.className='btn '+(danger?'btn-danger':'btn-primary');
+  ok.textContent=opt.ok||'확인'; ok.className='btn '+(danger&&kind==='confirm'?'btn-danger':'btn-primary');
   no.textContent=opt.cancel||'취소'; no.style.display=kind==='alert'?'none':'';
-  ov.classList.add('on'); _uiDlg.at=performance.now();
+  ov.classList.add('on'); _uiDlg.at=performance.now(); _uiDlg.typed=false;
   // 이 창을 띄운 키(Enter)가 곧바로 [확인]을 누르지 않도록 커서는 한 박자 늦게 옮깁니다
   setTimeout(()=>{ if(_uiDlg.cur===it) _uiDlgFocus(); },0);
 }
@@ -2552,6 +2552,10 @@ function _uiDlgDone(v){
   try{ it.res(val); }catch(e){ console.error(e); }
   _uiDlgNext();
 }
+function _uiDlgFlash(){
+  const box=document.querySelector('#uiDlg .ui-dlg'), s='0 18px 50px rgba(0,0,0,.35)';
+  try{ box.animate([{boxShadow:s},{boxShadow:'0 0 0 7px rgba(192,57,43,.6), '+s},{boxShadow:s}],{duration:260,iterations:2}); }catch(e){}
+}
 // 키보드: Esc = 취소(알림은 닫기) · Tab은 창 안에서만 돌고 · 창 밖으로 가는 키는 막습니다
 document.addEventListener('keydown',e=>{
   const it=_uiDlg.cur; if(!it) return;
@@ -2561,6 +2565,11 @@ document.addEventListener('keydown',e=>{
     const f=[...ov.querySelectorAll('input,button')].filter(x=>x.offsetParent!==null);
     e.preventDefault(); e.stopImmediatePropagation(); if(!f.length) return;
     const i=f.indexOf(document.activeElement); f[(i<0?0:i+(e.shiftKey?-1:1)+f.length)%f.length].focus(); return;
+  }
+  // 수량을 이어서 넣다가 뜬 경고(typing) — 화면을 보지 않고 계속 친 「숫자 + Enter」나 누르고 있는 Enter로는 닫지 않고, 창을 반짝여 알립니다
+  if(it.opt.typing){
+    const num=/^[0-9.\-]$/.test(e.key);
+    if(num||(e.key==='Enter'&&(e.repeat||_uiDlg.typed))){ e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat){ _uiDlg.typed=num; _uiDlgFlash(); } return; }
   }
   if(!ov.contains(e.target)){
     e.preventDefault(); e.stopImmediatePropagation();
@@ -5251,6 +5260,25 @@ function onSel(sel){
   if(q&&!isMobile()) navFocus(q);
   // 저장은 💾 저장 버튼 클릭 시 처리
 }
+// ══ 최종 주문량이 마이너스일 때 ══
+// 반품량을 잘못 넣으면(주문한 것보다 많게) 정산액이 줄고 재고에는 입고로 들어갑니다. 그래서 넣는 순간 알리고, 고칠 수 있게 그 칸으로 돌아갑니다.
+// 막지는 않습니다 — 분향실에 비치된 물품을 돌려받은 때처럼 실제로 반품이 더 많을 수도 있습니다
+const finalQty=it=>(+it.주문량||0)+(+it.추가||0)-(+it.반품||0);
+const minusItems=items=>(Array.isArray(items)?items:Object.values(items||{})).filter(it=>it&&finalQty(it)<0);
+const minusName=it=>it.품명||'품목을 고르지 않은 줄';
+function minusList(L){ return L.slice(0,6).map(it=>`· ${minusName(it)}: ${finalQty(it)}`).join('\n')+(L.length>6?`\n· 그 밖에 ${L.length-6}개`:''); }
+function warnMinus(j,idx,f){
+  const it=j.items[idx], fin=finalQty(it), a=+it.주문량||0, b=+it.추가||0, c=+it.반품||0; if(fin>=0) return;
+  uiAlert(`「${minusName(it)}」의 최종 주문량이 마이너스입니다.\n\n주문량 ${a} + 추가 주문량 ${b} − 반품량 ${c} = ${fin}\n\n`
+    +(a<0||b<0?'주문량이나 추가 주문량에 마이너스 숫자가 들어 있습니다.':'반품량이 주문한 수량보다 많습니다.')+'\n수량을 다시 확인하십시오.',{title:'⚠️ 최종 주문량 경고',danger:true,typing:true})
+  .then(()=>{
+    const el=editingId===j.id&&editOverlayOpen()?document.querySelector(`#editBody input.q[data-i="${idx}"][data-f="${f}"]`):null;
+    if(!el) return;
+    navFocus(el);
+    // 고치려고 그 칸을 다시 눌러도 새 숫자가 뒤에 이어 붙지 않게(30 → 302) 전체를 선택합니다 (브라우저가 커서를 놓은 다음에)
+    el.addEventListener('click',()=>setTimeout(()=>{ if(document.activeElement===el) el.select(); },0),{once:true});
+  });
+}
 function onQ(inp){
   const idx=+inp.dataset.i,f=inp.dataset.f;
   const j=jungs.find(x=>x.id===editingId);if(!j)return;
@@ -5266,6 +5294,7 @@ function onQ(inp){
   tr.cells[8].textContent=g?fmt(g):'';
   updTotal();
   if(f==='추가'||f==='반품') updateJFilterBar();
+  if(fin<0&&f!=='단가') warnMinus(j,idx,f);
   // 저장은 💾 저장 버튼 클릭 시 처리
 }
 async function onCapChange(){
@@ -5288,6 +5317,8 @@ async function onCapChange(){
   if(base) j.비치기준=base; else delete j.비치기준;
   buildTable(j,false);
   updateEditFileName();  // 파일명 자동 갱신
+  const neg=minusItems(items);               // 기본 수량이 줄면 넣어 둔 반품량이 더 많아질 수 있습니다
+  if(neg.length) uiAlert(`인원수를 ${n}명으로 바꾼 뒤 최종 주문량이 마이너스인 품목이 ${neg.length}개 있습니다.\n\n${minusList(neg)}\n\n반품량이 주문한 수량보다 많습니다. 수량을 다시 확인하십시오.`,{title:'⚠️ 최종 주문량 경고',danger:true});
 }
 
 // 인원수에 맞는 기본물품 목록으로 다시 짭니다 — 새 정산서를 만들 때와 같은 기준
@@ -5686,6 +5717,8 @@ const IND_RULES=[
   {k:['골프','레저','스포츠','숙박','여행알선','호텔','콘도'], 계정:'접대비', ask:true, msg:'거래처 접대면 접대비(부가세 불공제), 개인 여가면 개인입니다.'},
   {k:['의류','침구','화장품','귀금속','사찰','기부'], 용도:'개인', ask:true},
 ];
+// 결제대행사는 업종이 「소프트웨어개발」처럼 적혀 있기도 해서 이름으로도 찾습니다 (그러지 않으면 온라인 구매가 지급수수료로 들어가 부가세까지 공제됩니다)
+const PG_NAME=/네이버파이낸셜|이니시스|케이씨피|KCP|토스페이|카카오페이|페이코|나이스페이|나이스정보통신|인피니소프트|헥토파이낸셜|스마일페이|쿠팡페이|다날|갤럭시아|페이레터|스마트로|케이에스넷|KSNET|KICC|한국정보통신/i;
 function indMatch(업태,업종){
   const t=(업태||'')+' '+(업종||'');
   for(const r of IND_RULES){ if(r.k.some(k=>t.includes(k))) return r; }
@@ -7595,7 +7628,9 @@ async function 정산완료(){
   j.파일명=`최종정산서(${j.인원수})-${j.분향실}-${j.고인}-${mm}${dd}`;
   if(freshPrices(j)) buildTable(j,false);    // 그사이 물품등록의 단가가 바뀌었으면 화면과 금액을 지금 단가로 맞춥니다
   const total=calcTotal(j.items);
-  if(!await uiConfirm(`정산완료 처리를 진행하시겠습니까?\n\n분향실: ${j.분향실}\n고  인: ${j.고인}\n정산액: ${fmt(total)}원`))return;
+  const neg=minusItems(j.items);
+  if(!await uiConfirm(`정산완료 처리를 진행하시겠습니까?\n\n분향실: ${j.분향실}\n고  인: ${j.고인}\n정산액: ${fmt(total)}원`
+    +(neg.length?`\n\n⚠️ 최종 주문량이 마이너스인 품목이 ${neg.length}개 있습니다.\n${minusList(neg)}\n완료하면 그만큼 정산액에서 빠지고 재고에는 입고로 들어갑니다. 맞는지 확인하십시오.`:''),neg.length?{title:'⚠️ 정산완료 확인',danger:true,ok:'그대로 완료'}:undefined))return;
   pendingId=j.id;
   document.getElementById('payInfo').textContent=`분향실 ${j.분향실} / ${j.고인} / ${fmt(total)}원`;
   document.querySelectorAll('input[name=pay]').forEach(r=>r.checked=false);
@@ -10557,12 +10592,13 @@ const MANUAL=[
 <tr><td>주문량</td><td>처음 들어간 기본 수량입니다. 고칠 수 있습니다.</td></tr>
 <tr><td style="color:#2a5298">추가 주문량 (파란 칸)</td><td>장례 중에 더 가져간 수량</td></tr>
 <tr><td style="color:#c0392b">반품량 (빨간 칸)</td><td>돌려받은 수량 (묶음포장을 뜯은 것은 반품이 안 됩니다)</td></tr>
-<tr><td>최종 주문량</td><td>주문량 + 추가 주문량 − 반품량 (자동 계산)</td></tr>
+<tr><td>최종 주문량</td><td>주문량 + 추가 주문량 − 반품량 (자동 계산). 마이너스가 되면 경고 창이 뜹니다.</td></tr>
 <tr><td>가격</td><td>최종 주문량 × 단가 (자동 계산). 맨 아래 합계도 자동입니다.</td></tr></table></li>
 <li>기본물품에 없는 물건은 표 아래쪽의 <b>빈 줄</b>(추가물품)에서 품목을 고릅니다. 단위·단가는 물품등록 값이 자동으로 들어가고 수량만 넣으면 됩니다. <b>기타물품</b>을 고르면 단위·단가를 직접 넣을 수 있습니다.</li>
 <li>다 넣었으면 <span class="mb">💾 저장</span>을 누릅니다.</li>
 <li><span class="mb">← 목록</span>을 누르면 목록으로 돌아갑니다. 왼쪽 메뉴를 눌러 다른 화면으로 가도 됩니다. 저장하지 않은 내용이 있으면 먼저 저장할지 묻습니다.</li>
 </ol>
+<div class="mwarn">⚠️ 반품량을 주문한 수량보다 많이 넣어 <b>최종 주문량이 마이너스</b>가 되면 경고 창이 뜹니다. <span class="mb">확인</span>을 누르면 그 칸으로 돌아가므로 숫자를 바로 고칠 수 있습니다. 경고 창이 떠 있는 동안 친 숫자는 들어가지 않으니, 창을 닫은 뒤 다시 넣으십시오. 실제로 반품이 더 많은 경우에는 그대로 두어도 저장됩니다.</div>
 <div class="mtip">💡 <b>추가 주문량·반품량 머리글의 ▼</b>를 누르면 「추가(반품) 있는 품목만」, 「많은 순」으로 골라 볼 수 있습니다. 다시 ▼를 눌러 <b>전체 보기</b>를 고르면 모든 품목이 보입니다.</div>
 <div class="mtip">💡 <b>인원수</b>를 바꾸면 기본물품 수량이 새 인원수 기준으로 다시 채워집니다. 바꾸기 전에 확인 창이 뜹니다.</div>
 <div class="mnote">진행중 정산서의 단가는 물품등록의 판매가를 따라갑니다. 물품등록에서 판매가를 바꾸면 진행중 정산서도 새 단가로 바뀝니다 (다른 컴퓨터에서 바꿔도 열려 있는 화면에 바로 들어옵니다). 정산을 완료한 정산서는 그때 단가 그대로 남습니다.</div>
@@ -10586,6 +10622,7 @@ const MANUAL=[
 <li><b>재고</b>에서 최종 주문량만큼 <b>발인일 날짜 칸</b>에 출고로 들어갑니다. 반품이 더 많아 최종 주문량이 마이너스인 품목은 그만큼 <b>입고</b>로 들어갑니다.</li>
 <li class="ma-cost">그때의 <b>원가</b>가 정산서에 함께 저장되어 수익률 계산에 쓰입니다.</li>
 </ul>
+<div class="mwarn">⚠️ 최종 주문량이 마이너스인 품목이 있으면 정산완료 확인 창에 품목과 수량이 함께 나옵니다. 잘못 넣은 것이면 <span class="mb">취소</span>를 누르고 고친 뒤 다시 완료하십시오.</div>
 <div class="mwarn">⚠️ 결제방식을 잘못 골랐으면 <b>정산취소</b>를 한 뒤 다시 완료하십시오 (다음 장 참고).</div>
 <div class="mnote">두 컴퓨터에서 같은 정산서를 완료하려고 하면 먼저 누른 쪽만 완료되고, 다른 쪽에는 이미 완료했다고 나옵니다. 결산서와 재고는 한 번만 반영됩니다.</div>
 <div class="mnote">「정산완료를 저장하지 못했습니다」가 뜨면 결산서와 재고에도 들어가지 않은 것입니다. 인터넷 연결을 확인하고 다시 <span class="mb">✅ 정산완료</span>를 누르십시오.</div>`},
@@ -10845,18 +10882,18 @@ const MANUAL=[
 <li><b>그날 처음 로그인할 때, 4시간마다, 저녁 8시 20분</b>에 자동으로 백업 파일을 만듭니다. 로그아웃해 있는 동안 4시간이 지났으면 다음에 로그인할 때 만듭니다. 맨 위 줄에 마지막 자동백업 날짜가 보입니다.</li>
 <li>서버 자료를 다 읽지 못한 상태에서는 빈 백업 파일을 만들지 않습니다. 이때 <span class="mb">💾 백업</span>을 누르면 읽지 못했다고 알려 줍니다.</li>
 <li>지금 바로 백업하려면 맨 위 <span class="mb">💾 백업</span>(휴대폰은 ☰ → 백업)을 누릅니다.</li>
-<li>백업 폴더를 지정한 PC에서는 그 폴더에, 지정하지 않은 기기(휴대폰 포함)에서는 <b>다운로드</b> 폴더에 저장됩니다. 예) 혼길마트_2026-12-01_2020_저녁마감.json</li>
+<li>PC에서는 <b>지정한 백업 폴더</b>(바탕 화면의 혼길마트관련)에 저장됩니다. 휴대폰에서는 <b>다운로드</b> 폴더에 저장됩니다. 예) 혼길마트_2026-12-01_2020_저녁마감.json</li>
 </ul>
 <h4>백업 폴더 지정 (PC의 크롬·엣지)</h4>
 <ol class="msteps">
-<li>⚙️ 마트관리 화면의 <b>백업 폴더 지정</b> 카드를 누릅니다.</li>
+<li>아직 폴더를 정하지 않은 PC에서 로그인하면 화면 아래에 안내가 나옵니다. <span class="mb">폴더 고르기</span>를 누릅니다. ⚙️ 마트관리 화면의 <b>백업 폴더 지정</b> 카드나 맨 위 <span class="mb">💾 백업</span>을 눌러도 됩니다.</li>
 <li>바탕 화면의 <b>혼길마트관련</b> 폴더를 고른 뒤, 브라우저가 묻는 창(파일 보기·수정)에서 모두 허용합니다. 바로 백업 파일 하나가 그 폴더에 저장됩니다.</li>
 </ol>
 <ul>
 <li>폴더는 아이디가 아니라 <b>그 PC의 브라우저</b>에 기억됩니다. 한 번 지정하면 그 PC에서는 <b>어떤 아이디로 로그인해도</b> 같은 폴더에 저장됩니다. 크롬과 엣지를 함께 쓰면 각각 한 번씩 지정합니다.</li>
 <li>브라우저를 다시 켠 뒤 로그인하면 브라우저가 폴더 권한을 묻습니다. <b>「방문할 때마다 허용」</b>을 고르면 다음부터는 묻지 않습니다.</li>
-<li>권한을 허용하기 전에 만든 백업은 다운로드 폴더로 가지 않고 기다렸다가, 화면 아래 띠의 <span class="mb">허용</span>을 누르면 바로 그 폴더에 저장됩니다.</li>
-<li>폴더를 옮기거나 지워서 저장할 수 없으면 다운로드 폴더에 저장하고 화면 아래에 알려 드립니다. <span class="mb">폴더 다시 고르기</span>를 눌러 다시 지정하십시오.</li>
+<li>폴더를 고르거나 권한을 허용하기 전에 만든 자동 백업은 다운로드 폴더로 가지 않고 기다렸다가(최근 4개), 화면 아래 띠의 <span class="mb">폴더 고르기</span>나 <span class="mb">허용</span>을 누르면 바로 그 폴더에 저장됩니다.</li>
+<li>폴더를 옮기거나 지워서 저장할 수 없으면 화면 아래에 알려 드립니다. <span class="mb">폴더 다시 고르기</span>를 눌러 다시 지정하면 기다리던 백업이 저장됩니다.</li>
 </ul>
 <div class="mnote ma-adm">일반 계정으로 로그인했을 때 만든 백업에는 연말결산 자료(매입·경비·카드내역·거래처 규칙)가 들어 있지 않습니다. 관리자로 로그인했을 때 만든 백업에는 모두 들어 있습니다. 일반 계정 백업으로 복원해도 지금 있는 연말결산 자료는 그대로 둡니다.</div>
 <div class="mnote">백업 파일에는 정산서·결산서·재고·물품등록·근무 기록·메모장 등 업무 자료가 들어 있습니다 (개인 일정·내 메모는 들어 있지 않습니다). 백업 파일을 다른 사람에게 보내지 마십시오.</div>
@@ -10922,9 +10959,10 @@ const MANUAL=[
 <p>부가세는 매출세액보다 매입세액이 많으면 <b>돌려받을 부가세(환급)</b>로 나옵니다. 연간이 아닌 기간을 고르면 예상 세금은 그 기간 소득만으로 계산한 값입니다.</p>
 <h4>💳 지출</h4>
 <ol class="msteps">
-<li>홈택스에서 「사업용신용카드 사용내역」을 <b>거래 건별</b> 엑셀로 내려받습니다.</li>
-<li><span class="mb">📥 카드내역 업로드</span>로 그 파일을 고릅니다. 이미 넣은 거래(같은 날짜·카드·금액·가맹점)는 <b>중복</b>으로 체크가 꺼져 있습니다. 같은 날 같은 곳에서 같은 금액을 두 번 썼으면 두 건 모두 들어갑니다. <b>가맹점별로 합친 파일은 날짜가 없어 넣을 수 없습니다.</b></li>
+<li>홈택스 › 계산서·영수증·카드 › 신용카드 매입 › 사업용신용카드 사용내역에서 <b>매입세액 공제 확인/변경</b>으로 들어가 <b>거래 건별</b> 엑셀로 내려받습니다. 파일 이름이 「사업용신용카드_<b>세액공제내역</b>…」으로 시작합니다.</li>
+<li><span class="mb">📥 카드내역 업로드</span>로 그 파일을 고릅니다. 이미 넣은 거래(같은 날짜·카드·금액·가맹점)는 <b>중복</b>으로 체크가 꺼져 있습니다. 같은 날 같은 곳에서 같은 금액을 두 번 썼으면 두 건 모두 들어갑니다. <b>「…매입세액_공제금액…」, 「…불공제금액…」 파일은 가맹점별로 합쳐져 날짜가 없으므로 넣을 수 없습니다.</b></li>
 <li>건마다 <b>용도</b>(사업용·개인)와 <b>계정과목</b>을 확인하고 <span class="mb">선택한 건 등록</span>을 누릅니다.</li>
+<li><b>정리본</b>도 같은 버튼으로 올립니다. 카드내역에 <b>용도·계정과목·부가세공제·메모</b> 열을 더해 미리 정리해 둔 파일이며, 적힌 대로 들어갑니다. 이미 올린 거래가 들어 있으면 두 번 넣지 않고 <b>용도·계정과목만</b> 정리본대로 맞춥니다. 사이트에서 직접 정해 둔 것과 다르면 체크를 꺼 두므로, 바꿀 것만 체크하십시오.</li>
 <li>카드가 아닌 지출(세금계산서, 계산서, 현금영수증, 간이영수증 등)은 <span class="mb">+ 직접 입력</span>으로 넣습니다. 합계를 넣으면 공급가액·부가세가 나뉩니다. <b>증빙</b>을 고르면 계산서는 합계가 비과세로 들어가고, 간이영수증·없음은 부가세 공제가 꺼집니다. 영수증 사진·PDF를 붙일 수 있습니다.</li>
 <li>위쪽 필터(⬜ 확인필요, 🟦 사업용, 🟧 개인, 🚫 국세청 불공제, ⚠️ 실판매자 확인, 🔀 국세청과 다름, 📷 영수증 없음)로 정리할 건만 골라 봅니다.</li>
 <li><span class="mb">🏷️ 거래처 규칙</span>: 가맹점별로 정한 용도·계정과목을 기억해 다음 업로드 때 자동으로 채웁니다. 네이버페이 같은 결제대행은 건마다 판매자가 달라 기억하지 않고, 올릴 때마다 <b>확인필요</b>로 둡니다. 늘 같은 용도라면 이 창에서 용도를 바꿔 두십시오. 그러면 결제대행에도 씁니다.</li>
@@ -11004,7 +11042,7 @@ const MANUAL=[
 <dt>정산서를 잘못 완료했습니다.</dt><dd>정산서를 열어 <span class="mb">🔄 정산취소</span>를 하십시오. 삭제하지 마십시오.</dd>
 <dt>정산서를 실수로 지웠습니다.</dt><dd>관리자에게 바로 알리십시오. 백업이나 스냅샷으로 되찾을 수 있습니다.</dd>
 <dt>재고 숫자가 이상합니다.</dt><dd>재고관리장의 날짜 칸을 눌러 그날 입고·출고 내역을 확인하고, 빠졌거나 잘못 들어간 것은 <span class="mb">📝 재고량 수정</span>으로 바로잡으십시오. 모든 품목이 마이너스로 나오면 지난달을 마감하지 않아 이월량이 비어 있는 것입니다. 위쪽의 <span class="mb">○월 마감하기</span>를 누르십시오.</dd>
-<dt>백업 파일이 혼길마트관련 폴더가 아니라 다운로드 폴더에 있습니다.</dt><dd>그 PC의 브라우저에 백업 폴더가 지정되지 않았거나, 지정한 폴더를 찾지 못한 경우입니다. 마트관리 › <span class="mb">📁 백업 폴더 지정</span>에서 바탕 화면의 혼길마트관련 폴더를 고르십시오. 휴대폰이나 다른 PC는 그 PC의 폴더에 저장할 수 없어 각 기기의 다운로드 폴더에 저장됩니다.</dd>
+<dt>백업 파일이 혼길마트관련 폴더가 아니라 다운로드 폴더에 있습니다.</dt><dd>예전에는 폴더를 고르지 않은 브라우저에서 만든 자동 백업이 다운로드 폴더에 저장되었습니다. 이제 PC에서는 폴더를 고를 때까지 기다렸다가 그 폴더에 저장합니다. 화면 아래에 안내가 나오면 <span class="mb">폴더 고르기</span>를 눌러 바탕 화면의 혼길마트관련 폴더를 고르십시오. 크롬과 엣지를 함께 쓰면 각각 한 번씩 고릅니다.<br>이미 다운로드 폴더에 있는 파일은 파일 탐색기에서 옮깁니다. 다운로드 폴더를 열고 오른쪽 위 검색 칸에 <b>혼길마트_20*.json</b>을 넣은 뒤 Ctrl+A, Ctrl+X를 누르고, 혼길마트관련 폴더를 열어 Ctrl+V를 누르십시오.<br>휴대폰에서 만든 백업은 그 휴대폰의 다운로드 폴더에 저장됩니다.</dd>
 <dt>팔려는 품목이 목록에 없습니다.</dt><dd>물품등록에서 <span class="mb">+ 추가</span>로 품목을 먼저 넣으십시오.</dd>
 <dt class="ma-nores">📊 결산서 메뉴가 보이지 않습니다.</dt><dd class="ma-nores">결산서는 관리자와 결산서 권한을 받은 계정만 봅니다. 필요하면 관리자에게 결산서 권한을 요청하십시오.</dd>
 <dt class="ma-nocost">원가 칸이 보이지 않습니다.</dt><dd class="ma-nocost">원가는 원가 권한이 있는 계정만 봅니다. 필요하면 관리자에게 요청하십시오.</dd>
@@ -11188,8 +11226,9 @@ function backupData(){
 // ── 자동 백업 ──
 const BK_FOLDER='혼길마트관련';   // 백업 파일을 모으는 바탕 화면의 폴더 이름 (폴더 지정 때 이 이름인지 확인합니다)
 const BK_EVERY=4*60*60*1000;     // 정기 백업 간격 (4시간)
+const BK_AUTO=['아침','정기','저녁마감'];   // 정해진 때에 저절로 만드는 백업
 function startAutoBackup(){
-  loadBackupDir();               // 지정해 둔 백업 폴더를 불러옵니다
+  _bkLater=false; loadBackupDir();      // 지정해 둔 백업 폴더를 불러옵니다 (없으면 고르도록 안내합니다)
   // 1. 로그인할 때마다 봅니다 — 오늘 첫 로그인이면 '아침', 마지막 백업이 4시간을 넘겼으면 '정기'
   //    (예전에는 화면을 밤새 켜 두고 아침에 다시 로그인하면 아침 백업이 없었고, 로그아웃해 있는 동안 지나간 정기 백업도 건너뛰었습니다)
   clearTimeout(startAutoBackup._first);
@@ -11229,10 +11268,16 @@ function startAutoBackup(){
   updateBackupStatus();
 }
 
-function autoBackupToFile(label,doneMsg){
+function autoBackupToFile(label,doneMsg,toDl){
   if(!currentUser) return;                  // 로그아웃한 뒤에는 백업하지 않습니다
   if(!_dataLoaded){                         // 서버 자료를 읽지 못한 상태로 백업하면 빈 파일이 됩니다
     if(label==='수동') uiAlert('서버 자료를 아직 읽지 못해 백업하지 않았습니다.\n위쪽 동그라미가 초록색이 된 뒤 다시 누르거나, 새로고침하십시오.');
+    return;
+  }
+  // 아직 폴더를 고르지 않은 PC에서 💾 백업을 누르면 — 누른 김에 폴더를 고릅니다. 고르면 그 폴더에 저장하고(pickBackupDir), 취소하면 이번만 다운로드 폴더에 받습니다
+  if(label==='수동'&&!toDl&&!_bkDir&&bkPc()){
+    expToast(`📁 바탕 화면의 ${BK_FOLDER} 폴더를 골라 주십시오. 한 번만 고르면 됩니다.`);
+    pickBackupDir().then(ok=>{ if(!ok) autoBackupToFile('수동','',true); });
     return;
   }
   const data={jungs,results,stockData,priceDB,
@@ -11248,13 +11293,13 @@ function autoBackupToFile(label,doneMsg){
   const filename=`혼길마트_${today}_${timeStr}_${label}.json`;
   const json=JSON.stringify(data,null,2);
   // 사람이 누른 백업(수동)일 때만 폴더 권한을 다시 물을 수 있습니다
-  saveBackupFile(json,filename,label==='수동').then(where=>{
+  saveBackupFile(json,filename,label==='수동',BK_AUTO.includes(label)).then(where=>{
     console.log(`[자동백업] ${filename} → ${where}`);
     if(label!=='수동'||(where==='download'&&_bkDir)) return;   // 폴더에 못 쓴 경우는 saveBackupFile이 알려 줍니다
     expToast(where==='folder' ? (doneMsg||`💾 백업 폴더(${_bkDir.name})에 저장했습니다.`)
       : where==='pending' ? `📁 아직 폴더 권한이 없어 저장을 기다립니다. 화면 아래 [허용]을 누르면 ${_bkDir.name} 폴더에 저장합니다.`
-      : (window.showDirectoryPicker
-        ? `💾 다운로드 폴더에 저장했습니다. 마트관리 › 📁 백업 폴더 지정에서 바탕 화면의 ${BK_FOLDER} 폴더를 골라 두면 그 폴더에 저장됩니다.`
+      : (bkPc()
+        ? `💾 폴더를 고르지 않아 이번 백업은 다운로드 폴더에 저장했습니다. 바탕 화면의 ${BK_FOLDER} 폴더를 골라 두면 그 폴더에 저장됩니다.`
         : '💾 다운로드 폴더에 저장했습니다.'));
   });
   localStorage.setItem('hm_last_backup',today);
@@ -11298,15 +11343,20 @@ function updateBackupStatus(){
   if(dd) dd.textContent=!window.showDirectoryPicker ? '이 기기는 다운로드 폴더에 저장 (폴더 지정은 PC의 크롬·엣지)'
     : (_bkDir&&_bkBroken) ? `⚠️ ${_bkDir.name} 폴더에 저장하지 못했습니다 · 눌러서 다시 고르십시오`
     : _bkDir ? `📂 ${_bkDir.name} 에 저장 · 이 PC 모든 아이디`
-    : `눌러서 바탕 화면 › ${BK_FOLDER} 선택`;
+    : `${bkPc()?'⚠️ 아직 정하지 않음 · ':''}눌러서 바탕 화면 › ${BK_FOLDER} 선택`;
 }
 
 // ══ 백업 폴더 (크롬·엣지의 폴더 접근 기능) ══
 // 웹페이지는 C:\... 같은 경로를 직접 지정할 수 없어서, 처음 한 번 폴더를 골라 두면
 // 그 폴더 핸들을 이 컴퓨터의 브라우저(IndexedDB)에 보관해 두고 계속 씁니다.
 // 폴더는 아이디가 아니라 '이 PC의 이 브라우저'에 기억되므로, 이 PC에서는 어떤 아이디로 로그인해도 같은 폴더에 저장됩니다.
+// 크롬과 엣지는 따로 기억합니다. 폴더를 고르지 않은 브라우저가 정기 백업을 말없이 다운로드 폴더에 받아 파일이 두 곳에 흩어졌기 때문에,
+// 이제 PC에서는 저절로 만드는 백업을 다운로드 폴더로 보내지 않고 보관해 두었다가, 화면 아래 띠에서 폴더를 고르면(허용하면) 그 폴더에 저장합니다.
 let _bkDir=null, _bkPerm='', _bkBroken=false, _bkQueue=[], _bkAsking=null, _bkFlushing=null;
 const BK_QMAX=4;                 // 허용을 기다리는 백업은 최근 4개까지 보관합니다
+let _bkLater=false;              // 폴더 고르기를 [나중에]로 미뤘는지 (다음 백업이나 다음 로그인 때 다시 보입니다)
+const bkPc=()=>!!window.showDirectoryPicker&&!/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);      // 폴더를 골라 둘 수 있는 PC 브라우저
+const bkBrowser=()=>{ const u=navigator.userAgent; return /Edg\//.test(u)?'엣지':/Whale\//.test(u)?'웨일':/OPR\//.test(u)?'오페라':'크롬'; };
 function _bkDB(){
   return new Promise((res,rej)=>{
     const r=indexedDB.open('hm_fs',1);
@@ -11328,18 +11378,21 @@ async function _bkPut(h,key='backupDir'){
 }
 async function loadBackupDir(){
   if(!window.showDirectoryPicker){ updateBackupStatus(); return; }
-  _bkDir=await _bkGet();
-  // 허용을 기다리던 백업(브라우저를 껐다 켜도 남아 있습니다)을 불러와 합칩니다
+  const h=await _bkGet(); if(h) _bkDir=h;      // 읽지 못했을 때는 지금 쓰던 폴더를 그대로 씁니다
+  await bkMerge();
+  updateBackupStatus();
+  await bkCheckPerm();
+}
+// 이 브라우저에 보관해 둔 백업(다른 창에서 만든 것, 브라우저를 껐다 켜기 전에 만든 것)을 불러와 합칩니다
+async function bkMerge(){
   const q=await _bkGet('pending');
   if(Array.isArray(q)) q.forEach(x=>{ if(x&&x.filename&&!_bkQueue.some(y=>y.filename===x.filename)) _bkQueue.push(x); });
   _bkQueue.sort((x,y)=>String(x.at||'').localeCompare(String(y.at||'')));
-  updateBackupStatus();
-  await bkCheckPerm();
 }
 // 브라우저를 다시 켜면 폴더 권한이 '다시 묻기'로 돌아갑니다. 그래서 ① 로그인을 누를 때 ② 화면 아래 띠의 [허용]
 // ③ 💾 백업을 누를 때 권한을 받습니다. 권한 창에서 '방문할 때마다 허용'을 고르면 다음부터는 묻지 않습니다.
 async function bkCheckPerm(){
-  if(!_bkDir){ _bkPerm=''; bkBar(false); return; }
+  if(!_bkDir){ _bkPerm=''; bkBar(true); return; }                 // 폴더를 아직 고르지 않았으면 고르도록 안내합니다 (PC에서만)
   let perm='prompt'; try{ perm=await _bkDir.queryPermission({mode:'readwrite'}); }catch(_){}
   _bkPerm=perm;
   if(perm==='granted'){ bkBar(_bkBroken); if(_bkQueue.length) bkFlush(); }
@@ -11347,7 +11400,7 @@ async function bkCheckPerm(){
 }
 function bkBar(show){
   let b=document.getElementById('bkPermBar');
-  if(!show||!_bkDir||!currentUser){ if(b) b.remove(); return; }
+  if(!show||!currentUser||(!_bkDir&&(!bkPc()||_bkLater))){ if(b) b.remove(); return; }
   if(!b){
     b=document.createElement('div'); b.id='bkPermBar';
     b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:3100;background:#1b3a5c;color:#fff;'
@@ -11355,21 +11408,31 @@ function bkBar(show){
       +'display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px)';
     document.body.appendChild(b);
   }
-  const n=_bkQueue.length, nm=esc(_bkDir.name);
+  const n=_bkQueue.length, wait=n?` <b style="color:#ffe08a">(저장을 기다리는 백업 ${n}개)</b>`:'';
+  if(!_bkDir){
+    b.dataset.mode='none';
+    b.innerHTML=`<span>📁 이 PC의 <b>${bkBrowser()}</b>에는 백업 폴더가 정해져 있지 않습니다. 바탕 화면의 <b>${esc(BK_FOLDER)}</b> 폴더를 골라 주십시오.${wait}`
+      +`<br><span style="font-size:11.5px;color:#cfe0f2">한 번만 고르면 어떤 아이디로 로그인해도 정기 백업까지 모두 그 폴더에 저장됩니다. 폴더가 없는 PC에서는 새로 만들어 고르십시오.</span></span>`
+      +`<button class="btn btn-success btn-sm" onclick="pickBackupDir()">폴더 고르기</button><button class="btn btn-gray btn-sm" onclick="bkPutOff()">나중에</button>`;
+    return;
+  }
+  const nm=esc(_bkDir.name);
   if(_bkBroken&&_bkPerm==='granted'){
     // 폴더를 옮기거나 지워서 쓸 수 없는 경우 — 폴더를 다시 고르게 합니다 (누른 순간에 폴더 선택 창이 열립니다)
     b.dataset.mode='broken';
-    b.innerHTML=`<span>⚠️ <b>${nm}</b> 폴더에 백업을 저장하지 못해 다운로드 폴더에 저장했습니다.`
+    b.innerHTML=`<span>⚠️ <b>${nm}</b> 폴더에 백업을 저장하지 못했습니다.${wait}`
       +`<br><span style="font-size:11.5px;color:#cfe0f2">폴더를 옮겼거나 지웠을 수 있습니다. 바탕 화면의 <b>${esc(BK_FOLDER)}</b> 폴더를 다시 골라 주십시오.</span></span>`
       +`<button class="btn btn-success btn-sm" onclick="pickBackupDir()">폴더 다시 고르기</button>`;
     return;
   }
   b.dataset.mode='perm';
-  b.innerHTML=`<span>📁 백업 파일을 <b>${nm}</b> 폴더에 저장하려면 [허용]을 누르십시오.`
-    +(n?` <b style="color:#ffe08a">(저장을 기다리는 백업 ${n}개)</b>`:'')
+  b.innerHTML=`<span>📁 백업 파일을 <b>${nm}</b> 폴더에 저장하려면 [허용]을 누르십시오.${wait}`
     +`<br><span style="font-size:11.5px;color:#cfe0f2">권한 창에서 <b>「방문할 때마다 허용」</b>을 고르면 이 PC에서는 어떤 아이디로 로그인해도 다시 묻지 않습니다.</span></span>`
     +`<button class="btn btn-success btn-sm" onclick="bkGrant()">허용</button>`;
 }
+function bkPutOff(){ _bkLater=true; bkBar(false); }
+// 같은 브라우저의 다른 창에서 폴더를 고르면 이 창도 바로 그 폴더를 씁니다
+window.addEventListener('storage',e=>{ if(e.key==='hm_bk_dir'&&e.newValue) loadBackupDir(); });
 // 폴더 권한 요청 — 사람이 누른 그 순간에 불러야 브라우저가 묻습니다 (그래서 await 없이 바로 requestPermission을 부릅니다)
 function bkAsk(){
   if(!_bkDir) return Promise.resolve('');
@@ -11395,46 +11458,62 @@ async function bkGrant(){
   if(r!=='granted'){ expToast('폴더 권한을 받지 못했습니다. 권한 창에서 [허용]을 누르거나, 마트관리 › 📁 백업 폴더 지정에서 폴더를 다시 골라 주십시오.'); return; }
   if(!had) expToast(`✅ 이제 백업은 ${_bkDir.name} 폴더에 저장됩니다.`);   // 기다리던 백업이 있으면 저장한 뒤 따로 알려 드립니다
 }
-// 권한이 없을 때 만든 백업은 다운로드하지 않고 보관해 두었다가, 허용하면 폴더에 저장합니다
+// 권한이나 폴더가 없을 때 만든 백업은 다운로드하지 않고 보관해 두었다가, 허용하거나 폴더를 고르면 그 폴더에 저장합니다.
+// 이 브라우저에 보관하지 못하면 false (창을 닫으면 없어지므로 부른 쪽에서 파일로 받습니다)
 async function bkEnqueue(item){
-  const kept=await _bkGet('pending');          // 같은 PC의 다른 창이 보관해 둔 것과 합칩니다
-  if(Array.isArray(kept)) kept.forEach(x=>{ if(x&&x.filename&&!_bkQueue.some(y=>y.filename===x.filename)) _bkQueue.push(x); });
+  await bkMerge();
   _bkQueue=_bkQueue.filter(x=>x.filename!==item.filename);
   _bkQueue.push(item);
   _bkQueue.sort((x,y)=>String(x.at||'').localeCompare(String(y.at||'')));
   if(_bkQueue.length>BK_QMAX) _bkQueue.splice(0,_bkQueue.length-BK_QMAX);
-  try{ await _bkPut(_bkQueue.slice(),'pending'); }catch(e){ console.error('백업 대기 보관 실패:',e); }
-  updateBackupStatus(); bkBar(true);
+  let ok=true; try{ await _bkPut(_bkQueue.slice(),'pending'); }catch(e){ ok=false; console.error('백업 대기 보관 실패:',e); }
+  _bkLater=false; updateBackupStatus(); bkBar(true);
+  return ok;
 }
+// 크롬과 엣지를 함께 켜 두면 저녁 8시 20분처럼 같은 때에 같은 이름의 백업이 만들어집니다.
+// 다른 아이디가 만든 것이면 덮어쓰지 않고 아이디를 붙여 따로 저장합니다 (일반 계정의 백업이 연말결산 자료가 든 관리자 백업을 덮지 않게)
+async function bkFreeName(filename,text){
+  try{
+    const old=await (await _bkDir.getFileHandle(filename)).getFile(); if(!old.size) return filename;
+    const a=JSON.parse(await old.text()).by, b=JSON.parse(text).by;
+    return a===b||!b?filename:filename.replace(/\.json$/,`_${b}.json`);
+  }catch(_){ return filename; }                // 같은 이름이 없습니다
+}
+// 동기화 프로그램이나 백신이 폴더를 잠깐 잡고 있으면 저장이 실패할 수 있어, 조금 뒤에 두 번 더 해 봅니다
 async function bkWrite(filename,text){
-  const fh=await _bkDir.getFileHandle(filename,{create:true});
-  const w=await fh.createWritable();
-  await w.write(new Blob([text],{type:'application/json'}));
-  await w.close();
+  filename=await bkFreeName(filename,text);
+  for(let i=0;;i++){
+    try{
+      const fh=await _bkDir.getFileHandle(filename,{create:true});
+      try{ const w=await fh.createWritable(); await w.write(new Blob([text],{type:'application/json'})); await w.close(); return; }
+      catch(e){ try{ if(!(await fh.getFile()).size) await _bkDir.removeEntry(filename); }catch(_){} throw e; }      // 내용 없는 빈 파일은 남기지 않습니다
+    }catch(e){
+      if(i>=2||bkIsPermErr(e)||e&&e.name==='NotFoundError') throw e;       // 권한이 없거나 폴더가 없으면 다시 해도 같습니다
+      await new Promise(r=>setTimeout(r,i?2500:700));
+    }
+  }
 }
 const bkIsPermErr=e=>!!e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
-// 폴더에 쓸 수 없을 때(옮겼거나 지운 경우) — 자료를 잃지 않게 다운로드 폴더에 받고 알립니다
-function bkMissing(e){
+// 폴더에 쓸 수 없을 때(옮겼거나 지운 경우) — 알리고, 아래 띠에서 폴더를 다시 고르게 합니다.
+// 저절로 만든 백업은 보관해 두고(kept), 사람이 누른 백업은 자료를 잃지 않게 다운로드 폴더에 받습니다
+function bkMissing(e,kept){
   console.error('백업 폴더 저장 오류:',e);
   _bkBroken=true; updateBackupStatus(); bkBar(true);
-  expToast(`⚠️ ${_bkDir?_bkDir.name:'백업'} 폴더에 저장하지 못해 다운로드 폴더에 저장했습니다.`);   // 다시 고르는 방법은 아래 띠에 나옵니다
+  expToast(`⚠️ ${_bkDir?_bkDir.name:'백업'} 폴더에 저장하지 못${kept?'했습니다. 화면 아래에서 폴더를 다시 골라 주십시오.':'해 다운로드 폴더에 저장했습니다.'}`);
 }
 // 기다리던 백업을 폴더에 씁니다
 function bkFlush(){
   if(_bkFlushing) return _bkFlushing;
   _bkFlushing=(async()=>{
     let n=0, failed=null;
+    await bkMerge();
     while(_bkQueue.length&&_bkDir){
       const it=_bkQueue[0];
       try{ await bkWrite(it.filename,it.text); }catch(e){ failed=e; break; }
       _bkQueue.shift(); n++;
     }
-    if(failed&&!bkIsPermErr(failed)){
-      const items=_bkQueue.splice(0);
-      items.forEach(it=>dl(it.text,it.filename,'application/json'));
-    }
     try{ await _bkPut(_bkQueue.length?_bkQueue.slice():null,'pending'); }catch(_){}
-    if(failed){ if(bkIsPermErr(failed)){ _bkPerm='prompt'; bkBar(true); } else bkMissing(failed); }
+    if(failed){ if(bkIsPermErr(failed)){ _bkPerm='prompt'; bkBar(true); } else bkMissing(failed,true); }
     else { _bkBroken=false; bkBar(false); }
     updateBackupStatus();
     if(n) expToast(`💾 기다리던 백업 ${n}개를 ${_bkDir.name} 폴더에 저장했습니다.`);
@@ -11448,7 +11527,7 @@ function bkFlush(){
 async function pickBackupDir(){
   if(!window.showDirectoryPicker){
     uiAlert('이 브라우저는 폴더 지정을 지원하지 않습니다.\n\nPC의 크롬 또는 엣지에서 지정하십시오. 휴대폰에서는 다운로드 폴더에 저장됩니다.');
-    return;
+    return false;
   }
   let h;
   try{
@@ -11456,25 +11535,29 @@ async function pickBackupDir(){
     h=await window.showDirectoryPicker({id:'hongil-backup',mode:'readwrite',startIn:'desktop'});
   }catch(e){
     if(e.name!=='AbortError') uiAlert('폴더를 지정하지 못했습니다: '+e.message);
-    return;                                   // 취소하면 기존 설정을 그대로 둡니다
+    return false;                             // 취소하면 기존 설정을 그대로 둡니다
   }
   try{
     let perm=await h.queryPermission({mode:'readwrite'});
     if(perm!=='granted') perm=await h.requestPermission({mode:'readwrite'});
-    if(perm!=='granted'){ uiAlert('폴더에 파일을 쓸 수 있는 권한을 받지 못했습니다.\n다시 지정하실 때 "파일 수정 허용"에서 [허용]을 누르십시오.'); return; }
-  }catch(e){ uiAlert('폴더 권한을 확인하지 못했습니다: '+e.message); return; }
+    if(perm!=='granted'){ uiAlert('폴더에 파일을 쓸 수 있는 권한을 받지 못했습니다.\n다시 지정하실 때 "파일 수정 허용"에서 [허용]을 누르십시오.'); return false; }
+  }catch(e){ uiAlert('폴더 권한을 확인하지 못했습니다: '+e.message); return false; }
   // 혼길마트관련이 아닌 폴더를 고르면 한 번 더 확인합니다 (폴더를 고른 뒤라 물어봐도 됩니다)
   if(h.name!==BK_FOLDER&&!await uiConfirm(`고른 폴더는 「${h.name}」입니다.\n바탕 화면의 「${BK_FOLDER}」 폴더가 아닙니다.\n\n이 폴더에 백업을 저장하시겠습니까?`,
-      {ok:'이 폴더에 저장',cancel:'취소',title:'백업 폴더 지정'})) return;
+      {ok:'이 폴더에 저장',cancel:'취소',title:'백업 폴더 지정'})) return false;
   _bkDir=h; _bkPerm='granted'; _bkBroken=false; updateBackupStatus(); bkBar(false);
-  try{ await _bkPut(h); }
+  try{ await _bkPut(h); localStorage.setItem('hm_bk_dir',String(Date.now())); navigator.storage?.persist?.().catch(()=>{}); }      // 열려 있는 다른 창에도 알리고, 브라우저가 이 기억을 지우지 않게 부탁합니다
   catch(err){ console.error('백업 폴더 기억 실패:',err);
     expToast('이번 접속 동안은 이 폴더에 저장합니다. 다음에 다시 지정해야 할 수 있습니다.'); }
   // 바로 하나 저장해서 제대로 되는지 보여 줍니다 (기다리던 백업이 있으면 함께 저장합니다)
   autoBackupToFile('수동',`✅ 백업을 ${h.name} 폴더에 저장했습니다. 이제 이 PC에서는 어떤 아이디로 로그인해도 이 폴더에 저장됩니다.`);
+  return true;
 }
-// 폴더에 쓰기 → 'folder' / 권한을 기다림 → 'pending' / 폴더가 없거나 이 기기에서 지정하지 않음 → 내려받기 'download'
-async function saveBackupFile(text,filename,canAsk){
+// 폴더에 쓰기 → 'folder' / 권한이나 폴더를 기다림 → 'pending' / 폴더를 쓸 수 없는 기기, 또는 사람이 누른 저장인데 폴더가 없음 → 내려받기 'download'
+// auto: 저절로 만든 백업 — PC에서는 다운로드 폴더에 흩어지지 않게, 폴더에 쓸 수 있을 때까지 보관합니다
+async function saveBackupFile(text,filename,canAsk,auto){
+  if(!_bkDir) await loadBackupDir();               // 같은 브라우저의 다른 창에서 폴더를 골랐을 수 있습니다
+  const hold=async()=>{ if(!auto||!bkPc()) return false; if(await bkEnqueue({text,filename,at:nowISO()})) return true; _bkQueue=_bkQueue.filter(x=>x.filename!==filename); return false; };
   if(_bkDir){
     let perm=_bkPerm||'prompt';
     try{ perm=await _bkDir.queryPermission({mode:'readwrite'}); }catch(_){}
@@ -11484,15 +11567,17 @@ async function saveBackupFile(text,filename,canAsk){
     try{
       await bkWrite(filename,text);
       if(_bkBroken){ _bkBroken=false; updateBackupStatus(); }
-      if(_bkQueue.length) bkFlush(); else bkBar(false);
+      await bkMerge(); if(_bkQueue.length) bkFlush(); else bkBar(false);      // 다른 창이 보관해 두고 닫힌 것도 이때 함께 저장합니다
       return 'folder';
     }catch(e){
       if(bkIsPermErr(e)){ _bkPerm='prompt'; await bkEnqueue({text,filename,at:nowISO()}); return 'pending'; }
+      if(await hold()){ bkMissing(e,true); return 'pending'; }
       dl(text,filename,'application/json');
       bkMissing(e);
       return 'download';
     }
   }
+  if(await hold()) return 'pending';
   dl(text,filename,'application/json');
   return 'download';
 }
@@ -11979,7 +12064,7 @@ async function delVendor(k){
 // 1순위 거래처 규칙 → 2순위 재고 입고 기록 → 3순위 업종 추천
 function autoClassify(row){
   const out={용도:'',계정:'',부가세:false,pg:false,사유:''};
-  const ind=indMatch(row.업태,row.업종);
+  const ind0=indMatch(row.업태,row.업종), ind=PG_NAME.test(row.거래처||'')?{pg:true}:ind0;
   if(ind&&ind.pg){ out.pg=true; out.사유='결제대행 경유 — 실제 판매자 확인이 필요합니다.'; }
 
   const 당연 = /당연|간이/.test(row.국세청비고||'');        // 국세청이 당연·간이 불공제로 본 건은 부가세를 켜지 않습니다
@@ -12002,6 +12087,14 @@ function autoClassify(row){
   return out;
 }
 
+// 정리본 — 카드내역에 용도·계정과목까지 적어 둔 파일. 적힌 대로 넣습니다 (용도가 비어 있으면 확인필요)
+function tidyClassify(r){
+  const u=/사업/.test(r.용도)?'사업':/개인/.test(r.용도)?'개인':'', a=u!=='개인'&&ACC_OF[r.계정]?r.계정:'', ind=indMatch(r.업태,r.업종);
+  const no=/당연|간이/.test(r.국세청비고||'')||['계산서','간이영수증','없음'].includes(r.증빙);          // 부가세를 공제받을 수 없는 건
+  const v=String(r.공제||'').replace(/\s/g,''), yes=v?/^(O|ㅇ|예|Y|1|공제|TRUE)$/i.test(v):!!a&&accVat(a);
+  return {용도:u,계정:a,부가세:u==='사업'&&yes&&!no,pg:!!(ind&&ind.pg)||PG_NAME.test(r.거래처||''),사유:u?'정리본':'정리본 · 확인 필요'};
+}
+
 // ── 홈택스 건별 엑셀 읽기 ──
 let _xlsxLoading=null;
 function loadXLSX(){
@@ -12022,7 +12115,8 @@ const COLMAP={승인일자:'날짜',거래일자:'날짜',사용일자:'날짜',
   가맹점명:'거래처',가맹점:'거래처',상호:'거래처',
   공급가액:'공급가액',세액:'세액',부가세:'세액',부가세액:'세액',비과세:'비과세',합계:'합계',금액:'합계',
   가맹점유형:'유형',유형:'유형',업태:'업태',업종:'업종',
-  공제여부결정:'국세청공제',공제여부:'국세청공제',비고:'국세청비고'};
+  공제여부결정:'국세청공제',공제여부:'국세청공제',비고:'국세청비고',
+  용도:'용도',계정과목:'계정',부가세공제:'공제',실판매자:'실판매자',증빙:'증빙',결제수단:'수단',메모:'메모'};      // 이 줄은 정리본에만 있는 열
 function findHeader(aoa){
   for(let i=0;i<Math.min(aoa.length,8);i++){
     const r=(aoa[i]||[]).map(c=>String(c||'').replace(/\s+/g,''));
@@ -12051,7 +12145,7 @@ async function importCardFile(input){
       throw new Error('가맹점명 또는 합계 열을 찾지 못했습니다. 다른 형식의 파일로 보입니다.');
     // 가맹점별로 합친 파일에는 날짜가 없습니다 — 예전에는 모두 오늘 날짜로 들어가 다른 달·다른 해의 지출이 됐습니다
     if(idx.날짜===undefined)
-      throw new Error('날짜(승인일자) 열이 없는 파일입니다. 가맹점별로 합친 내역으로 보입니다.\n언제 쓴 돈인지 알 수 없어 넣을 수 없습니다.\n\n홈택스 「사업용신용카드 사용내역」에서 거래 건별로 내려받은 파일을 고르십시오.');
+      throw new Error('날짜(승인일자) 열이 없는 파일입니다. 가맹점별로 합친 내역으로 보입니다.\n언제 쓴 돈인지 알 수 없어 넣을 수 없습니다.\n\n홈택스 › 계산서·영수증·카드 › 신용카드 매입 › 사업용신용카드 사용내역에서 「매입세액 공제 확인/변경」으로 들어가 거래 건별로 내려받으십시오.\n(파일 이름이 「사업용신용카드_세액공제내역…」으로 시작합니다)');
 
     const num=v=>{ const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; };
     const rows=[];
@@ -12073,7 +12167,8 @@ async function importCardFile(input){
         국세청비고:String(a[idx.국세청비고]||'').trim()
       };
       if(!o.합계) o.합계=o.공급가액+o.세액+o.비과세;
-      if(!o.공급가액&&!o.세액&&o.합계) { o.공급가액=Math.round(o.합계/1.1); o.세액=o.합계-o.공급가액; }
+      if(idx.용도!==undefined){ const t=k=>idx[k]===undefined||a[idx[k]]==null?'':String(a[idx[k]]).trim(); o.정리=true; ['용도','계정','공제','실판매자','증빙','수단','메모'].forEach(k=>o[k]=t(k)); }
+      if(!o.공급가액&&!o.세액&&!o.비과세&&o.합계) { o.공급가액=Math.round(o.합계/1.1); o.세액=o.합계-o.공급가액; }
       if(!o.날짜&&!o.합계) continue;
       rows.push(o);
     }
@@ -12104,16 +12199,20 @@ function xlDate(v){
 function dupKeyOf(e){
   return [e.날짜||'',(e.카드번호||'').slice(-4),Math.round(+e.합계||0),normBn(e.사업자번호||'')].join('|');
 }
+const impSig=e=>[expUse(e),e.구분||'',!!e.부가세공제].join('|');
 function prepareImport(rows,fname){
   // 이미 등록된 건수만큼만 중복으로 봅니다 — 같은 날 같은 가게에서 같은 금액을 두 번 쓴 거래는 두 건 모두 들어가야 합니다
-  const left=new Map(); expenses.forEach(e=>{ const k=dupKeyOf(e); left.set(k,(left.get(k)||0)+1); });
+  const left=new Map(); expenses.forEach(e=>{ const k=dupKeyOf(e); if(!left.has(k)) left.set(k,[]); left.get(k).push(e); });
   impRows=rows.map(r=>{
-    const k=dupKeyOf(r), n=left.get(k)||0, dup=n>0;
-    if(dup) left.set(k,n-1);
-    const c=autoClassify(r);
-    return Object.assign({},r,{_dup:dup,_sel:!dup&&!!r.날짜,용도:c.용도,계정:c.계정,부가세:c.부가세,pg:c.pg,사유:c.사유});
+    const old=(left.get(dupKeyOf(r))||[]).shift(), c=r.정리?tidyClassify(r):autoClassify(r);
+    // 정리본에 이미 올린 거래가 있으면 새로 넣지 않고 용도·계정과목만 맞춥니다 — 그래서 원본을 먼저 올렸든 정리본만 올렸든 결과가 같습니다.
+    // 'set': 비어 있거나 올릴 때 저절로 정해진 것 → 정리본대로, 'mine': 올린 뒤에 사람이 직접 정한 것 → 체크를 꺼 두고 물어봅니다
+    const diff=old&&r.정리&&c.용도&&(expUse(old)!==c.용도||c.용도==='사업'&&(!!c.계정&&old.구분!==c.계정||!!old.부가세공제!==!!c.부가세));
+    const note=old&&r.정리&&(!old.메모&&!!r.메모||!old.실판매자&&!!r.실판매자);              // 비어 있는 메모·실판매자도 채웁니다
+    const upd=diff&&expUse(old)&&(Date.parse(old.수정일||'')||0)>(Date.parse(old.정리일||'')||0)?'mine':diff||note?'set':'';
+    return Object.assign({},r,{_dup:!!old,_upd:upd,_id:upd?old.id:'',_was:upd?impSig(old):'',_sel:!!r.날짜&&(!old||upd==='set'),용도:c.용도,계정:c.계정,부가세:c.부가세,pg:c.pg,사유:c.사유});
   });
-  const n=impRows.length, dup=impRows.filter(r=>r._dup).length;
+  const n=impRows.length, set=impRows.filter(r=>r._upd==='set').length, mine=impRows.filter(r=>r._upd==='mine').length, dup=impRows.filter(r=>r._dup&&!r._upd).length;
   const 합=impRows.reduce((s,r)=>s+r.합계,0);
   const 기간=[impRows.map(r=>r.날짜).filter(Boolean).sort()[0]||'?',
              impRows.map(r=>r.날짜).filter(Boolean).sort().slice(-1)[0]||'?'];
@@ -12122,6 +12221,9 @@ function prepareImport(rows,fname){
   document.getElementById('impSummary').innerHTML=
      `<b>${esc(fname)}</b><br>`
     +`읽은 거래 <b>${n}건</b> · 합계 <b>${fmt(Math.round(합))}원</b> · 기간 ${기간[0]} ~ ${기간[1]}<br>`
+    +(rows.some(r=>r.정리)?'<span style="color:#1e8449"><b>정리본</b>입니다. 용도·계정과목·부가세 공제를 파일에 적힌 대로 넣습니다.</span><br>':'')
+    +(set?`<span style="color:#1b6fb8">이미 올린 거래 ${set}건은 새로 넣지 않고 용도·계정과목만 정리본대로 맞춥니다.</span><br>`:'')
+    +(mine?`<span style="color:#b3701a">직접 정해 둔 것과 다른 ${mine}건은 체크를 꺼 두었습니다. 정리본대로 바꿀 것만 체크하십시오.</span><br>`:'')
     +(dup?`<span style="color:#b53030">이미 등록된 것으로 보이는 ${dup}건은 체크를 꺼 두었습니다.</span><br>`:'')
     +(neg?`<span style="color:#6b3fa0">환불(음수) ${neg}건이 들어 있습니다.</span><br>`:'')
     +(nod?`<span style="color:#b53030">날짜를 읽지 못한 ${nod}건은 등록할 수 없습니다. [+ 직접 입력]으로 넣으십시오.</span><br>`:'')
@@ -12138,13 +12240,13 @@ function prepareImport(rows,fname){
       <option value="사업"${r.용도==='사업'?' selected':''}>사업용</option>
       <option value="개인"${r.용도==='개인'?' selected':''}>개인</option></select></td>
     <td><select onchange="impSet(${i},'계정',this.value)">${accOpts(r.계정)}</select></td>
-    <td style="font-size:10px;color:#8a98a6">${r._dup?'<span style="color:#b53030;font-weight:700">중복</span> ':''}${esc(r.사유||'')}</td>
+    <td style="font-size:10px;color:#8a98a6">${r._upd==='set'?'<span style="color:#1b6fb8;font-weight:700">정리본대로</span> ':r._upd==='mine'?`<span style="color:#b3701a;font-weight:700">지금 ${esc(r._was.split('|').slice(0,2).join(' · '))}</span> `:r._dup?'<span style="color:#b53030;font-weight:700">중복</span> ':''}${esc(r.메모||r.사유||'')}</td>
   </tr>`).join('');
   document.getElementById('impModal').classList.add('show');
 }
 function impSet(i,f,v){
   if(!impRows[i]) return;
-  impRows[i][f]=v;
+  impRows[i][f]=v; impRows[i]._mine=true;
   if(f==='계정'){ impRows[i].부가세=!!v&&impRows[i].용도==='사업'&&accVat(v); }
   if(f==='용도'&&v==='개인'){ impRows[i].계정=''; impRows[i].부가세=false; }
   if(f==='용도'&&v==='사업'&&impRows[i].계정) impRows[i].부가세=accVat(impRows[i].계정);
@@ -12153,9 +12255,14 @@ async function commitImport(){ return once('commitImport',()=>commitImportRun())
 async function commitImportRun(){
   const sel=impRows.filter(r=>r._sel&&r.날짜);
   if(!sel.length){ uiAlert('등록할 건을 하나 이상 선택하십시오.'); return; }
+  const now=nowISO(), me=currentUser?.이름||'', fills=[];
+  sel.forEach(r=>{                                         // 이미 올린 거래는 용도·계정과목만 바꿉니다 (창을 연 뒤에 다른 컴퓨터에서 바꿨으면 그대로 두고, 지웠으면 새로 넣습니다)
+    const e=r._upd?expById(r._id):null; if(!e){ r._upd=''; return; }
+    if(impSig(e)===r._was) fills.push({e,was:Object.assign({},e),to:{...(r.용도?{용도:r.용도,구분:r.계정||(r.용도==='개인'?'':e.구분)||'기타경비',부가세공제:!!r.부가세}:{}),메모:e.메모||r.메모||'',실판매자:e.실판매자||r.실판매자||'',정리일:now}});
+  });
   showSaving(true);
   try{
-    const add=sel.map((r,n)=>({
+    const add=sel.filter(r=>!r._upd).map((r,n)=>({
       id:'ex'+Date.now()+String(n).padStart(3,'0'),
       출처:'card', 날짜:r.날짜,
       구분:r.계정||'기타경비', 항목:'', 거래처:r.거래처, 사업자번호:r.사업자번호,
@@ -12164,23 +12271,31 @@ async function commitImportRun(){
       유형:r.유형, 업태:r.업태, 업종:r.업종,
       국세청공제:r.국세청공제, 국세청비고:r.국세청비고,
       용도:r.용도||'', 부가세공제:!!r.부가세, pg:!!r.pg,
-      증빙:'카드', 수단:'카드', 영수증:[], 메모:'',
-      등록자:currentUser?.이름||'', 등록일:nowISO()
+      증빙:PROOF_TYPES.includes(r.증빙)?r.증빙:'카드', 수단:r.수단||(!r.증빙||r.증빙==='카드'?'카드':'계좌이체'), 영수증:[], 메모:r.메모||'', 실판매자:r.실판매자||'',
+      등록자:me, 등록일:now, ...(r._mine?{수정일:now,수정자:me}:{})          // 이 창에서 사람이 고른 것은 나중에 정리본을 올려도 저절로 바뀌지 않게 표시합니다
     }));
+    const map=Object.fromEntries(add.map(e=>['expenses/'+e.id,e]));
+    fills.forEach(({e,to})=>{ Object.assign(e,to); Object.entries(to).forEach(([k,v])=>map['expenses/'+e.id+'/'+k]=v); });
     expenses=expenses.concat(add);
-    try{ await stockUpdate(Object.fromEntries(add.map(e=>['expenses/'+e.id,e]))); }        // 한 번에 저장합니다 (중간에 끊겨 일부만 들어가지 않게)
-    catch(e){ const ids=new Set(add.map(x=>x.id)); expenses=expenses.filter(x=>!ids.has(x.id)); throw e; }
-    // 용도를 정한 가맹점은 규칙으로 기억해 둡니다
-    const done={};
-    sel.forEach(r=>{ if(r.용도&&r.사업자번호&&!r.pg&&!done[r.사업자번호]){ done[r.사업자번호]=1;
-      saveVendor(r.사업자번호,{상호:r.거래처,용도:r.용도,계정:r.계정||'',부가세:!!r.부가세}); } });
+    try{ await stockUpdate(map); }        // 한 번에 저장합니다 (중간에 끊겨 일부만 들어가지 않게)
+    catch(e){
+      const ids=new Set(add.map(x=>x.id)); expenses=expenses.filter(x=>!ids.has(x.id));
+      fills.forEach(({e,was})=>{ Object.keys(e).forEach(k=>{ if(!(k in was)) delete e[k]; }); Object.assign(e,was); });
+      throw e;
+    }
+    // 용도를 정한 가맹점은 규칙으로 기억해 둡니다. 한 가맹점에 사업용과 개인이 섞여 있으면 다음에 잘못 붙지 않게 기억하지 않습니다
+    const rule=new Map();
+    sel.forEach(r=>{ if(!r.용도||!r.사업자번호||r.pg) return; const s=r.용도+'|'+(r.계정||''), x=rule.get(r.사업자번호); if(!x) rule.set(r.사업자번호,{r,s}); else if(x.s!==s) x.mix=true; });
+    rule.forEach(({r,mix},bn)=>{ if(!mix) saveVendor(bn,{상호:r.거래처,용도:r.용도,계정:r.계정||'',부가세:!!r.부가세}); });
     closeModal('impModal');
     // 가장 많이 들어온 달로 이동합니다 (7월 말 승인분이 섞여 있어도 8월로)
-    const mc={}; add.forEach(e=>{ const k=(e.날짜||'').slice(0,7); mc[k]=(mc[k]||0)+1; });
+    const mc={}; sel.forEach(e=>{ const k=(e.날짜||'').slice(0,7); mc[k]=(mc[k]||0)+1; });
     const m=Object.entries(mc).sort((x,y)=>y[1]-x[1])[0][0];
     if(bizTab!=='지출') setBizTab('지출');
     goExpMonth(m);
-    uiAlert(`✅ ${add.length}건을 등록했습니다.\n\n용도를 정해야 하는 건이 ${add.filter(e=>!e.용도).length}건 남아 있습니다.`);
+    const need=add.filter(e=>!e.용도).length;
+    uiAlert((add.length?`✅ ${add.length}건을 등록했습니다.`:'✅ 새로 넣은 거래는 없습니다.')+(fills.length?`\n이미 올린 거래 ${fills.length}건은 정리본대로 용도·계정과목을 맞췄습니다.`:'')
+      +(add.length?`\n\n용도를 정해야 하는 건이 ${need}건 남아 있습니다.`:''));
   }catch(e){ uiAlert('등록 중 오류가 생겼습니다: '+e.message); }
   finally{ showSaving(false); }
 }
