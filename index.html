@@ -314,12 +314,11 @@ body.no-cost .cost-col{display:none!important}
 .stbl input.sa-s{width:54px}
 .stbl input.sa-in::-webkit-inner-spin-button,.stbl input.sa-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .stbl .sa-u{font-size:11px;color:#8a6d3b;margin:0 3px 0 2px;display:inline-block;width:34px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
-.stbl td.sa-diff{min-width:72px;font-weight:700;background:#fffaf0!important;line-height:1.25;text-align:left;padding-left:8px}
+.stbl td.sa-diff{min-width:122px;font-weight:700;background:#fffaf0!important;line-height:1.25;text-align:left;padding-left:12px;padding-right:12px;white-space:nowrap}
 .stbl tr:nth-child(even) td.sa-td,.stbl tr:nth-child(even) td.sa-diff{background:#f7ebcf!important}
 .stbl .sa-none{color:#ccc;font-weight:400}
 .stbl .sa-ok{color:#1e8449;font-size:12px}
 .stbl .sa-plus{color:#217a3c}.stbl .sa-minus{color:#c0392b}
-.stbl .sa-pk{font-size:10px;font-weight:400;color:#8a6d3b}
 .stbl td.sa-saved{animation:saflash 1.2s}
 @keyframes saflash{0%{background:#d6f5df}100%{background:#fffaf0}}
 /* 고른 품목 — 최종정산서처럼 줄 전체를 노란색으로. 마우스를 올린 줄은 그동안만, 누른 줄은 다른 줄을 고를 때까지 남습니다
@@ -378,7 +377,7 @@ body.no-cost .cost-col{display:none!important}
 .stbl .sa-hb:disabled{opacity:.5;cursor:default}
 .stbl .sa-hl{display:block}
 /* 차이 제목 아래의 + · − 뜻 — 아래 칸의 숫자와 같은 바탕·같은 색으로 */
-.stbl th.sa-hdiff{min-width:108px;padding:3px 4px 4px;line-height:1.25}
+.stbl th.sa-hdiff{min-width:122px;padding:3px 4px 4px;line-height:1.25}
 .stbl th .sa-lg{display:block;margin-top:2px;padding:1px 3px 2px;border-radius:4px;background:#fffaf0;font-size:10px;font-weight:400;line-height:1.2;letter-spacing:-.3px}
 .stbl th .sa-lg>span{display:block}
 .stbl th .sa-lg>span+span{margin-top:1px;padding-top:1px;border-top:1px dotted #d9c49a}
@@ -9371,15 +9370,16 @@ function saCells(item,mKey,p,현재재고,pkAny){
   return `<td class="sa-td${chg?' sa-chg':''}" title="${esc(tip)}">${inputs}</td>`
     +`<td class="sa-diff" data-book="${현재재고}" title="누르면 실제 재고를 고친 기록이 보입니다">${saDiffHtml(현재재고,v,pk,saWasDiff(rec,item.품명,v))}</td>`;
 }
+// 차이를 한 줄로 적습니다 — 박스와 낱개로 나뉘는 품목은 단위를 붙여 「+7줄」「−1박스 1줄」, 그 밖의 품목은 「+7」
+function saDiffTxt(d,pk){ return (d>0?'+':'−')+(pk?fmtPack(Math.abs(d),pk):Math.abs(d)); }
 function saDiffHtml(book,actual,pk,was){
   if(actual===null||actual===undefined) return '<span class="sa-none">-</span>';
   const d=actual-book;
   // 기록한 뒤 현재재고가 움직였으면(출고·입고·마감 조정) 기록할 때의 차이도 함께 보여 줍니다
   const wasTxt=(was!==null&&was!==undefined&&was!==d)
-    ?`<div class="sa-was">기록 때 ${was===0?'✓ 일치':(was>0?'+':'−')+Math.abs(was)}</div>`:'';
+    ?`<div class="sa-was">기록 때 ${was===0?'✓ 일치':esc(saDiffTxt(was,pk))}</div>`:'';
   if(d===0) return '<span class="sa-ok">✓ 일치</span>'+wasTxt;
-  const pkTxt=pk?`<div class="sa-pk">${d<0?'▼':''}${esc(fmtPack(Math.abs(d),pk))}</div>`:'';
-  return `<span class="${d>0?'sa-plus':'sa-minus'}">${d>0?'+':'−'}${Math.abs(d)}</span>${pkTxt}${wasTxt}`;
+  return `<span class="${d>0?'sa-plus':'sa-minus'}">${esc(saDiffTxt(d,pk))}</span>${wasTxt}`;
 }
 // 줄의 칸에서 낱개 기준 수량을 읽습니다 (모두 비우면 null)
 function saRowTotal(tr,pk){
@@ -10688,7 +10688,7 @@ const MANUAL=[
 <tr><td>출고합계</td><td>이번 달 날짜 칸을 모두 더한 값</td></tr>
 <tr><td>분향실·매장 비치</td><td>사용 중인 분향실과 매장(잡화 세트·따로 비치)에 놓인 수량 (재고에 포함)</td></tr>
 <tr><td>실제 재고 (창고)</td><td>창고에서 직접 센 수량을 넣는 칸</td></tr>
-<tr><td>차이</td><td>실제 재고 − (현재재고 − 비치). 0이 아니면 장부와 실제가 다릅니다. <b style="color:#217a3c">+</b>면 실제재고가 장부재고보다 많고, <b style="color:#c0392b">−</b>면 실제재고가 장부재고보다 적은 것입니다. 예) 장부 100개인데 세어 보니 95개이면 <b style="color:#c0392b">−5</b></td></tr></table>
+<tr><td>차이</td><td>실제 재고 − (현재재고 − 비치). 0이 아니면 장부와 실제가 다릅니다. <b style="color:#217a3c">+</b>면 실제재고가 장부재고보다 많고, <b style="color:#c0392b">−</b>면 실제재고가 장부재고보다 적은 것입니다. 예) 장부 100개인데 세어 보니 95개이면 <b style="color:#c0392b">−5</b><br>박스와 낱개로 나뉘는 품목은 단위를 붙여 한 줄로 나옵니다. 예) <b style="color:#217a3c">+7줄</b>, <b style="color:#c0392b">−1박스 1줄</b></td></tr></table>
 <div class="mtip">💡 품목 줄의 아무 칸이나 누르면 그 줄이 <b style="background:#ffec85;padding:0 3px">노란색</b>으로 바뀌고, 다른 품목을 고를 때까지 남습니다. 표를 옆으로 넘기거나 달을 바꿔도 어느 품목을 보고 있었는지 알 수 있습니다. 마우스를 올린 줄도 최종정산서처럼 노란색으로 보입니다.</div>
 <div class="mtip">💡 날짜 칸이 많아 보기 불편하면 <b>일별 출고 숨기기</b>에 체크하십시오. 휴대폰에서는 처음에 숨겨져 있고, 체크를 끄면 보입니다.</div>
 <div class="mwarn">⚠️ 새 달을 열었는데 <b>「○월을 아직 마감하지 않아 이월량이 비어 있습니다」</b>가 보이면, 옆의 <span class="mb">○월 마감하기</span>를 눌러 지난달을 먼저 마감하십시오. 이월량이 비어 있으면 현재재고가 실제보다 적게 나옵니다.</div>
