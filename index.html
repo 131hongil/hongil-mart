@@ -667,11 +667,8 @@ body.no-cost .cost-col{display:none!important}
 .ee-drop-hint button{margin-left:4px}
 #exToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1b3a5c;color:#fff;
   font-size:13px;font-weight:700;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.25);
-  z-index:3000;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:min(92vw,620px);box-sizing:border-box;word-break:keep-all}
+  z-index:3000;opacity:0;pointer-events:none;transition:opacity .2s}
 #exToast.on{opacity:1}
-#exToast button{margin-left:10px;padding:2px 11px;border:1px solid rgba(255,255,255,.75);border-radius:12px;background:transparent;color:#fff;font:inherit;font-size:12px;cursor:pointer}
-#exToast button:hover{background:#fff;color:#1b3a5c}
-#exToast.act.on{pointer-events:auto}
 body:has(#bkPermBar) #exToast{bottom:100px}   /* 화면 아래 백업 폴더 띠가 있으면 알림은 그 위에 */
 .ex-note{font-size:11px;color:#8a6d3b;background:#fffaf0;border:1px solid #f0e2c0;
   border-radius:6px;padding:7px 9px;margin-bottom:8px;line-height:1.55}
@@ -955,29 +952,39 @@ body.login #mobileNav{display:none!important}
 .overlay.win>.modal.win-flash{animation:winFlash .55s ease-in-out 2}
 @keyframes winFlash{50%{box-shadow:0 0 0 4px rgba(45,120,220,.6),0 16px 46px rgba(16,32,60,.30)}}
 .daypop .dp-hd{cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
-#stockBody td.snm{cursor:pointer}
-#stockBody td.snm:hover{color:#5b2c83;text-decoration:underline}
-/* 현재재고 바로 고치기 */
-#stockBody td.scur{cursor:text}
-#stockBody td.scur:hover{box-shadow:inset 0 0 0 2px #2a5298}
-#stockBody tr td.scur.ce-on{background:#fff!important;padding:1px 3px;box-shadow:inset 0 0 0 2px #2a5298}
-.stbl input.ce-in{width:100%;min-width:0;box-sizing:border-box;padding:3px 2px;border:1px solid #9fb6d4;border-radius:3px;text-align:center;font-family:inherit;font-size:13px;font-weight:700;color:#1b3a5c;background:#fff}
-.stbl input.ce-in:focus{outline:none;border-color:#2a5298}
-#stockBody td.ce-fl{animation:ceFl 1.8s ease-out}     /* 방금 기록한 칸 */
-@keyframes ceFl{0%,45%{box-shadow:inset 0 0 0 3px #27ae60}100%{box-shadow:inset 0 0 0 3px rgba(39,174,96,0)}}
-.cepop{width:min(330px,94vw);max-width:94vw}
-.cepop .ce-b{padding:8px 12px 9px;line-height:1.7}
-.cepop .ce-to{font-size:14px;color:#1b3a5c}
-.cepop .ce-to b{font-size:16px}
-.cepop .ce-do{font-size:12.5px}
-.cepop .ce-dt{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:#445}
-.cepop .ce-dt input{padding:4px 6px;border:1px solid #c3d2e3;border-radius:5px;font-family:inherit;font-size:12px;background:#fff}
-.cepop .ce-n{margin-top:6px;font-size:11px;line-height:1.5;color:#667;word-break:keep-all}
-.cepop .ce-w{margin-top:7px;padding:6px 9px;font-size:12px;line-height:1.55;color:#943126;background:#fdecea;border:1px solid #f2b8b0;border-radius:6px;word-break:keep-all}
-.cepop .ce-f{display:flex;align-items:center;gap:6px;padding:7px 10px 9px 12px;border-top:1px solid #dde4ee;background:#f6f8fb;border-radius:0 0 8px 8px}
-.cepop .ce-tip{flex:1;min-width:0;font-size:10.5px;color:#889;line-height:1.35}
-.cepop .ce-f .btn:disabled{opacity:.45;cursor:not-allowed}
-@media (max-width:860px){ .cepop .ce-tip{display:none} .cepop .ce-f .btn{flex:1;justify-content:center;padding:9px 6px} .cepop .ce-dt input{min-width:0;flex:1} }
+#stockBody td.snm,#stockBody td.scur{cursor:pointer}
+#stockBody td.snm:hover,#stockBody td.scur:hover{color:#5b2c83;text-decoration:underline}
+#stockBody td.sa-diff{cursor:pointer}
+/* 수정 기록 — 재고량 수정 창 안의 표, 실제 재고·이월량 칸을 누르면 뜨는 작은 창 */
+.se-top{margin-bottom:12px}
+.se-tabs{display:flex;gap:4px}
+.se-tabs button{padding:5px 12px;border:1px solid #d0dff0;border-bottom:none;border-radius:6px 6px 0 0;background:#f7f9fc;color:#778;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.se-tabs button.on{background:#dfe9f8;color:#1b3a5c}
+.se-pane{position:relative}                         /* 높이는 안내가 정합니다 — 수정 기록으로 바꿔도 아래 입력 줄이 움직이지 않습니다 */
+.se-guide{background:#f0f5ff;border-radius:0 6px 6px 6px;padding:9px 12px;font-size:12px;color:#1b3a5c;line-height:1.8}
+.se-pane.hist .se-guide{visibility:hidden}
+.se-pane:not(.hist) .sh{display:none}
+.sh{position:absolute;inset:0;display:flex;flex-direction:column;border:1px solid #d0dff0;border-radius:0 6px 6px 6px;background:#fff;overflow:hidden;font-size:12px}
+.sh-hd{padding:5px 10px;background:#eaf1fb;color:#1b3a5c;word-break:keep-all}
+.sh-none{padding:10px;color:#8a98a6;font-size:11.5px;line-height:1.6;word-break:keep-all}
+.sh-body{flex:1;min-height:0;overflow-y:auto}
+.sh table{width:100%;border-collapse:collapse}
+.sh th{position:sticky;top:0;padding:4px 8px 3px;background:#f7f9fc;color:#889;font-size:10.5px;font-weight:600;text-align:left}
+.sh td{padding:4px 8px;border-top:1px solid #eef1f6;vertical-align:baseline;text-align:left}
+.sh td:nth-child(-n+3),.sh th{white-space:nowrap}
+.sh th:nth-child(-n+3){width:1%}
+.hk{display:inline-block;padding:1px 6px;border-radius:3px;background:#5d6d7e;color:#fff;font-size:10.5px;font-weight:700;white-space:nowrap}
+.hk-입고{background:#217a3c}.hk-출고{background:#c0392b}.hk-설정{background:#8e44ad}.hk-실사{background:#b9770e}.hk-이월{background:#2a5298}
+.h-sub,.h-cur{display:inline-block;color:#8a98a6;font-size:10.5px}
+.h-cur{color:#5b6b7b;margin-left:4px}
+.h-id{display:inline-flex;width:max-content;max-width:96px;white-space:normal;overflow-wrap:anywhere}          /* 긴 아이디는 두 줄로 — 표가 넘치지 않게 */
+.h-up{color:#217a3c;font-weight:700}.h-dn{color:#c0392b;font-weight:700}
+.cellpop{position:fixed;z-index:4000;display:none;max-width:min(330px,94vw);background:#fff;border:1px solid #9fb6d4;border-radius:7px;box-shadow:0 6px 20px rgba(16,40,80,.22);font-size:12px;color:#222;line-height:1.5}
+.cellpop .cp-t{padding:5px 10px 3px;color:#1b3a5c;font-size:11px;font-weight:700}
+.cellpop .cp-b{max-height:136px;overflow-y:auto;padding:0 10px 6px}
+.cellpop .cp-r{display:flex;flex-wrap:wrap;gap:0 7px;align-items:baseline;white-space:nowrap;padding:1px 0}
+.cellpop .cp-r .h-t{color:#778;font-size:11px}
+@media print{.cellpop{display:none!important}}
 .se-row.se-pick{box-shadow:0 0 0 2px #8e44ad;background:#f6effc!important;transition:background .3s}
 @media (max-width:860px){ .win-bar{border-radius:0;min-height:44px;font-size:16px} .win-bar .win-x{font-size:18px;padding:6px 12px} }
 </style>
@@ -2413,13 +2420,15 @@ body.login #mobileNav{display:none!important}
 <div class="overlay" id="stockEditModal">
   <div class="modal" style="max-width:520px;width:96%">
     <h3>📝 재고량 수정</h3>
-    <div style="background:#f0f5ff;border-radius:6px;padding:9px 12px;font-size:12px;color:#1b3a5c;margin-bottom:12px;line-height:1.8">
-      <strong>수정 방식 안내</strong><br>
+    <div class="se-top">
+    <div class="se-tabs"><button type="button" id="seTabG" class="on" onclick="seTab(false,true)">수정 방식 안내</button><button type="button" id="seTabH" onclick="seTab(true,true)">🕘 수정 기록</button></div>
+    <div class="se-pane" id="sePane"><div class="se-guide">
       ➕ <b>입고(+)</b>: 물품을 입고·추가. 재고가 늘어남 (표에 <span style="color:#217a3c">-값</span>으로 기록)<br>
       ➖ <b>출고(-)</b>: 물품을 판매·출고. 재고가 줄어듦 (표에 <span style="color:#c0392b">+값</span>으로 기록)<br>
       🔧 <b>설정(=)</b>: 해당 날짜 칸의 값을 입력한 숫자로 직접 지정<br>
       <span style="color:#7a4b00">📋 재고표의 날짜 칸을 누르면 그날 입고·출고를 한 건씩 볼 수 있습니다</span><br>
-      <span style="color:#5b2c83">👆 재고표의 <b>품명</b>을 누르면 그 물품이 이 창에 들어갑니다. <b>현재재고</b> 숫자를 누르면 이 창 없이 그 자리에서 바로 고칠 수 있습니다. 창 맨 위 제목 줄(📝 재고량 수정)을 끌어 창을 옆으로 옮기면 재고표를 보면서 입력할 수 있습니다.</span>
+      <span style="color:#5b2c83">👆 재고표의 <b>품명</b>이나 <b>현재재고</b>를 누르면 그 물품이 이 창에 들어가고, 누가 언제 얼마나 고쳤는지 <b>🕘 수정 기록</b>에 보입니다. 창 맨 위 제목 줄(📝 재고량 수정)을 끌어 창을 옆으로 옮기면 재고표를 보면서 입력할 수 있습니다.</span>
+    </div><div class="sh" id="seHist"></div></div>
     </div>
     <div class="frow" style="margin-bottom:12px">
       <div class="fg">
@@ -3574,7 +3583,7 @@ function forceLogout(msg,opt){
   _legacyMode=false; _authIssue='';
   expenses=[]; vendors={}; posSales={}; _usersCache={};           // 관리자 전용 자료는 메모리에서도 비웁니다
   edUndos=[]; edOff.clear();
-  ceClose(true); closeDayPop(); _stockSel=''; _ceCarryOk='';
+  closeDayPop(); closeCellPop(); _stockSel=''; _seHist={nm:'',ym:'',old:[]}; _idBook=null; _idUsers={};
   schedules={}; myMemos={}; memoScope='shared'; memoBoard=null; _memoBoardBy.shared=null; _memoBoardBy.mine=null;   // 개인 일정·개인메모도 비웁니다
   bizConfig={...BIZ_DEFAULT};
   if(_basicTemp){ BASIC.length=0; (_basicSaved||BASIC_DEFAULT).forEach(b=>BASIC.push(b)); _basicTemp=null; _basicSaved=null; updateBasicTempNotes(); }   // '이번만' 목록은 로그아웃하면 버립니다
@@ -3711,6 +3720,7 @@ async function loadAllData(){
     if(typeof buildCharts==='function')buildCharts();
     setTimeout(syncWorkLogToAlba,100); // workLog → albaData 동기화
     startRealtimeSync();
+    loadIdUsers();
     updateSchBadge(); updateMemoBadge();
     migrateSharedSchedules();                     // 예전에 함께 보던 일정 중 내가 넣은 것은 내 일정으로 옮깁니다
     setTimeout(()=>checkScheduleAlerts(),1500);   // 이틀 안의 일정이 있으면 알립니다
@@ -4202,6 +4212,7 @@ async function results_save(){}
 // 나중 사람의 옛 재고가 먼저 사람의 출고 기록을 지웠습니다.
 // 이제 더하기·빼기는 서버에서 원자적으로(increment) 처리하고, 직접 고친 칸만 따로 씁니다.
 const _stockDirty={};                         // 재고표에서 고치고 아직 [저장] 안 한 칸 {경로:값}
+const _stockWas={};                           // 그 칸의 고치기 전 값 {경로:값}
 function stockCellPath(ym,품명,field){ return `stockData/${ym}/${toFbKey(품명)}/${field}`; }
 // 재고 자료에서 품목을 찾을 때 쓰는 이름 — Firebase 키로 바꿨다가 되돌린 이름입니다.
 // 품목명에 「·」(가운뎃점)·「／」 같은 글자가 있으면 서버에서 읽을 때 「.」·「/」로 바뀌므로,
@@ -4925,7 +4936,7 @@ async function jungServerCheck(j,before,what){
     return {ok:false,sv};
   }
   if(before&&String(sv.수정일||'')!==String(before.수정일||'')&&(sv.수정자id||sv.수정자)){
-    const ok=await uiConfirm(`이 정산서를 고치는 동안 다른 컴퓨터에서 ${sv.수정자||sv.수정자id} 님이 먼저 고쳐 저장했습니다. (${localDateTimeOf(sv.수정일)})\n\n지금 화면의 내용으로 ${what}하면 그 내용은 없어집니다. 계속하시겠습니까?\n\n[취소]를 누른 뒤 목록으로 돌아가 [저장하지 않고 돌아가기]를 고르고 다시 열면 그 내용이 보입니다.`,{ok:`이 화면 내용으로 ${what}`,cancel:'취소'});
+    const ok=await uiConfirm(`이 정산서를 고치는 동안 다른 컴퓨터에서 ${sv.수정자id||sv.수정자} 님이 먼저 고쳐 저장했습니다. (${localDateTimeOf(sv.수정일)})\n\n지금 화면의 내용으로 ${what}하면 그 내용은 없어집니다. 계속하시겠습니까?\n\n[취소]를 누른 뒤 목록으로 돌아가 [저장하지 않고 돌아가기]를 고르고 다시 열면 그 내용이 보입니다.`,{ok:`이 화면 내용으로 ${what}`,cancel:'취소'});
     return {ok,sv};
   }
   return {ok:true,sv};
@@ -5565,6 +5576,37 @@ window.onload=function(){
 }
 
 
+// ══ 고친 사람은 아이디로 보여 줍니다 ══
+// 기록에는 아이디(기록자id 등)를 함께 남깁니다. 이름만 남은 예전 기록은 이미 읽어 둔 자료(정산서·최종 수정·실제 재고 기록·메모장, 관리자는 계정 목록)에서
+// 그 이름의 아이디를 찾아 보여 주고, 찾지 못하거나 같은 이름을 두 아이디가 쓰면 이름을 그대로 보여 줍니다
+let _idBook=null, _idUsers={};                 // _idUsers: 관리자만 읽는 계정 목록에서 뽑은 {아이디:이름}
+function idBook(){
+  if(_idBook&&Date.now()-_idBook.at<10000) return _idBook;
+  const of=new Map(), ids=new Set(), put=(nm,id)=>{ nm=String(nm||'').trim(); id=String(id||'').trim(); if(!id) return; ids.add(id); if(nm) of.set(nm,of.has(nm)&&of.get(nm)!==id?'':id); };
+  if(currentUser) put(currentUser.이름,currentUser.id);
+  Object.entries(_idUsers).forEach(([id,nm])=>put(nm,id));
+  Object.values(formMeta||{}).forEach(m=>{ if(m&&typeof m==='object') put(m.이름,m.id); });
+  (jungs||[]).forEach(j=>{ if(j){ put(j.생성자,j.생성자id); put(j.수정자,j.수정자id); } });
+  Object.values(memos||{}).forEach(m=>{ if(m&&typeof m==='object') put(m.생성자,m.생성자id); });
+  Object.values(stockData||{}).forEach(m=>{ if(!m) return; const r=m[SA_REC]; if(r) put(r.기록자,r.기록자id); Object.values(m[STOCK_LOG]||{}).forEach(e=>{ if(e) put(e.기록자,e.기록자id); }); });
+  return _idBook={at:Date.now(),of,ids};
+}
+function whoId(id,nm){
+  if(id) return String(id);
+  nm=String(nm||'').trim(); if(!nm) return '';
+  const b=idBook(); return b.ids.has(nm)?nm:b.of.get(nm)||nm;
+}
+// 관리자가 로그인하면 계정 목록으로 더 정확하게 찾습니다 (읽지 못해도 다른 기능에는 상관없습니다)
+function loadIdUsers(){
+  if(!isAdmin()) return;
+  fbGet('users').then(all=>{
+    if(!currentUser) return;
+    _idUsers=Object.fromEntries(Object.entries(all||{}).filter(([,u])=>u&&typeof u==='object').map(([id,u])=>[id,u.이름||id])); _idBook=null;
+    const pg=document.getElementById('page-재고'), a=document.activeElement;      // 열려 있는 재고표의 이름도 아이디로 바꿉니다 (입력하는 중이면 손을 뗀 뒤에)
+    if(pg&&pg.classList.contains('on')){ if(a&&a.closest&&a.closest('#page-재고 .stbl')){ _stockRenderSkipped=true; updateSaSummary(); } else renderStock(); }
+  }).catch(()=>{});
+}
+
 // ══ 양식별 최종 수정 이력 ══
 // meta/{양식} = {id, 이름, 시각}
 let formMeta={};
@@ -5577,7 +5619,7 @@ function touchMeta(key){
 }
 function metaText(m){
   if(!m||!m.id) return '';
-  return `최종 수정 ${m.id}${m.이름?'('+m.이름+')':''} · ${localDateTimeOf(m.시각)}`;
+  return `최종 수정 ${m.id} · ${localDateTimeOf(m.시각)}`;
 }
 function renderMetaBadges(){
   Object.keys(META_LABEL).forEach(k=>{
@@ -6328,6 +6370,12 @@ let scTouched=false;   // 이 창에서 실사·사유를 넣거나 고쳤는지
 let scDoneAt='';       // 창을 열 때의 마감 시각 (그사이 다른 컴퓨터에서 마감했는지 알아보려고)
 
 // 해당 월의 품목별 장부 재고
+// 한 품목의 그 달 현재재고 (이월 − 출고 + 조정)
+function stockCurOf(ym,nm){
+  const p=stockRowOf(stockData[ym]||{},nm)||{}; let out=0;
+  Object.keys(p).forEach(k=>{ if(!isNaN(k)) out+=+p[k]||0; });
+  return (+p.이월||0)-out+(+p.조정||0);
+}
 function bookStock(ym){
   const mData=stockData[ym]||{};
   const ALL=stockItemsFor(ym);
@@ -6461,7 +6509,7 @@ async function resolveCloseDriftRun(){
   const lines=list.slice(0,15).map(x=>`· ${x.품명}: ${x.차이>0?'+':''}${x.차이}`).join('\n')+(list.length>15?`\n· 외 ${list.length-15}개 품목`:'');
   let apply=await uiConfirm(`${ymLabel(ym)}은 마감한 뒤에 재고가 바뀌었습니다.\n(늦게 들어온 정산완료·정산취소·재고 수정 등)\n\n${lines}\n\n이 차이를 ${ymLabel(nxt)} 이월량에도 반영하시겠습니까?\n\n※ 마감할 때 센 실제 재고에 이 물품이 이미 빠져(더해져) 있었다면 반영하지 마십시오. 두 번 잡힙니다.`);
   if(!apply&&!await uiConfirm(`${ymLabel(nxt)} 이월량은 그대로 두고 이 알림만 끄시겠습니까?`)) return;
-  const map={}, undo=[];
+  const map={}, undo=[], unlog=[], at=nowISO();
   list.forEach(x=>{
     const k=toFbKey(x.품명);
     const e=stockClose[ym].항목[k]||(stockClose[ym].항목[k]={장부:0,실사:0,차이:0,사유:''});
@@ -6469,8 +6517,9 @@ async function resolveCloseDriftRun(){
     e.후변경=(+e.후변경||0)+x.차이;
     map[`stockClose/${ym}/항목/${k}/후변경`]=e.후변경;
     if(apply){
-      const it=stockItem(nxt,x.품명); undo.push([it,'이월',it['이월']]); it['이월']=(+it['이월']||0)+x.차이;
+      const it=stockItem(nxt,x.품명), was=+it['이월']||0; undo.push([it,'이월',it['이월']]); it['이월']=was+x.차이;
       map[stockCellPath(nxt,x.품명,'이월')]=stockInc(x.차이);
+      unlog.push(stockLogCell(map,nxt,x.품명,'이월',was,was+x.차이,at,`${+ym.slice(5,7)}월 마감 뒤 바뀐 것을 반영`));
     }
   });
   try{
@@ -6480,7 +6529,7 @@ async function resolveCloseDriftRun(){
     renderStock();
     expToast(apply?`✅ ${ymLabel(nxt)} 이월량에 ${list.length}개 품목을 반영했습니다.`:'알림을 껐습니다. 이월량은 그대로입니다.');
   }catch(e){
-    undo.reverse().forEach(([o,k,v])=>{ if(v===undefined) delete o[k]; else o[k]=v; }); renderStock();      // 저장하지 못했으면 화면도 되돌립니다
+    undo.reverse().forEach(([o,k,v])=>{ if(v===undefined) delete o[k]; else o[k]=v; }); unlog.forEach(f=>f()); renderStock();      // 저장하지 못했으면 화면도 되돌립니다
     uiAlert('저장하지 못했습니다: '+e.message);
   }
 }
@@ -8914,15 +8963,14 @@ function ensurePackUnits(){
 function renderStock(){
   ensurePackUnits();
   // 표를 다시 그려도 커서가 있던 칸을 잃지 않게 적어 둡니다
-  const _ae=document.activeElement, _ceF=!!(_ce&&_ce.inp===_ae),
-    _keep=!_ceF&&_ae&&_ae.dataset&&_ae.dataset.p&&_ae.closest('#stockBody')?[_ae.dataset.p,_ae.dataset.k||'',_ae.dataset.d||'']:null;
+  const _ae=document.activeElement, _keep=_ae&&_ae.dataset&&_ae.dataset.p&&_ae.closest('#stockBody')?[_ae.dataset.p,_ae.dataset.k||'',_ae.dataset.d||'']:null;
   const m=+document.getElementById('stockMonth').value;
   const yr=+document.getElementById('stockYear').value||new Date().getFullYear();
   const days=new Date(yr,m,0).getDate();
   const mKey=stockKey(yr,m);
   const mData=stockData[mKey]||{};
 
-  let th='<tr><th>구분</th><th style="min-width:120px">품명</th><th>이월량</th><th title="숫자를 누르면 그 자리에서 바로 고칠 수 있습니다">현재재고<span class="sa-hrec">눌러서 수정</span></th><th style="background:#2a5298;color:#fff;font-size:11px;min-width:80px;white-space:nowrap">포장단위</th>';
+  let th='<tr><th>구분</th><th style="min-width:120px">품명</th><th>이월량</th><th>현재재고</th><th style="background:#2a5298;color:#fff;font-size:11px;min-width:80px;white-space:nowrap">포장단위</th>';
   for(let d=1;d<=days;d++) th+=`<th class="dcol">${d}</th>`;
   const _rec=saRec(mKey), _recOk=!!(_rec&&!_rec.리셋&&_rec.일시);
   const _parT=roomParTotals();
@@ -8948,7 +8996,8 @@ function renderStock(){
         +(dr.length?` <span style="color:#c0392b;font-weight:700">· ⚠️ 마감 뒤 바뀐 품목 ${dr.length}개</span> <button class="btn btn-sm" style="background:#c0392b;color:#fff;padding:2px 8px" onclick="resolveCloseDrift()">다음 달 이월 반영</button>`:'');
       ci.style.color='#1e8449';
     } else {
-      const pk=prevYM(mKey), pv=stockClose[pk], noCarry=stockNoCarry(mKey);
+      const pk=prevYM(mKey), pv=stockClose[pk], has=(o,t)=>Object.keys(o||{}).some(n=>n[0]!=='_'&&t(o[n]||{}));
+      const noCarry=!pv&&has(stockData[pk],stockHasData)&&!has(mData,p=>(+p.이월||0)!==0);     // 지난달 자료는 있는데 마감하지 않아 이월량이 비어 있음
       ci.innerHTML=pv?`📌 ${ymLabel(pk)} 마감분이 이월되어 있습니다`
         :noCarry?`⚠️ <b>${ymLabel(pk)}을 아직 마감하지 않아 이월량이 비어 있습니다.</b> 마감하면 ${ymLabel(mKey)} 이월량이 채워집니다 <button class="btn btn-sm" style="background:#c0392b;color:#fff;padding:2px 8px" onclick="saGoMonth(${jsq(pk)});openStockClose()">${+pk.slice(5,7)}월 마감하기</button>`
         :'📌 이월량 직접 입력 후 저장 · 월말에는 [월 마감·이월]을 이용하십시오';
@@ -8985,12 +9034,12 @@ function renderStock(){
     tr.dataset.nm=item.품명;
     tr.innerHTML=`
       <td class="scat">${esc(item.구분||'')}</td>
-      <td class="snm" title="누르면 [재고량 수정] 창에 이 물품을 넣습니다">${esc(item.품명)}</td>
+      <td class="snm" title="누르면 [재고량 수정] 창에 이 물품을 넣고, 누가 언제 얼마나 고쳤는지 보여 줍니다">${esc(item.품명)}</td>
       <td><input class="sv" type="number" value="${이월||''}" data-p="${esc(item.품명)}" data-m="${mKey}" data-d="이월"
         onchange="updStock(this);calcStockRow(this)"
         onwheel="event.preventDefault()"
         onfocus="this.select()"></td>
-      <td id="cr-${safeKey(item.품명)}" class="scur" title="누르면 이 자리에서 바로 고칠 수 있습니다. 바뀐 만큼 입고·출고로 기록합니다" style="font-weight:700;color:${현재재고<0?'#c0392b':'#1b3a5c'}">${curStockHtml(현재재고,조정)}</td>
+      <td id="cr-${safeKey(item.품명)}" class="scur" title="누르면 [재고량 수정] 창에 이 물품을 넣고, 누가 언제 얼마나 고쳤는지 보여 줍니다" style="font-weight:700;color:${현재재고<0?'#c0392b':'#1b3a5c'}">${curStockHtml(현재재고,조정)}</td>
       ${packTd}
       ${dayTds}
       <td style="font-weight:700;color:#c0392b">${outSum||''}</td>
@@ -9000,15 +9049,10 @@ function renderStock(){
   });
   updateSaSummary(); stockDirtyMark();
   if(_dayPop) refreshDayPop();
-  if(_ce) ceMount(_ceF); else if(_keep){
-    const el=[...body.querySelectorAll('input')].find(i=>i.dataset.p===_keep[0]&&(i.dataset.k||'')===_keep[1]&&(i.dataset.d||'')===_keep[2]); if(el) el.focus({preventScroll:true}); }
-  ceFlashMark();
+  if(_keep){ const el=[...body.querySelectorAll('input')].find(i=>i.dataset.p===_keep[0]&&(i.dataset.k||'')===_keep[1]&&(i.dataset.d||'')===_keep[2]); if(el) el.focus({preventScroll:true}); }
+  if(_cellPop) refreshCellPop();
+  seHistShow();
   scLive();
-}
-// 지난달 자료는 있는데 마감하지 않아 이 달의 이월량이 비어 있는지
-function stockNoCarry(ym){
-  const pk=prevYM(ym), has=(o,t)=>Object.keys(o||{}).some(n=>n[0]!=='_'&&t(o[n]||{}));
-  return !stockClose[pk]&&has(stockData[pk],stockHasData)&&!has(stockData[ym],p=>(+p.이월||0)!==0);
 }
 // ══ 한글 입력 변환기 (두벌식) ══
 // 한/영 키가 영문 상태여도 입력 즉시 한글로 변환합니다.
@@ -9187,8 +9231,10 @@ function updStock(inp){
   // 서버에서 읽은 자료와 같은 이름(stockCanon)으로 고칩니다 — 「·」 같은 글자가 든 품목도 한 줄로
   const key=stockCanon(품명);
   if(!stockData[ym][key])stockData[ym][key]={};
+  const pth=stockCellPath(ym,fromFbKey(key),d);
+  if(!(pth in _stockDirty)) _stockWas[pth]=+stockData[ym][key][d]||0;      // 고치기 전 값 — 저장할 때 수정 기록에 남깁니다
   stockData[ym][key][d]=+inp.value||0;
-  _stockDirty[stockCellPath(ym,fromFbKey(key),d)]=+inp.value||0;   // [저장] 때 이 칸만 씁니다
+  _stockDirty[pth]=+inp.value||0;   // [저장] 때 이 칸만 씁니다
   stockDirtyMark();
 }
 function stockDirtyMark(){
@@ -9209,7 +9255,7 @@ function calcStockRow(inp){
   Object.keys(p).forEach(k=>{if(!isNaN(k))out+=+p[k]||0;});
   const 현재=이월-out+조정;
   const trow=inp.closest('tr'), el=trow&&trow.querySelector('td.scur');
-  if(el&&!el.classList.contains('ce-on')){el.innerHTML=curStockHtml(현재,조정);el.style.color=현재<0?'#c0392b':'#1b3a5c';}
+  if(el){el.innerHTML=curStockHtml(현재,조정);el.style.color=현재<0?'#c0392b':'#1b3a5c';}
   const dcell=trow&&trow.querySelector('.sa-diff');
   if(dcell){ dcell.dataset.book=현재-parOf(품명);      // 차이는 창고 기준 (분향실·매장 비치분을 뺀 수량)
     const any=trow.querySelector('.sa-in'); if(any) saLive(any); }   // 이월량을 고치면 차이도 다시 계산
@@ -9272,7 +9318,7 @@ function saRecNote(ym){
   if(!rec||rec.리셋||!rec.일시) return ' (아직 [기록]하지 않은 값입니다)';
   const mData=stockData[ym]||{}; let chg=0;
   bookStock(ym).forEach(r=>{ const p=stockRowOf(mData,r.품명)||{}; if(saChangedRow(rec,r.품명,saHasVal(p)?+p.실사:null)) chg++; });
-  return ` (${saWhen(rec.일시)} ${rec.기록자||''} 기록${chg?` · 그 뒤 바뀐 품목 ${chg}개`:''})`;
+  return ` (${saWhen(rec.일시)} ${whoId(rec.기록자id,rec.기록자)} 기록${chg?` · 그 뒤 바뀐 품목 ${chg}개`:''})`;
 }
 function saUnit(item){ const u=String(item.단위||''); return u.length<=3?u:''; }
 function saCells(item,mKey,p,현재재고,pkAny){
@@ -9286,9 +9332,9 @@ function saCells(item,mKey,p,현재재고,pkAny){
      +`<input class="sa-in sa-r" ${at('data-k="r"')} value="${has?v%pk.n:''}"><span class="sa-u">${esc(pk.sublabel)}</span>`
     :`<input class="sa-in sa-s" ${at('data-k="s"')} value="${has?v:''}"><span class="sa-u">${esc(saUnit(item))}</span>`;
   const rec=saRec(mKey), chg=saChangedRow(rec,item.품명,v);
-  const tip=(has?`실제 재고 ${p.실사자?p.실사자+' · ':''}${p.실사일?localDateTimeOf(p.실사일):''}`:'실제로 센 수량을 넣으십시오')+(chg?' (기록한 뒤 바뀜)':'');
+  const tip=(has?`실제 재고 ${p.실사자?whoId('',p.실사자)+' · ':''}${p.실사일?localDateTimeOf(p.실사일):''} — 누르면 고친 기록이 보입니다`:'실제로 센 수량을 넣으십시오')+(chg?' (기록한 뒤 바뀜)':'');
   return `<td class="sa-td${chg?' sa-chg':''}" title="${esc(tip)}">${inputs}</td>`
-    +`<td class="sa-diff" data-book="${현재재고}">${saDiffHtml(현재재고,v,pk,saWasDiff(rec,item.품명,v))}</td>`;
+    +`<td class="sa-diff" data-book="${현재재고}" title="누르면 실제 재고를 고친 기록이 보입니다">${saDiffHtml(현재재고,v,pk,saWasDiff(rec,item.품명,v))}</td>`;
 }
 function saDiffHtml(book,actual,pk,was){
   if(actual===null||actual===undefined) return '<span class="sa-none">-</span>';
@@ -9346,7 +9392,8 @@ function saSoftRefresh(){
       const cell=tr.querySelector('.sa-diff'); if(cell) cell.dataset.book=bk.장부-parOf(품명);
       const cr=tr.querySelector('td.scur');
       if(cr){
-        if(!cr.classList.contains('ce-on')){ cr.innerHTML=curStockHtml(bk.장부,bk.조정); cr.style.color=bk.장부<0?'#c0392b':'#1b3a5c'; }
+        cr.innerHTML=curStockHtml(bk.장부,bk.조정);
+        cr.style.color=bk.장부<0?'#c0392b':'#1b3a5c';
         const pu=PACK_UNIT[품명], pt=cr.nextElementSibling;
         if(pu&&pt){ pt.innerHTML=fmtPack(bk.장부,pu); pt.style.color=bk.장부<0?'#c0392b':'#2a5298'; }
       }
@@ -9360,7 +9407,7 @@ function saSoftRefresh(){
     }
     saLive(inp);
   });
-  ceHint();                                 // 고치는 중인 현재재고의 입고·출고 계산도 새 재고로 맞춥니다
+  if(_cellPop) refreshCellPop();
 }
 // 입력하는 동안 미뤄 둔 화면 갱신은 표에서 손을 떼면 합니다 (다른 직원이 넣은 값·기록 시각이 보이게)
 let _stockRenderSkipped=false;
@@ -9392,7 +9439,7 @@ async function saSave(inp){
     delete it.실사; delete it.실사자; delete it.실사일;
     ['실사','실사자','실사일'].forEach(f=>map[stockCellPath(ym,품명,f)]=null);
   } else {
-    it.실사=total; it.실사자=currentUser?.이름||''; it.실사일=nowISO();
+    it.실사=total; it.실사자=currentUser?.id||''; it.실사일=nowISO();      // 실사자는 아이디입니다 (2027-01-02 전에 넣은 것은 이름)
     map[stockCellPath(ym,품명,'실사')]=total;
     map[stockCellPath(ym,품명,'실사자')]=it.실사자;
     map[stockCellPath(ym,품명,'실사일')]=it.실사일;
@@ -9402,15 +9449,16 @@ async function saSave(inp){
       if(r) r.value=total%pk.n;
     }
   }
+  const unlog=stockLogCell(map,ym,품명,'실사',prev,total,it.실사일||nowISO());      // 누가 언제 얼마에서 얼마로 고쳤는지 함께 적습니다
   saLive(inp);
   updateSaSummary();
   try{
     await stockUpdate(map);
-    touchMeta('stock');
+    touchMeta('stock'); seHistShow();
     const td=tr.querySelector('.sa-td');
-    if(td){ td.title=total===null?'실제로 센 수량을 넣으십시오':`실제 재고 ${it.실사자} · ${localDateTimeOf(it.실사일)}`;
+    if(td){ td.title=total===null?'실제로 센 수량을 넣으십시오':`실제 재고 ${it.실사자} · ${localDateTimeOf(it.실사일)} — 누르면 고친 기록이 보입니다`;
       td.classList.remove('sa-saved'); void td.offsetWidth; td.classList.add('sa-saved'); }
-  }catch(e){ uiAlert('실제 재고를 저장하지 못했습니다: '+e.message); }
+  }catch(e){ unlog(); uiAlert('실제 재고를 저장하지 못했습니다: '+e.message); }
 }
 // 실제 재고 칸에서 Enter·↓는 아래, ↑는 위 (포장 품목은 박스 칸에서 Enter를 누르면 낱개 칸으로)
 document.addEventListener('keydown',e=>{
@@ -9451,21 +9499,21 @@ function updateSaSummary(){
     if(recOk){
       cls='sa-rec-ok';
       html=`✅ <b>실제 재고 기록</b> <span class="sa-when">${esc(saWhen(rec.일시))}</span> <span class="sa-ago">(${saAgo(rec.일시)})</span>`
-        +` · ${esc(rec.기록자||'')} · ${+rec.품목수||0}개 품목`
+        +` · ${esc(whoId(rec.기록자id,rec.기록자))} · ${+rec.품목수||0}개 품목`
         +(chg?` <span class="sa-chgnote">✏️ 기록한 뒤 바뀐 품목 ${chg}개 — [기록]을 다시 누르면 반영됩니다</span>`:'');
     } else if(n){
       cls='sa-rec-none';
       html=`✏️ <b>아직 기록하지 않았습니다.</b> 다 넣은 뒤 [💾 기록]을 누르면 날짜·시간이 남아 다른 직원도 언제 셌는지 알 수 있습니다.`
-        +(wasReset?` <span class="sa-ago">(${esc(saWhen(rec.일시))} ${esc(rec.기록자||'')} 리셋)</span>`:'');
+        +(wasReset?` <span class="sa-ago">(${esc(saWhen(rec.일시))} ${esc(whoId(rec.기록자id,rec.기록자))} 리셋)</span>`:'');
     } else if(wasReset){
       cls='sa-rec-reset';
-      html=`🔄 <span class="sa-when">${esc(saWhen(rec.일시))}</span> · ${esc(rec.기록자||'')} — 실제 재고를 리셋했습니다. 새로 센 수량을 넣으십시오.`;
+      html=`🔄 <span class="sa-when">${esc(saWhen(rec.일시))}</span> · ${esc(whoId(rec.기록자id,rec.기록자))} — 실제 재고를 리셋했습니다. 새로 센 수량을 넣으십시오.`;
     } else {
       const pv=prevYM(ym), pr=saRec(pv);
       if(pr&&!pr.리셋&&pr.일시){
         const pm=+pv.slice(5,7);
         cls='sa-rec-reset';
-        html=`📋 지난달(${pm}월) 실제 재고 기록: ${esc(saWhen(pr.일시))} · ${esc(pr.기록자||'')} · ${+pr.품목수||0}개 품목`
+        html=`📋 지난달(${pm}월) 실제 재고 기록: ${esc(saWhen(pr.일시))} · ${esc(whoId(pr.기록자id,pr.기록자))} · ${+pr.품목수||0}개 품목`
           +` <button class="btn btn-gray btn-sm" onclick="saGoMonth(${jsq(pv)})">${pm}월 보기</button>`;
       }
     }
@@ -9529,12 +9577,12 @@ async function clearStockCount(){
   const names=bookStock(ym).map(r=>r.품명).filter(nm=>saHasVal(stockRowOf(mData,nm)));
   const recOk=!!(rec&&!rec.리셋&&rec.일시);
   if(!names.length&&!recOk){ uiAlert('지울 실제 재고가 없습니다.'); return; }
-  const what=[names.length?`실제 재고 ${names.length}개 품목`:'', recOk?`기록(${saWhen(rec.일시)} · ${rec.기록자||''})`:''].filter(Boolean).join('과 ');
+  const what=[names.length?`실제 재고 ${names.length}개 품목`:'', recOk?`기록(${saWhen(rec.일시)} · ${whoId(rec.기록자id,rec.기록자)})`:''].filter(Boolean).join('과 ');
   if(!await uiConfirm(`${ymLabel(ym)}의 ${what}을 모두 지우고 새로 셉니다.\n계속하시겠습니까?\n\n(재고 수량 자체는 바뀌지 않습니다)`)) return;
-  const map={};
+  const map={}, mark={리셋:true, 일시:nowISO(), 기록자:currentUser?.이름||'', 기록자id:currentUser?.id||''};
+  const logId=names.length?stockLogAdd(map,ym,{구분:'리셋',시각:mark.일시,기록자:mark.기록자,기록자id:mark.기록자id,항목:Object.fromEntries(names.map(nm=>[toFbKey(nm),+stockRowOf(mData,nm).실사]))}):'';   // 비우기 전 수량도 남깁니다
   names.forEach(nm=>{ const it=stockItem(ym,nm); delete it.실사; delete it.실사자; delete it.실사일;
     ['실사','실사자','실사일'].forEach(f=>map[stockCellPath(ym,nm,f)]=null); });
-  const mark={리셋:true, 일시:nowISO(), 기록자:currentUser?.이름||'', 기록자id:currentUser?.id||''};
   map[`stockData/${ym}/${SA_REC}`]=mark;
   try{
     await stockUpdate(map);
@@ -9542,7 +9590,7 @@ async function clearStockCount(){
     stockData[ym][SA_REC]=mark;
     touchMeta('stock');
     addLog(currentUser?.이름||'','실제 재고 리셋',`${ymLabel(ym)}${names.length?` · ${names.length}개 품목`:''}`);
-  }catch(e){ uiAlert('리셋하지 못했습니다: '+e.message); }
+  }catch(e){ if(logId) stockLogDrop(ym,logId); uiAlert('리셋하지 못했습니다: '+e.message); }
   renderStock();
 }
 // 일별 출고 칸 숨기기 — 실제 재고를 셀 때 한 화면에 보이게 합니다 (이 기기에 기억)
@@ -9563,7 +9611,8 @@ function toggleStockDays(v){
 // ══ 일별 입고·출고 내역 ══
 // 일별 칸에는 그날의 순 출고(출고 − 입고)만 남으므로, 같은 날 입고와 출고가 함께 있으면 결과 값만 보입니다.
 // 그래서 [재고량 수정]으로 넣은 입고·출고·설정은 한 건씩 stockData/{연-월}/_내역/{id}에 함께 적어 두고,
-//   {d:일, 품명, 구분:'입고'|'출고'|'설정', 수량, 이전(설정 전 칸 값), 시각, 기록자, 메모, 삭제, 전·후(현재재고를 바로 고쳤을 때)}
+//   {d:일, 품명, 구분:'입고'|'출고'|'설정', 수량, 이전(설정 전 칸 값), 전·후(현재재고), 시각, 기록자(이름), 기록자id, 메모, 삭제}
+//   (실제 재고·이월량 칸을 고친 기록도 같은 곳에 둡니다 — 날짜 칸과는 상관없으므로 d가 없습니다. stockLogCell 참고)
 // 정산서 출고는 정산서에 적어 둔 재고반영에서 찾습니다 (지운 완료 정산서의 출고만 여기에 남깁니다).
 // 칸을 누르면 그날 내역을 작은 창으로 보여 줍니다. 이 기능 전에 넣은 변동은 '세부 내역 없음'으로 한 줄에 보입니다.
 const STOCK_LOG='_내역';
@@ -9595,12 +9644,29 @@ function stockRefreshForJungs(){
   const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#page-재고 .stbl');
   if(typing) _stockRenderSkipped=true; else renderStock();
 }
+// 칸을 직접 고친 기록 (실제 재고 '실사' · 이월량 '이월') — {품명, 구분, 전, 후, 시각, 기록자(이름), 기록자id}. 비어 있던 칸은 전이, 비운 칸은 후가 없습니다.
+// 치다가 잠깐 멈추면 중간 값도 저장되므로(12를 치다가 1), 5초 안에 이어서 친 것만 한 건으로 합칩니다. 그 뒤에 다시 고친 것은 따로 남습니다.
+// 돌려주는 함수를 부르면 (저장하지 못했을 때) 화면 자료에 넣은 기록을 되돌립니다
+const _cellLog={};
+function stockLogCell(map,ym,nm,kind,from,to,at,memo){
+  const who=currentUser?.이름||'', id=currentUser?.id||'', key=`${ym}|${stockCanon(nm)}|${kind}`, nz=v=>v===undefined?null:v;
+  const L=(stockData[ym]||{})[STOCK_LOG]||{}, c=_cellLog[key], old=c&&L[c.id];
+  if(old&&!memo&&!old.메모&&Date.now()-c.at<5000&&old.기록자id===id&&nz(old.후)===nz(from)){
+    const pth=`stockData/${ym}/${STOCK_LOG}/${c.id}`, was=c.at;
+    if(nz(old.전)===nz(to)){ map[pth]=null; delete L[c.id]; delete _cellLog[key]; return ()=>{ const M=(stockData[ym]||{})[STOCK_LOG]; if(M) M[c.id]=old; _cellLog[key]=c; }; }   // 처음 값으로 돌려놓았으면 남기지 않습니다
+    const e={...old,후:to,시각:at}; map[pth]=e; L[c.id]=e; c.at=Date.now();
+    return ()=>{ const M=(stockData[ym]||{})[STOCK_LOG]; if(M) M[c.id]=old; c.at=was; };
+  }
+  const e={품명:stockCanon(nm),구분:kind,전:from,후:to,시각:at,기록자:who,기록자id:id}; if(memo) e.메모=memo;
+  const k=stockLogAdd(map,ym,e); _cellLog[key]={id:k,at:Date.now()};
+  return ()=>{ stockLogDrop(ym,k); delete _cellLog[key]; };
+}
 function stockLogDrop(ym,id){ const L=stockData[ym]&&stockData[ym][STOCK_LOG]; if(L&&typeof L==='object') delete L[id]; }
 // 완료한 정산서를 지워도 재고 출고는 남습니다 → 어느 정산서의 출고였는지 내역에 남겨 둡니다
 function keepDeletedJungPosting(j){
   const pt=postingLoad(j.재고반영)||jungPosting(j,true);
   if(!pt||!/^[0-9]{4}-[0-9]{2}$/.test(pt.ym)||!(pt.d>=1&&pt.d<=31)) return;
-  const map={}, del={기록자:currentUser?.이름||'',시각:nowISO()};
+  const map={}, del={기록자:currentUser?.이름||'',기록자id:currentUser?.id||'',시각:nowISO()};
   const label=`정산서 ${roomHo(j.분향실)} ${j.고인||''}`.replace(/\s+/g,' ').trim();
   Object.entries(pt.items).forEach(([nm,q])=>{
     q=+q||0;
@@ -9625,7 +9691,7 @@ function stockDayEntries(ym){
     const d=+e.d; if(!(d>=1&&d<=31)) return;
     const q=+e.수량||0, prev=+e.이전||0;
     const 증감=e.구분==='입고'?-q:e.구분==='출고'?q:e.구분==='설정'?q-prev:0;
-    put(d,e.품명,{구분:e.구분,수량:q,이전:prev,증감,시각:e.시각||'',내용:e.메모||(e.후!==undefined?`현재재고 수정 (${e.전} → ${e.후})`:`직접 ${e.구분}`),기록자:e.기록자||'',삭제:e.삭제||null,출처:e.메모?'정산':'직접'});
+    put(d,e.품명,{구분:e.구분,수량:q,이전:prev,증감,시각:e.시각||'',내용:e.메모||`직접 ${e.구분}`,전:e.전,후:e.후,기록자:e.기록자||'',기록자id:e.기록자id||'',삭제:e.삭제||null,출처:e.메모?'정산':'직접'});
   });
   return idx;
 }
@@ -9672,9 +9738,11 @@ function bindDayPop(body){
   body.addEventListener('focusin',e=>{ const r=e.target.closest('tr'); if(r) stockSelect(r.dataset.nm); });
   body.addEventListener('click',e=>{
     const row=e.target.closest('tr'); if(row&&body.contains(row)) stockSelect(row.dataset.nm);          // 누른 줄은 노란색으로 남습니다
-    // 현재재고를 누르면 그 자리에서 고치고, 품명을 누르면 재고량 수정 창에 그 물품을 넣습니다 (창이 없으면 엽니다)
-    const cur=e.target.closest('td.scur'); if(cur&&body.contains(cur)){ if(!e.target.closest('input')) ceOpen(row.dataset.nm); return; }
-    const pick=e.target.closest('td.snm'); if(pick&&body.contains(pick)){ stockEditPick(row.dataset.nm); return; }
+    // 실제 재고·차이·이월량 칸을 누르면 그 칸을 누가 언제 얼마나 고쳤는지 작은 창으로 보여 줍니다 (커서는 그대로 칸에 있습니다)
+    const sa=e.target.closest('td.sa-td,td.sa-diff'), iw=!sa&&e.target.closest('input.sv');
+    if(row&&(sa||iw)){ openCellPop(row.dataset.nm,sa?'실사':'이월'); return; }
+    // 품명·현재재고를 누르면 → 재고량 수정 창에 그 물품을 넣습니다 (창이 없으면 엽니다)
+    const pick=e.target.closest('td.snm,td.scur'); if(pick&&body.contains(pick)&&!e.target.closest('input,select,button,a')){ stockEditPick(pick.closest('tr').dataset.nm); return; }
     const td=e.target.closest('td.dcol.dhas'); if(!td||!body.contains(td)) return;
     if(_dayPop&&_dayPop.td===td){ closeDayPop(); return; }          // 같은 칸을 다시 누르면 닫습니다
     openDayPop(td,body.dataset.ym||stockYM(),+td.dataset.d,td.closest('tr').dataset.nm);
@@ -9747,9 +9815,10 @@ function renderDayPop(){
   const note=t=>`<span class="dp-note">${t}</span>`;
   const rows=L.map(x=>{
     const set=x.구분==='설정';
-    let txt=esc(x.내용)+(x.기록자?` · ${esc(x.기록자)}`:'');
+    const by=whoId(x.기록자id,x.기록자); let txt=esc(x.내용)+(by?` · ${esc(by)}`:'');
     if(set) txt+=note(`그날 칸을 ${x.수량}(으)로 바꿨습니다 (이전 ${x.이전}, ${x.증감>0?'+':''}${x.증감})`);
-    if(x.삭제) txt+=note(`지운 정산서입니다 (${esc(x.삭제.기록자||'')} ${esc(tm(x.삭제.시각))} 삭제)`);
+    if(x.후!==undefined) txt+=note(`현재재고 ${x.전} → ${x.후}`);
+    if(x.삭제) txt+=note(`지운 정산서입니다 (${esc(whoId(x.삭제.기록자id,x.삭제.기록자))} ${esc(tm(x.삭제.시각))} 삭제)`);
     if(x.출처==='작업기록') txt+=note('작업 기록에서 찾은 내역입니다');
     return `<tr><td class="dp-t">${esc(tm(x.시각))}</td><td><span class="dp-k ${K[x.구분]||'k-none'}">${esc(x.구분)}</span></td>`
       +`<td class="dp-q">${set?'='+x.수량:x.수량}</td><td>${txt}</td></tr>`;
@@ -9769,18 +9838,17 @@ function renderDayPop(){
   el.style.display='block';
 }
 // 제목 줄을 끌면 창을 옮깁니다 — 옮긴 뒤에는 표를 넘겨도 그 자리에 둡니다
-function dayPopDragStart(e){ if(_dayPop) popDrag(e,document.getElementById('dayPop'),()=>{ if(_dayPop) _dayPop.moved=true; }); }
-function popDrag(e,el,onMove){
-  const hd=e.target.closest&&e.target.closest('.dp-hd'); if(!hd||e.target.closest('.dp-x')) return;
+function dayPopDragStart(e){
+  const hd=e.target.closest&&e.target.closest('.dp-hd'); if(!hd||e.target.closest('.dp-x')||!_dayPop) return;
   if(e.pointerType==='mouse'&&e.button!==0) return;
   e.preventDefault();
-  const r=el.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+  const el=document.getElementById('dayPop'), r=el.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
   try{ hd.setPointerCapture(e.pointerId); }catch(_){}
   const mv=ev=>{
     const vw=document.documentElement.clientWidth, vh=window.innerHeight, w=el.offsetWidth;
     el.style.left=Math.round(Math.min(Math.max(ev.clientX-dx,100-w),vw-100))+'px';
     el.style.top=Math.round(Math.min(Math.max(ev.clientY-dy,0),vh-40))+'px';
-    onMove();
+    if(_dayPop) _dayPop.moved=true;
   };
   const up=()=>{ hd.removeEventListener('pointermove',mv); hd.removeEventListener('pointerup',up); hd.removeEventListener('pointercancel',up); };
   hd.addEventListener('pointermove',mv); hd.addEventListener('pointerup',up); hd.addEventListener('pointercancel',up);
@@ -9806,167 +9874,114 @@ function stockSelect(nm){
   _stockSel=nm||'';
   document.querySelectorAll('#stockBody tr').forEach(r=>r.classList.toggle('sel',!!nm&&r.dataset.nm===nm));
 }
-// ══ 현재재고 바로 고치기 ══
-// 재고표의 현재재고 숫자를 누르면 그 칸이 입력칸이 됩니다. 맞는 수량을 넣으면 늘어난 만큼은 입고, 줄어든 만큼은 출고로
-// 고른 날짜 칸에 더하고, [재고량 수정]으로 넣은 것과 똑같이 일별 내역에 시각·이름과 함께 남깁니다 (고치기 전·후 수량도 적어 둡니다).
-//   Enter 저장 · Esc 취소 · ↓↑ 저장하고 위아래 품목 · 다른 곳을 누르면 저장 (엑셀처럼). 저장한 뒤 잠깐 [되돌리기]가 나옵니다.
-let _ce=null;              // 고치는 중인 칸 {ym, nm, txt, date, inp, td, moved, busy}
-let _ceCarryOk='';         // 이월량이 비어 있어도 그대로 기록하겠다고 한 달
-let _ceFl=null;            // 방금 기록해 잠깐 표시할 칸 {ym, nm, d, until}
-function stockCurOf(ym,nm){
-  const p=stockRowOf(stockData[ym]||{},nm)||{}; let out=0;
-  Object.keys(p).forEach(k=>{ if(!isNaN(k)) out+=+p[k]||0; });
-  return (+p.이월||0)-out+(+p.조정||0);
+// ══ 수정 기록 ══ 한 품목을 그 달에 누가, 언제, 얼마나 고쳤는지 (최근 것부터)
+//   입고·출고·설정  : [재고량 수정]이 남긴 일별 내역
+//   실제 재고·이월량 : 칸을 고칠 때 남긴 기록(stockLogCell). 이 기능 전에 넣은 실제 재고는 마지막으로 넣은 사람·시각·수량만 있습니다
+//   월 마감          : 마감이 정한 이월량과 조정은 마감 기록에서 읽습니다
+// kind를 주면('실사'·'이월') 그 칸의 기록만. more: 함께 늘어놓을 다른 기록(작업 기록에서 찾은 것)
+function stockHist(ym,nm,kind,more){
+  const k=stockCanon(nm), fk=toFbKey(nm), p=stockRowOf(stockData[ym]||{},nm)||{}, out=(more||[]).slice(), num=v=>v===undefined||v===null||v===''?null:+v;
+  const raw=(stockData[ym]||{})[STOCK_LOG];
+  Object.values(raw&&typeof raw==='object'?raw:{}).forEach(e=>{
+    if(!e||typeof e!=='object') return;
+    const who=whoId(e.기록자id,e.기록자);
+    if(e.구분==='리셋'){ const v=num((e.항목||{})[fk]); if(v!==null) out.push({k:'실사',t:e.시각,who,from:v,to:null,note:'모두 비우기(리셋)'}); return; }
+    if(!e.품명||stockCanon(e.품명)!==k) return;
+    if(e.구분==='실사'||e.구분==='이월') out.push({k:e.구분,t:e.시각,who,from:num(e.전),to:num(e.후),note:e.메모||''});
+    else if(!e.메모) out.push({k:e.구분,t:e.시각,who,q:+e.수량||0,d:+e.d,prev:+e.이전||0,note:e.후!==undefined?`현재재고 ${e.전} → ${e.후}`:''});
+  });
+  if(saHasVal(p)&&p.실사일&&!out.some(x=>x.k==='실사'&&new Date(x.t)>=new Date(p.실사일))) out.push({k:'실사',t:p.실사일,who:whoId('',p.실사자),only:+p.실사});
+  const c=stockClose[ym], ce=c&&c.항목&&c.항목[fk], pm=prevYM(ym), b=stockClose[pm], be=b&&b.항목&&b.항목[fk];
+  if(ce&&+ce.차이) out.push({k:'마감',t:c.확정일,who:c.확정자,from:+ce.장부||0,to:+ce.실사||0,note:ce.사유||'실사에 맞춤'});
+  else if(c&&+p.조정) out.push({k:'마감',t:c.확정일,who:c.확정자,txt:`조정 <b>${+p.조정>0?'+':''}${+p.조정}</b>`});
+  if(be&&+be.실사) out.push({k:'이월',t:b.확정일,who:b.확정자,only:+be.실사,note:`${+pm.slice(5,7)}월 마감`});
+  return out.filter(x=>!kind||x.k===kind).map((x,i)=>[x,i,+new Date(x.t)||0]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]).map(a=>a[0]);      // 최근 것부터 (같은 때면 나중에 넣은 것부터)
 }
-// 기록할 날짜의 처음 값 — 이번 달은 오늘, 지난달은 그 달 마지막 날, 다음 달은 1일
-function ceDay(ym){ const t=todayStr(), now=t.slice(0,7); return ym===now?t:ym>now?ym+'-01':`${ym}-${_p2(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate())}`; }
-function ceOpen(nm,date){
-  if(!nm) return;
-  if(_ce){ if(_ce.nm===nm) _ce.inp.focus(); else ceSave({nm}); return; }          // 고치던 칸은 저장하고 옮깁니다
-  closeDayPop();
-  const ym=document.getElementById('stockBody').dataset.ym||stockYM();
-  _ce={ym,nm,txt:String(stockCurOf(ym,nm)),date:date||ceDay(ym)};
-  stockSelect(nm); ceMount(true);
-}
-// 표의 칸을 입력칸으로 바꾸고 작은 창을 띄웁니다 (표를 다시 그린 뒤에는 넣던 값 그대로 다시 붙입니다)
-function ceMount(focus){
-  const c=_ce, body=document.getElementById('stockBody');
-  const tr=body&&body.dataset.ym===c.ym?[...body.rows].find(r=>r.dataset.nm===c.nm):null, td=tr&&tr.querySelector('td.scur');
-  if(!td){ ceClose(true); return; }                                               // 달을 바꿨거나 품목이 없어졌으면 그만둡니다
-  const old=c.inp, at=old?[old.selectionStart,old.selectionEnd]:null;
-  td.classList.add('ce-on');
-  td.innerHTML='<input class="ce-in" type="text" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="현재재고">';
-  const i=td.firstChild; c.td=td; c.inp=i; i.value=c.txt;
-  const typed=()=>{ const v=i.value.replace(/[^0-9]/g,''); if(v!==i.value) i.value=v; c.txt=v; ceHint(); };
-  i.addEventListener('input',e=>{ if(!e.isComposing) typed(); }); i.addEventListener('compositionend',typed); i.addEventListener('keydown',ceKey);
-  if(!old||!document.getElementById('cePop')?.innerHTML) cePop();
-  if(focus){ i.focus({preventScroll:true}); if(at) i.setSelectionRange(at[0],at[1]); else i.select(); }
-  ceHint(); cePlace();
-}
-function cePop(){
-  const c=_ce, ym=c.ym; let el=document.getElementById('cePop');
-  if(!el){
-    el=document.createElement('div'); el.id='cePop'; el.className='daypop cepop'; el.setAttribute('role','dialog'); document.body.appendChild(el);
-    el.addEventListener('pointerdown',e=>popDrag(e,el,()=>{ if(_ce) _ce.moved=true; }));
-    el.addEventListener('keydown',ceKey);
-    el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!_ce) return;
-      if(b.classList.contains('ce-ok')) ceSave(); else if(b.classList.contains('ce-cl')){ const pm=prevYM(_ce.ym); ceClose(); saGoMonth(pm); openStockClose(); } else ceClose(); });
-    el.addEventListener('change',e=>{ if(e.target.type==='date'&&_ce){ _ce.date=e.target.value; ceHint(); } });
+const NOTE_JUNG='정산서로 나간 출고는 재고표의 날짜 칸을 누르면 보입니다.';
+const HIST_NM={실사:'실제 재고',이월:'이월량',마감:'월 마감'};
+function histWhen(t){ const s=saWhenShort(t), d=new Date(t); return s?(d.getFullYear()!==new Date().getFullYear()?String(d.getFullYear()).slice(2)+'/':'')+s:'-'; }
+function histAmount(x,nm,ym){                             // 얼마나
+  const pk=q=>{ const t=fmtQtyPk(q,nm); return q&&t!==String(q)?` <span class="h-sub">(${esc(t)})</span>`:''; }, sub=t=>t?` <span class="h-sub">${esc(t)}</span>`:'';
+  if(x.txt) return x.txt;
+  if(x.only!==undefined) return `<b>${x.only}</b>${pk(x.only)}${sub(x.note||'넣음')}`;
+  if(x.from!==undefined||x.to!==undefined){
+    const v=q=>q===null||q===undefined?'비어 있음':q, df=(x.to||0)-(x.from||0);
+    return `${v(x.from)} → <b>${x.to===null||x.to===undefined?'비움':x.to}</b>${x.to!==null&&x.from!==null&&df?` <span class="${df>0?'h-up':'h-dn'}">${df>0?'+':'−'}${Math.abs(df)}</span>`:''}${pk(x.to)}${sub(x.note)}`;
   }
-  const par=parOf(c.nm), pm=+prevYM(ym).slice(5,7), last=_p2(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate());
-  el.innerHTML=`<div class="dp-hd" title="끌어서 옮길 수 있습니다"><b>${esc(c.nm)}</b><button type="button" class="dp-x" title="닫기 (Esc)">✕</button></div>`
-    +'<div class="dp-sub">현재재고 수정</div>'
-    +'<div class="ce-b"><div class="ce-to"></div><div class="ce-do"></div>'
-    +`<label class="ce-dt">기록할 날짜 <input type="date" min="${ym}-01" max="${ym}-${last}" value="${esc(c.date)}"></label>`
-    +(par?`<div class="ce-n">분향실·매장 비치(${esc(fmtQtyPk(par,c.nm))})를 포함한 수량입니다. 창고만 세었으면 비치 수량을 더해 넣으십시오.</div>`:'')
-    +(stockClose[ym]?`<div class="ce-n">이미 마감한 달입니다. 고친 뒤 재고표 위쪽의 [다음 달 이월 반영]을 누르면 다음 달에도 반영됩니다.</div>`:'')
-    +(stockNoCarry(ym)?`<div class="ce-w">⚠️ <b>${pm}월을 아직 마감하지 않아 이월량이 비어 있습니다.</b> 마감하면 이월량이 채워지므로 현재재고를 일일이 고치지 않아도 됩니다.<br><button type="button" class="btn btn-danger btn-sm ce-cl" style="margin-top:4px">${pm}월 마감하기</button></div>`:'')
-    +'</div><div class="ce-f"><span class="ce-tip">Enter 저장 · Esc 취소<br>↓↑ 저장하고 다음 품목</span>'
-    +'<button type="button" class="btn btn-gray btn-sm ce-no">취소</button><button type="button" class="btn btn-success btn-sm ce-ok">💾 저장</button></div>';
-  el.style.display='block';
+  const same=ym&&localDateOf(x.t)===`${ym}-${String(x.d).padStart(2,'0')}`;      // 넣은 날과 다른 날짜 칸에 기록했을 때만 어느 칸인지 적습니다
+  return (x.k==='설정'?`${x.d}일 칸 ${x.prev} → <b>${x.q}</b>`:`<b>${x.q}</b>${pk(x.q)}${same?'':sub(x.d+'일 칸')}`)+(x.note?` <span class="h-cur">${esc(x.note)}</span>`:'');
 }
-// 넣은 수량이 입고 얼마·출고 얼마로 기록되는지 바로 보여 줍니다
-function ceHint(){
-  const c=_ce, el=document.getElementById('cePop'); if(!c||!el||!el.innerHTML) return;
-  const from=stockCurOf(c.ym,c.nm), to=c.txt===''?from:+c.txt, q=to-from, n=Math.abs(q);
-  const pk=x=>{ const t=fmtQtyPk(x,c.nm); return x&&t!==String(x)?` <span class="dp-pk">(${esc(t)})</span>`:''; };
-  el.querySelector('.ce-to').innerHTML=q?`${from} → <b>${to}</b>${pk(to)}`:`<b>${from}</b>${pk(from)}`;
-  el.querySelector('.ce-do').innerHTML=q?`<span class="dp-k ${q>0?'k-in':'k-out'}">${q>0?'입고':'출고'}</span> <b>${n}</b>${pk(n)} — ${+String(c.date).slice(5,7)||'?'}월 ${+String(c.date).slice(8,10)||'?'}일 칸에 기록합니다`
-    :'맞는 수량을 넣으면 바뀐 만큼 입고·출고로 기록합니다.';
-  el.querySelector('.ce-ok').disabled=!q;
+// ── 재고량 수정 창 안의 수정 기록 ── 창에 넣은(커서가 있는) 물품 것을 보여 줍니다
+let _seHist={nm:'',ym:'',old:[]}, _seTabMine=false;          // _seTabMine: 사람이 [수정 방식 안내]를 눌러 둔 동안은 바꾸지 않습니다
+function seTab(hist,mine){
+  if(mine) _seTabMine=!hist;
+  document.getElementById('sePane').classList.toggle('hist',hist);
+  document.getElementById('seTabG').classList.toggle('on',!hist); document.getElementById('seTabH').classList.toggle('on',hist);
 }
-// 칸 오른쪽에 둡니다. 자리가 없으면(휴대폰) 칸 아래, 아래도 모자라면 위 — 칸을 가리지 않게
-function cePlace(){
-  const c=_ce, el=document.getElementById('cePop'); if(!c||!el||c.moved||!c.td||!c.td.isConnected) return;
-  const r=c.td.getBoundingClientRect(), vv=window.visualViewport, vw=document.documentElement.clientWidth, top=vv?vv.offsetTop:0, bot=top+(vv?vv.height:window.innerHeight), w=el.offsetWidth, h=el.offsetHeight;
-  let x=r.right+10, y=Math.max(top+6,Math.min(r.top-8,bot-h-6));
-  if(x+w>vw-6){ x=Math.max(6,Math.min(r.left+r.width/2-w/2,vw-w-6)); y=r.bottom+6+h<=bot||bot-r.bottom>=r.top-top?r.bottom+6:r.top-h-6; }
-  el.style.left=Math.round(x)+'px'; el.style.top=Math.round(y)+'px';
+function seHistSet(nm){
+  const ym=stockYM(); if(_seHist.nm!==nm||_seHist.ym!==ym) _seHist={nm,ym,old:[]};
+  if(!nm) seTab(false); else if(!_seTabMine) seTab(true);
+  seHistShow(); if(nm) seHistOld(_seHist);
 }
-document.addEventListener('scroll',()=>{ if(_ce) requestAnimationFrame(cePlace); },true);
-window.addEventListener('resize',()=>{ if(_ce) cePlace(); });
-if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{ if(_ce) cePlace(); });
-function ceKey(e){
-  if(!_ce||e.isComposing) return;
-  const inCell=e.target===_ce.inp;
-  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); ceClose(); }
-  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); ceSave(); }
-  else if(inCell&&(e.key==='ArrowDown'||e.key==='ArrowUp')){ e.preventDefault(); ceSave({dir:e.key==='ArrowDown'?1:-1}); }
-  else if(inCell&&e.key==='Tab'){ e.preventDefault(); ceSave({tab:e.shiftKey?-1:1}); }
+function seHistShow(){
+  const box=document.getElementById('seHist'); if(!box||!winIsOpen('stockEditModal')) return;
+  const h=_seHist; if(h.nm&&h.ym!==stockYM()){ seHistSet(h.nm); return; }       // 표의 달을 바꾸면 그 달 것으로
+  if(!h.nm){ box.innerHTML='<div class="sh-none">물품을 고르면 이 달에 누가 언제 얼마나 고쳤는지 여기에 보입니다.</div>'; return; }
+  const top=box.querySelector('.sh-body')?.dataset.nm===h.nm?box.querySelector('.sh-body').scrollTop:0;
+  const L=stockHist(h.ym,h.nm,'',h.old);
+  box.innerHTML=`<div class="sh-hd"><b>${esc(h.nm)}</b> · ${esc(ymLabel(h.ym))}</div>`
+    +(L.length?`<div class="sh-body" data-nm="${esc(h.nm)}"><table><thead><tr><th>언제</th><th>누가</th><th>무엇을</th><th>얼마나</th></tr></thead><tbody>`
+      +L.map(x=>`<tr><td>${esc(histWhen(x.t))}</td><td><span class="h-id">${esc(x.who||'-')}</span></td><td><span class="hk hk-${x.k}">${esc(HIST_NM[x.k]||x.k)}</span></td><td>${histAmount(x,h.nm,h.ym)}</td></tr>`).join('')+`</tbody></table><div class="sh-none">${NOTE_JUNG}</div></div>`
+      :`<div class="sh-none">이 달에 고친 기록이 없습니다.<br>${NOTE_JUNG}</div>`);
+  if(top) box.querySelector('.sh-body').scrollTop=top;       // 다른 컴퓨터의 변경으로 다시 그려도 보던 자리 그대로
 }
-// 다른 곳을 누르면 저장합니다 — 누른 단추·칸이 먼저 제 일을 한 뒤에 (창을 바꾸거나 표를 넘기는 것은 누른 것이 아니므로 그대로 둡니다)
-document.addEventListener('click',e=>{
-  const c=_ce; if(!c||c.busy||!e.target.closest||e.target.closest('#cePop,#uiDlg,#exToast')||(c.td&&c.td.contains(e.target))) return;
-  setTimeout(()=>{ if(_ce===c&&!c.busy) ceSave(); },0);
-},true);
-function ceClose(quiet){                                 // quiet: 표를 그리는 중에 부를 때
-  if(!_ce) return;
-  _ce=null;
-  const el=document.getElementById('cePop'); if(el){ el.style.display='none'; el.innerHTML=''; }
-  if(!quiet){ _stockRenderSkipped=false; renderStock(); }
+// 일별 내역이 생기기 전에 넣은 입고·출고는 작업 기록에서 찾습니다 (내역이 모자란 날이 있을 때만 읽습니다)
+async function seHistOld(h){
+  const m=stockDayEntries(h.ym), k=stockCanon(h.nm), p=stockRowOf(stockData[h.ym]||{},h.nm)||{};
+  if(h.old.length||!Array.from({length:31},(_,i)=>i+1).some(d=>stockDaySummary(m.get(d+'|'+k),p[d]).rest)) return;
+  let all; try{ all=await workLogStockEntries(); }catch(_){ return; }
+  if(_seHist!==h) return;
+  h.old=all.filter(x=>x.품명===k&&x.날짜.slice(0,7)===h.ym).map(x=>({k:x.구분,t:x.시각,who:whoId('',x.기록자),q:x.수량,d:+x.날짜.slice(8,10),...(x.구분==='설정'?{txt:`${+x.날짜.slice(8,10)}일 칸을 <b>${x.수량}</b>(으)로`}:{})}));
+  if(h.old.length) seHistShow();
 }
-function ceStep(c,step){                                 // 저장한 뒤 옮겨 갈 곳
-  if(!step) return;
-  const wrap=document.getElementById('stockWrap'), rows=[...document.getElementById('stockBody').rows], i=rows.findIndex(r=>r.dataset.nm===c.nm);
-  if(step.tab){ rows[i]?.querySelector(step.tab<0?'input.sv':'input.sa-in')?.focus(); return; }
-  const nm=step.nm||rows[i+step.dir]?.dataset.nm; if(!nm) return;
-  ceOpen(nm,c.date); if(step.dir){ wrap.classList.add('kbnav'); revealInWrap(_ce.inp,wrap); cePlace(); }
+// ── 실제 재고·이월량 칸의 수정 기록 ── 칸을 누르면 바로 위에 작게 보이고, 숫자를 치기 시작하면 사라집니다 (세는 데 방해가 되지 않게)
+let _cellPop=null;                                        // {ym, nm, kind, td}
+function openCellPop(nm,kind){
+  if(_dayPop) closeDayPop();
+  _cellPop={ym:document.getElementById('stockBody').dataset.ym,nm,kind}; refreshCellPop();
 }
-function ceFlashMark(){
-  const f=_ceFl, body=document.getElementById('stockBody'); if(!f||Date.now()>f.until||body.dataset.ym!==f.ym) return;
-  const tr=[...body.rows].find(r=>r.dataset.nm===f.nm); if(!tr) return;
-  [tr.querySelector('td.scur'),tr.querySelector(`td.dcol[data-d="${f.d}"]`)].forEach(t=>{ if(t&&!t.classList.contains('ce-on')) t.classList.add('ce-fl'); });
+function closeCellPop(){ _cellPop=null; const el=document.getElementById('cellPop'); if(el) el.style.display='none'; }
+function refreshCellPop(){
+  const c=_cellPop, body=document.getElementById('stockBody'); if(!c) return;
+  const tr=body.dataset.ym===c.ym?[...body.rows].find(r=>r.dataset.nm===c.nm):null, L=tr?stockHist(c.ym,c.nm,c.kind):[];
+  if(!L.length){ closeCellPop(); return; }                // 고친 적이 없으면 띄우지 않습니다
+  c.td=c.kind==='실사'?tr.querySelector('td.sa-td'):tr.querySelector('input.sv').closest('td');
+  let el=document.getElementById('cellPop');
+  if(!el){ el=document.createElement('div'); el.id='cellPop'; el.className='cellpop'; document.body.appendChild(el); }
+  el.innerHTML=`<div class="cp-t">🕘 ${HIST_NM[c.kind]} 수정 기록</div><div class="cp-b">`
+    +L.map(x=>`<div class="cp-r"><span class="h-t">${esc(histWhen(x.t))}</span><b>${esc(x.who||'-')}</b><span>${histAmount(x,c.nm)}</span></div>`).join('')+'</div>';
+  el.style.display='block'; placeCellPop();
 }
-async function ceSave(step){
-  const c=_ce; if(!c||c.busy) return;
-  const {ym,nm}=c, to=c.txt===''?null:+c.txt;
-  if(to===null||to===stockCurOf(ym,nm)){ ceClose(); ceStep(c,step); return; }        // 바꾸지 않았으면 그대로 닫습니다
-  if(String(c.date).slice(0,7)!==ym){ uiAlert(`기록할 날짜를 ${ymLabel(ym)} 안에서 고르십시오.`); return; }
-  if(stockNoCarry(ym)&&_ceCarryOk!==ym){
-    const q=to-stockCurOf(ym,nm), pm=+prevYM(ym).slice(5,7); c.busy=true;
-    const yes=await uiConfirm(`${pm}월을 아직 마감하지 않아 ${+ym.slice(5,7)}월 이월량이 비어 있습니다.\n\n지금 저장하면 ${q>0?'입고':'출고'} ${Math.abs(q)}(으)로 기록되고, 나중에 ${pm}월을 마감하면 이월량이 더해져 재고가 두 배로 보일 수 있습니다. 먼저 ${pm}월을 마감하십시오.\n\n그래도 지금 저장하시겠습니까?`,
-      {title:'⚠️ 이월량이 비어 있습니다',ok:'그래도 저장',cancel:'취소',danger:true});
-    c.busy=false; if(_ce!==c) return;
-    if(!yes){ c.inp.focus(); return; }
-    _ceCarryOk=ym;
-  }
-  const from=stockCurOf(ym,nm), q=to-from; if(!q){ ceClose(); ceStep(c,step); return; }
-  const d=+c.date.slice(8,10), kind=q>0?'입고':'출고', n=Math.abs(q), map={}, pth=stockCellPath(ym,nm,d);
-  try{ map[pth]=stockInc(-q); }catch(e){ uiAlert(e.message); return; }               // 재고표는 출고가 +, 입고가 − 입니다
-  const id=stockLogAdd(map,ym,{d,품명:stockCanon(nm),구분:kind,수량:n,시각:nowISO(),기록자:currentUser?.이름||'',전:from,후:to});
-  // 이 품목의 저장하지 않은 이월량은 함께 저장합니다 — 그러지 않으면 다른 컴퓨터에서는 현재재고가 다르게 보입니다
-  const cp=stockCellPath(ym,nm,'이월'), cv=_stockDirty[cp]; if(cv!==undefined){ map[cp]=cv; delete _stockDirty[cp]; }
-  const item=stockItem(ym,nm); item[d]=(+item[d]||0)-q;
-  _ceFl={ym,nm,d,until:Date.now()+1800};
-  ceClose(); ceStep(c,step);
-  const st=await saveAck(stockUpdate(map),'현재재고 수정');
-  if(st instanceof Error){                               // 저장하지 못했으면 화면도 되돌립니다
-    item[d]=(+item[d]||0)+q; if(!item[d]) delete item[d];
-    stockLogDrop(ym,id); if(cv!==undefined&&_stockDirty[cp]===undefined) _stockDirty[cp]=cv;
-    _ceFl=null; renderStock(); uiAlert(`${nm}의 현재재고를 저장하지 못했습니다: ${st.message}`); return;
-  }
-  touchMeta('stock');
-  addLog(currentUser?.이름||'','재고량 수정',`${c.date} · ${nm} ${kind} ${n} (현재재고 ${from} → ${to})`,{내역:1});
-  const msg=`✅ ${parShortName(nm)} ${from} → ${to} · ${+ym.slice(5,7)}월 ${d}일 ${kind} ${n} 기록`;
-  if(st==='late'){ uiAlert(msg+LATE_NOTE); return; }
-  expToast(msg,{t:'되돌리기',fn:()=>ceUndo({ym,nm,d,q,id,date:c.date,kind,n})});
+function placeCellPop(){
+  const c=_cellPop, el=document.getElementById('cellPop'); if(!c||!el) return;
+  if(!c.td||!c.td.isConnected||!c.td.offsetParent){ closeCellPop(); return; }
+  const r=c.td.getBoundingClientRect(), wr=document.getElementById('stockWrap').getBoundingClientRect(), vv=window.visualViewport, top=vv?vv.offsetTop:0;
+  if(r.bottom<wr.top||r.top>wr.bottom||r.right<wr.left||r.left>wr.right){ closeCellPop(); return; }     // 칸이 표 밖으로 나가면 닫습니다
+  const vw=document.documentElement.clientWidth, w=el.offsetWidth, h=el.offsetHeight, left=r.left-w-6;
+  // 아래 줄을 가리지 않게 위에 둡니다. 실제 재고는 왼쪽에 자리가 있으면 왼쪽 위에 두어, 윗줄의 입력 칸과 머리글의 [기록]·[리셋]도 가리지 않습니다
+  const x=c.kind!=='실사'?r.left:left>c.td.parentNode.querySelector('td.snm').getBoundingClientRect().right?left:r.right-w;
+  let y=r.top-h-5; if(y<top+4) y=r.bottom+5;
+  el.style.left=Math.round(Math.max(6,Math.min(x,vw-w-6)))+'px'; el.style.top=Math.round(y)+'px';
 }
-// 방금 기록한 것만 뺍니다 (그사이 들어온 다른 입고·출고는 그대로)
-async function ceUndo(u){
-  const map={[stockCellPath(u.ym,u.nm,u.d)]:stockInc(u.q),[`stockData/${u.ym}/${STOCK_LOG}/${u.id}`]:null};
-  const item=stockItem(u.ym,u.nm), e=((stockData[u.ym]||{})[STOCK_LOG]||{})[u.id];
-  item[u.d]=(+item[u.d]||0)+u.q; stockLogDrop(u.ym,u.id); _ceFl=null; renderStock();
-  const st=await saveAck(stockUpdate(map),'되돌리기');
-  if(st instanceof Error){
-    item[u.d]=(+item[u.d]||0)-u.q; if(e&&stockData[u.ym]&&stockData[u.ym][STOCK_LOG]) stockData[u.ym][STOCK_LOG][u.id]=e;
-    renderStock(); uiAlert('되돌리지 못했습니다: '+st.message); return;
-  }
-  touchMeta('stock'); addLog(currentUser?.이름||'','재고량 수정',`${u.date} · ${u.nm} ${u.kind} ${u.n} 기록을 되돌림`,{내역:1});
-  expToast(`↩ ${parShortName(u.nm)} ${u.kind} ${u.n} 기록을 되돌렸습니다.`);
-}
+document.addEventListener('pointerdown',e=>{ if(_cellPop&&e.target.closest&&!e.target.closest('#cellPop')&&!(_cellPop.td&&_cellPop.td.contains(e.target))) closeCellPop(); },true);
+document.addEventListener('input',e=>{ if(_cellPop&&e.target.closest&&e.target.closest('#stockBody')) closeCellPop(); },true);
+document.addEventListener('keydown',e=>{ if(_cellPop&&['Enter','Escape','Tab','ArrowDown','ArrowUp'].includes(e.key)) closeCellPop(); },true);
+document.addEventListener('scroll',e=>{ if(_cellPop&&!(e.target.closest&&e.target.closest('#cellPop'))) requestAnimationFrame(placeCellPop); },true);
+window.addEventListener('resize',()=>{ if(_cellPop) placeCellPop(); });
+if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{ if(_cellPop) placeCellPop(); });
 
 // ── 재고량 수정 모달 ──
-// 재고표의 품명을 누르면 → 이 창에 그 물품을 넣고 수량 칸에 커서를 둡니다 (창이 닫혀 있으면 엽니다)
+// 재고표의 품명·현재재고를 누르면 → 이 창에 그 물품을 넣고 수량 칸에 커서를 둡니다 (창이 닫혀 있으면 엽니다)
 function stockEditPick(nm){
   if(!nm) return;
   if(!winIsOpen('stockEditModal')) openStockEditModal(); else winFront(document.getElementById('stockEditModal'));
@@ -9980,6 +9995,7 @@ function stockEditPick(nm){
   setTimeout(()=>row.classList.remove('se-pick'),1400);
   try{ row.scrollIntoView({block:'nearest'}); }catch(_){}
   const q=row.querySelector('input[type=number]'); if(q){ q.focus(); try{ q.select(); }catch(_){} }
+  _seTabMine=false; seHistSet(nm);
 }
 function openStockEditModal(){
   if(winIsOpen('stockEditModal')){ winFlash('stockEditModal'); return; }   // 이미 열려 있으면 넣던 내용은 그대로 두고 앞으로
@@ -9988,6 +10004,7 @@ function openStockEditModal(){
   document.getElementById('seRows').innerHTML='';
   addSeRow();addSeRow();addSeRow(); // 기본 3행
   document.getElementById('stockEditModal').classList.add('show');
+  _seTabMine=false; seHistSet('');
 }
 function addSeRow(){
   const allStockItems=stockItemsFor(ymOfDate(document.getElementById('se-날짜')?.value)||stockYM());
@@ -10016,9 +10033,16 @@ function addSeRow(){
         <option value="set">🔧 설정</option>
       </select>
     </div>
-    <button onclick="this.closest('.se-row').remove()"
+    <button onclick="seRowDel(this)"
       style="background:#c0392b;color:#fff;border:none;border-radius:4px;padding:6px 9px;cursor:pointer;font-size:13px;font-weight:700">✕</button>`;
   document.getElementById('seRows').appendChild(div);
+  // 물품을 고르거나 그 줄에 커서를 두면 창 위쪽의 수정 기록도 그 물품 것으로 바뀝니다
+  const s=div.querySelector('select'), show=()=>{ if(s.value) seHistSet(s.value); };
+  s.addEventListener('change',show); div.addEventListener('focusin',show);
+}
+function seRowDel(b){
+  const r=b.closest('.se-row'), nm=r.querySelector('select').value; r.remove();
+  if(nm&&nm===_seHist.nm) seHistSet([...document.querySelectorAll('#seRows .se-row select:first-of-type')].map(s=>s.value).filter(v=>v&&!/^(in|out|set)$/.test(v)).pop()||'');
 }
 async function saveStockEdit(){ return once('saveStockEdit',()=>saveStockEditRun()); }
 async function saveStockEditRun(){
@@ -10053,8 +10077,9 @@ async function saveStockEditRun(){
     else if(mode==='out') seMap[pth]=stockInc(qty);     // 출고: 재고 감소 → 표에 양수(+값)로 기록
     else seMap[pth]=qty?qty:null;                       // 설정: 해당 칸을 직접 지정 (0을 넣으면 그 날 칸을 비웁니다)
     // 일별 칸에는 순 출고만 남으므로, 이 입고·출고를 한 건씩 같은 저장에 함께 적어 둡니다 (칸을 누르면 보입니다)
-    const e={d,품명:stockCanon(품명),구분:mode==='in'?'입고':mode==='out'?'출고':'설정',수량:qty,시각:now,기록자:who};
+    const e={d,품명:stockCanon(품명),구분:mode==='in'?'입고':mode==='out'?'출고':'설정',수량:qty,시각:now,기록자:who,기록자id:currentUser?.id||''};
     if(mode==='set') e.이전=prev;
+    e.전=stockCurOf(ym,품명); e.후=e.전-(mode==='in'?-qty:mode==='out'?qty:qty-prev);      // 현재재고가 얼마에서 얼마로 바뀌었는지 (보여 줄 때만 씁니다)
     logIds.push(stockLogAdd(seMap,ym,e));
   });
   // 화면 자료에 먼저 적용한 뒤 서버에 보냅니다.
@@ -10166,12 +10191,14 @@ async function saveStock(){
   if(!n){ uiAlert('바뀐 칸이 없습니다.'); return; }
   const dirtyMonths=[...new Set(Object.keys(_stockDirty).map(k=>k.split('/')[1]).filter(Boolean))].sort();
   showSaving(true);
+  const unlog=[];
   try{
-    const sent=Object.assign({},_stockDirty);
-    await stockUpdate(sent);                              // 고친 칸만 씁니다
-    Object.keys(sent).forEach(k=>{ if(_stockDirty[k]===sent[k]) delete _stockDirty[k]; });   // 저장하는 사이 또 고친 칸은 남겨 둡니다
-    touchMeta('stock');
-  }catch(e){uiAlert('저장 실패: '+e.message);showSaving(false);return;}
+    const sent=Object.assign({},_stockDirty), map=Object.assign({},sent), at=nowISO();
+    Object.entries(sent).forEach(([pth,v])=>{ const [,ym,k,f]=pth.split('/'), was=_stockWas[pth]; if(f==='이월'&&was!==undefined&&was!==v) unlog.push(stockLogCell(map,ym,fromFbKey(k),'이월',was,v,at)); });
+    await stockUpdate(map);                               // 고친 칸과 그 수정 기록만 씁니다
+    Object.keys(sent).forEach(k=>{ if(_stockDirty[k]===sent[k]){ delete _stockDirty[k]; delete _stockWas[k]; } else _stockWas[k]=sent[k]; });   // 저장하는 사이 또 고친 칸은 남겨 둡니다
+    touchMeta('stock'); seHistShow();
+  }catch(e){unlog.forEach(f=>f());uiAlert('저장 실패: '+e.message);showSaving(false);return;}
   showSaving(false); stockDirtyMark();
   uiAlert(`✅ 재고 저장 완료!\n\n${(dirtyMonths.length?dirtyMonths:[stockYM()]).map(ymLabel).join('·')} 재고관리장 · ${n}칸\n저장 시각: ${new Date().toLocaleTimeString('ko-KR')}`);
 }
@@ -10618,7 +10645,7 @@ const MANUAL=[
 <p>왼쪽 메뉴 <span class="mb">📦 재고관리</span>를 누르고, 위쪽 <b>월 선택·연도</b>로 볼 달을 고릅니다.</p>
 <table class="mtbl"><tr><th style="width:130px">칸</th><th>뜻</th></tr>
 <tr><td>이월량</td><td>지난달에서 넘어온 수량입니다. 월 마감을 하면 자동으로 채워집니다. 직접 고칠 때는 칸에 넣고 위쪽 <span class="mb">💾 저장</span>을 누릅니다. 저장하지 않은 칸이 있으면 위쪽에 <b style="color:#c0392b">● 저장하지 않은 이월량 ○칸</b>이 보입니다.</td></tr>
-<tr><td>현재재고</td><td>이월량 − 이번 달 출고 (+ 마감 조정). 분향실·매장 비치분까지 포함한 장부상 재고입니다. 숫자를 누르면 <b>그 자리에서 바로 고칠 수 있습니다</b> (「입고·출고 넣기」 장 참고).</td></tr>
+<tr><td>현재재고</td><td>이월량 − 이번 달 출고 (+ 마감 조정). 분향실·매장 비치분까지 포함한 장부상 재고입니다. 누르면 「📝 재고량 수정」 창이 열리고, 누가 언제 얼마나 고쳤는지 보입니다.</td></tr>
 <tr><td>포장단위</td><td>박스·병처럼 묶음이 있는 품목을 묶음으로 보여 줍니다. 예) 2박스 15병</td></tr>
 <tr><td>날짜 칸 (1~31)</td><td>그날의 결과입니다. <span style="color:#c0392b">빨간 숫자 = 출고</span>, <span style="color:#217a3c">초록 음수(−) = 입고</span>. 정산완료하면 발인일 칸에 자동으로 출고가 들어갑니다.</td></tr>
 <tr><td>출고합계</td><td>이번 달 날짜 칸을 모두 더한 값</td></tr>
@@ -10632,7 +10659,7 @@ const MANUAL=[
 <div class="mnote"><span class="mb">📥 CSV</span>를 누르면 이 달 재고표를 엑셀에서 여는 파일로 내려받습니다.</div>`},
 {g:'재고',id:'stock-io',icon:'📝',t:'입고·출고 넣기 (재고량 수정)',pg:'재고',body:`
 <ol class="msteps">
-<li>재고관리장에서 <span class="mb">📝 재고량 수정</span>을 누릅니다. 재고표의 <b>품명</b>을 눌러도 이 창이 열리고 그 물품이 들어갑니다.</li>
+<li>재고관리장에서 <span class="mb">📝 재고량 수정</span>을 누릅니다. 재고표의 <b>품명</b>이나 <b>현재재고</b> 숫자를 눌러도 이 창이 열리고 그 물품이 들어갑니다. 이때 창 위쪽 <b>🕘 수정 기록</b>에 그 물품을 누가 언제 얼마나 고쳤는지 보입니다. 입고·출고·설정의 뜻은 옆의 <b>수정 방식 안내</b>를 누르면 나옵니다.</li>
 <li>창 맨 위 <b>제목 줄</b>(📝 재고량 수정)을 끌어 창을 옆으로 옮겨 두면, 재고표의 수량을 보면서 입력할 수 있습니다. 창을 띄운 채로 재고표를 넘기고, 다른 품명을 누르면 그 물품이 다음 줄에 들어갑니다.</li>
 <li><b>수정 일자</b>를 고릅니다 (물건이 들어오거나 나간 날).</li>
 <li>품목을 고르고 <b>수량</b>을 넣은 뒤 방식을 고릅니다.
@@ -10645,23 +10672,11 @@ const MANUAL=[
 </ol>
 <div class="mtip">💡 같은 날 같은 품목의 입고와 출고가 모두 있으면 하나씩 두 번 저장하십시오. 날짜 칸에는 그날 결과만 보이지만, 칸을 누르면 한 건씩 볼 수 있습니다.</div>
 <div class="mtip">💡 잘못 넣었을 때: 입고를 잘못 넣었으면 같은 수량을 <b>출고</b>로, 출고를 잘못 넣었으면 같은 수량을 <b>입고</b>로 넣어 맞추십시오. 두 건이 내역에 남아 나중에 확인하기 좋습니다.</div>
-<div class="mnote">정산서로 판 물건은 정산완료할 때 자동으로 출고되므로 여기에 따로 넣지 마십시오.</div>
-<h4>✏️ 현재재고 숫자를 바로 고치기</h4>
-<p>창을 열지 않고, 세어 본 수량을 현재재고 칸에 그대로 넣는 방법입니다. 입고인지 출고인지는 자동으로 계산합니다.</p>
-<ol class="msteps">
-<li>재고표에서 고칠 품목의 <b>현재재고 숫자</b>를 누릅니다. 칸이 입력칸으로 바뀌고 옆에 작은 창이 뜹니다.</li>
-<li><b>맞는 수량</b>을 넣습니다. 작은 창에 무엇으로 기록되는지 바로 보입니다. 예) 90을 150으로 고치면 <span style="color:#217a3c;font-weight:700">입고 60</span>, 150을 140으로 고치면 <span style="color:#c0392b;font-weight:700">출고 10</span></li>
-<li><b>기록할 날짜</b>는 오늘로 되어 있습니다. 어제 들어온 물건이면 어제로 바꿉니다. 지난달을 보고 있으면 그 달 마지막 날로 되어 있습니다.</li>
-<li><b>Enter</b>나 <span class="mb">💾 저장</span>을 누릅니다. <b>↓ ↑</b>를 누르면 저장하고 아래·위 품목으로 넘어갑니다. 다른 곳을 눌러도 저장되고, <b>Esc</b>나 취소를 누르면 저장하지 않습니다.</li>
-<li>바뀐 수량이 그날 날짜 칸에 들어갑니다. 날짜 칸을 누르면 <b>현재재고 수정 (90 → 150)</b>처럼 고치기 전·후 수량과 시각·이름이 보입니다.</li>
-</ol>
-<div class="mtip">💡 잘못 고쳤으면 저장한 직후 화면 아래에 나오는 <span class="mb">되돌리기</span>를 누르십시오. 안내가 사라진 뒤에는 현재재고를 맞는 수량으로 다시 고치면 됩니다.</div>
-<div class="mnote">현재재고에는 분향실·매장에 비치한 수량이 들어 있습니다. 창고만 세었으면 비치 수량을 더해 넣으십시오.</div>
-<div class="mwarn">⚠️ 새 달인데 지난달을 아직 마감하지 않았으면 현재재고를 고치지 말고 <b>먼저 마감</b>하십시오. 고친 뒤에 마감하면 이월량이 더해져 재고가 두 배로 보일 수 있습니다. 이때는 저장하기 전에 확인 창이 뜹니다.</div>`},
+<div class="mnote">정산서로 판 물건은 정산완료할 때 자동으로 출고되므로 여기에 따로 넣지 마십시오.</div>`},
 {g:'재고',id:'stock-day',icon:'🔍',t:'날짜 칸 눌러 입고·출고 내역 보기',pg:'재고',body:`
 <ol class="msteps">
 <li>재고관리장의 날짜 칸(숫자가 있는 칸)을 누릅니다.</li>
-<li>작은 창에 그날 그 품목의 입고·출고가 한 건씩 나옵니다: 시각, 구분(출고·입고·설정), 수량, 내용(정산서는 분향실·고인, 직접 넣은 것은 넣은 사람, 현재재고를 고친 것은 고치기 전·후 수량).</li>
+<li>작은 창에 그날 그 품목의 입고·출고가 한 건씩 나옵니다: 시각, 구분(출고·입고·설정), 수량, 내용(정산서는 분향실·고인, 직접 넣은 것은 넣은 사람의 아이디와 현재재고가 얼마에서 얼마로 바뀌었는지).</li>
 <li>아래에 출고 합계·입고 합계와 <b>이날 결과</b>가 나옵니다.</li>
 <li>닫으려면 ✕나 Esc 키를 누르거나, 창 바깥 또는 같은 칸을 다시 누릅니다.</li>
 </ol>
@@ -10670,14 +10685,31 @@ const MANUAL=[
 <li>입고와 출고가 같아 결과가 0인 날은 칸에 <b>0</b>이 보입니다.</li>
 <li><b>세부 내역 없음</b> 줄은 이 기능이 생기기 전에 넣었거나 내역이 남지 않은 변동입니다.</li>
 </ul>`},
+{g:'재고',id:'stock-hist',icon:'🕘',t:'누가 언제 얼마나 고쳤는지 보기',pg:'재고',body:`
+<p>재고를 고치면 <b>고친 사람, 날짜와 시각, 수량</b>이 자동으로 남습니다. 재고표에서 알고 싶은 칸을 누르면 바로 보입니다.</p>
+<table class="mtbl"><tr><th style="width:130px">누르는 칸</th><th>보이는 것</th></tr>
+<tr><td>현재재고 · 품명</td><td>「📝 재고량 수정」 창이 열리고, 위쪽 <b>🕘 수정 기록</b>에 그 물품을 이 달에 고친 것이 최근 것부터 모두 나옵니다.</td></tr>
+<tr><td>실제 재고 · 차이</td><td>실제 재고를 고친 기록이 칸 위에 작게 나옵니다. 예) 1/2 08:31 <b>hong01</b> 85 → <b>70</b> <span style="color:#c0392b;font-weight:700">−15</span></td></tr>
+<tr><td>이월량</td><td>이월량을 고친 기록과, 월 마감으로 넘어온 수량이 나옵니다.</td></tr>
+<tr><td>날짜 칸 (1~31)</td><td>그날의 입고·출고가 한 건씩 나옵니다. 정산서로 나간 출고도 여기에 보입니다.</td></tr></table>
+<h4>🕘 수정 기록 읽는 법</h4>
+<ul>
+<li><b>언제 · 누가</b>: 저장한 날짜와 시각, 저장한 사람의 <b>아이디</b>입니다.</li>
+<li><b>무엇을</b>: 입고, 출고, 설정, 실제 재고, 이월량, 월 마감 중 어느 것을 고쳤는지입니다.</li>
+<li><b>얼마나</b>: 넣은 수량, 또는 <b>고치기 전 → 고친 뒤</b> 수량입니다. 입고·출고에는 현재재고가 얼마에서 얼마로 바뀌었는지도 함께 나옵니다.</li>
+</ul>
+<div class="mtip">💡 기록만 보려고 눌렀으면 창을 그냥 닫으십시오. <span class="mb">💾 저장</span>을 누르지 않으면 재고는 바뀌지 않습니다.</div>
+<div class="mnote">지난달 기록은 위쪽 <b>월 선택</b>에서 그 달을 고른 뒤 같은 칸을 누르면 보입니다.</div>
+<div class="mnote">이 기능이 생기기 전에 넣은 실제 재고는 마지막으로 넣은 사람·시각·수량만 보이고, 그때 손으로 고친 이월량은 기록이 없습니다. 예전 기록에는 이름만 있어 그 이름의 아이디를 찾아 보여 주며, 아이디를 찾지 못하면 이름으로 보입니다.</div>`},
 {g:'재고',id:'stock-count',icon:'🧮',t:'실제 재고 세고 기록하기',pg:'재고',body:`
 <ol class="msteps">
 <li>창고에 있는 물건을 셉니다. <b>분향실·매장에 비치된 것은 빼고 창고 것만</b> 셉니다.</li>
 <li>재고관리장 맨 오른쪽 <b>실제 재고 (창고)</b> 칸에 품목마다 센 수량을 넣습니다.</li>
 <li>다 넣으면 그 칸 머리글의 <span class="mb">💾 기록</span>을 누릅니다. 날짜·시간과 함께 기록됩니다.</li>
-<li><b>차이</b> 칸을 봅니다. 0이 아니면 장부와 실제가 다른 품목입니다. 날짜 칸을 눌러 내역을 확인하고, 빠진 입고·출고가 있으면 재고량 수정으로 넣습니다. 까닭을 찾지 못했으면 현재재고 숫자를 눌러 <b>실제 재고 + 비치 수량</b>으로 고칩니다.</li>
+<li><b>차이</b> 칸을 봅니다. 0이 아니면 장부와 실제가 다른 품목입니다. 날짜 칸을 눌러 내역을 확인하고, 빠진 입고·출고가 있으면 재고량 수정으로 넣습니다.</li>
 <li>처음부터 다시 세려면 <span class="mb">🔄 리셋</span>으로 실제 재고 칸을 모두 비웁니다.</li>
 </ol>
+<div class="mtip">💡 숫자가 들어 있는 <b>실제 재고</b> 칸을 누르면 누가 언제 얼마에서 얼마로 고쳤는지 칸 위에 작게 보입니다. 숫자를 치기 시작하면 사라집니다.</div>
 <div class="mnote">기록해 둔 실제 재고는 월 마감 창의 실사 수량에 (창고 수량 + 비치 수량)으로 미리 채워집니다.</div>`},
 {g:'재고',id:'stock-par',icon:'🏠',t:'분향실·매장 비치',pg:'재고',body:`
 <p>분향실과 매장에 미리 놓아 둔 주류·음료·잡화도 재고에 들어갑니다. 어디에 얼마나 놓여 있는지 정해 두면 <b>실제 재고는 창고 것만 세면</b> 됩니다.</p>
@@ -12453,13 +12485,11 @@ function splitReceiptFiles(files){
   files.forEach(f=>{ const why=okReceiptFile(f); if(why) bad.push(`${f.name} — ${why}`); else ok.push(f); });
   return {ok,bad};
 }
-function expToast(msg,act){                 // act: {t:'되돌리기', fn} — 단추가 있으면 8초 동안 보입니다
+function expToast(msg){
   let t=document.getElementById('exToast');
   if(!t){ t=document.createElement('div'); t.id='exToast'; document.body.appendChild(t); }
-  t.textContent=msg; t.classList.toggle('act',!!act);
-  if(act){ const b=document.createElement('button'); b.type='button'; b.textContent=act.t; b.onclick=()=>{ b.onclick=null; t.classList.remove('on','act'); act.fn(); }; t.appendChild(b); }
-  t.classList.add('on');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on','act'),act?8000:2600);
+  t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600);
 }
 
 // ── 수정창: 파일 선택 또는 끌어다 놓기 ──
@@ -13018,7 +13048,7 @@ async function myNoteSave(){
 }
 window.addEventListener('beforeunload',()=>{ if(_myNoteTimer) myNoteSave(); });
 // 저장하지 않은 내용이 있는데 새로고침하거나 창을 닫으면 브라우저가 한 번 묻습니다 (예전에는 묻지 않고 없어졌습니다)
-function unsavedWork(){ return !!currentUser&&((editOverlayOpen()&&editDirty())||Object.keys(_stockDirty).length>0||priceUnsaved().length>0||albaDirty||_sending>0||(!!_ce&&_ce.txt!==''&&+_ce.txt!==stockCurOf(_ce.ym,_ce.nm))); }
+function unsavedWork(){ return !!currentUser&&((editOverlayOpen()&&editDirty())||Object.keys(_stockDirty).length>0||priceUnsaved().length>0||albaDirty||_sending>0); }
 window.addEventListener('beforeunload',e=>{
   const a=document.activeElement; if(currentUser&&a&&a.matches&&a.matches('input,select,textarea')) a.blur();      // 방금 치던 칸의 숫자까지 셉니다
   if(unsavedWork()){ e.preventDefault(); e.returnValue=''; }
